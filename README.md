@@ -1,2 +1,46 @@
-# altivia
-ai destekli ürün fiyat kullanıcı deneyimi ve özellik karşılaştırma sitesi
+# ALTIVIA – C Bölümü: Yol Haritası (Roadmap)
+
+**Proje:** ALTIVIA – Yapay Zekâ Destekli Akıllı Alışveriş ve Ürün Alternatifi Öneri Uygulaması
+**Proje türü:** Üniversite dönem sonu / final projesi
+**Platform:** Mobil uygulama (Android ve iOS hedefli)
+**Öğrenci:** _Ad Soyad_ – _Öğrenci No_
+**Bölüm / Program:** Bartın Üniversitesi – Yapay Zekâ Operatörlüğü
+**Slogan:** Daha Akıllı Alışveriş, Daha Uygun Fiyat.
+**Temel yaklaşım:** "Sadece daha ucuzunu değil, senin için daha mantıklısını bul."
+
+Bu klasör yalnızca C bölümünde istenen maddeleri içerir. Fazlar, proje önerisindeki
+**"11. Geliştirme Takvimi"** ile birebir aynı 10 aşamadır.
+
+## C maddeleri ve karşılık gelen dosyalar
+
+| Madde | İstenen | Dosya(lar) |
+|---|---|---|
+| a | Faz faz TODO tarzında `.md` yol haritası | `YOL_HARITASI.md` |
+| b | Teknolojiler ve sürümleri | `TEKNOLOJILER.md` |
+| c | Token dostu: her faz ayrı dosya | `roadmap/faz-1.md` … `roadmap/faz-10.md` |
+| d | 4 ilke: (i) Güvenlik, (ii) Performans ve Hız, (iii) UX, (iv) Front-End Tasarım Kalitesi | `YOL_HARITASI.md` → "Öncelikli 4 İlke"; her fazın sonundaki "4 İlke Kontrolü"; `.cursor/rules/*.mdc`; `CLAUDE.md` |
+| e | GitHub'a yükleme ve düzenli çalışma | `GITHUB.md` — Repo: https://github.com/minaacaliskan/altivia |
+| Ek | Yol haritası hazırlanırken yapay zekâ ile yapılan sohbet | `yol_haritası_sohbeti.docx` |
+
+## Klasör yapısı
+
+```
+ALTIVIA_C_Bolumu/
+├── README.md                    ← içindekiler (bu dosya)
+├── YOL_HARITASI.md              ← (a) ana yol haritası + (d) 4 ilke
+├── TEKNOLOJILER.md              ← (b) teknolojiler ve sürümler
+├── GITHUB.md                    ← (e) GitHub çalışma düzeni
+├── CLAUDE.md                    ← (d) Claude için kural dosyası
+├── .cursor/rules/               ← (d) Cursor için kural dosyaları
+│   ├── 00-genel.mdc
+│   ├── 01-guvenlik.mdc
+│   ├── 02-performans-hiz.mdc
+│   ├── 03-kullanici-deneyimi.mdc
+│   └── 04-tasarim-kalitesi.mdc
+├── roadmap/                     ← (c) her faz ayrı dosya
+│   └── faz-1.md … faz-10.md
+└── yol_haritası_sohbeti.docx    ← yapay zekâ sohbeti
+```
+
+> `.cursor` klasörü nokta ile başladığı için Windows'ta gizli görünebilir:
+> Dosya Gezgini → Görünüm → **Gizli öğeler** seçeneğini açın.

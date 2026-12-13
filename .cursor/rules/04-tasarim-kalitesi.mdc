@@ -1,0 +1,43 @@
+---
+description: (iv) Front-End Tasarım Kalitesi kuralları – 4. öncelik
+globs: ["mobile/**"]
+alwaysApply: true
+---
+
+# (iv) Front-End Tasarım Kalitesi – 4. Öncelik
+
+## Marka kimliği
+- Ad her yerde büyük harfle **ALTIVIA**; slogan: "Daha Akıllı Alışveriş, Daha Uygun Fiyat."
+- Logo: gradyan kare + beyaz "A" + yeşil fiyat düşüş oku. Gerilmez, yeniden renklendirilmez.
+- His: sıradan alışveriş uygulaması değil, **yapay zekâ asistanı** — asistan merkezli akış, sade kartlar, gradyan vurgu.
+
+## Tasarım sistemi (`mobile/theme/theme.ts`)
+| Belirteç | Koyu tema | Kullanım |
+|---|---|---|
+| `bg` | `#0B1020` | Ekran zemini |
+| `surface` / `surface2` | `#131A30` / `#1A2340` | Kartlar |
+| `border` | `#27325A` | Kenarlıklar |
+| `text` / `textMuted` | `#E8ECFF` / `#8F9AC4` | Ana / ikincil metin |
+| `primary` | `#6C5CE7` | Birincil buton, vurgu |
+| `accent` | `#22D3EE` | İkincil vurgu, odak |
+| `saving` | `#34D399` | Fiyat, tasarruf, düşüş |
+| `warning` | `#FBBF24` | Demo veri, eski fiyat |
+| `danger` | `#F87171` | Hata, fiyat artışı |
+- Açık tema karşılıkları da aynı dosyada; bileşenler `useTheme()` ile okur.
+- Bileşen içinde sabit renk (`#...`), sabit boşluk veya yazı boyutu yazılmaz.
+
+## Ölçü sistemi
+- Boşluk: `4, 8, 12, 16, 24, 32`.
+- Köşe yarıçapı: `8` (küçük), `16` (kart), `999` (rozet).
+- Yazı: `12, 14, 16, 20, 24, 32`; başlıklar kalın, gövde normal.
+
+## Bileşenler
+- Ortak bileşenler `mobile/components/` altında: `Button`, `Input`, `Badge`, `ProductCard`, `PriceRow`, `ScoreBar`, `EmptyState`, `Skeleton`.
+- Yeni ekran, mevcut bileşenlerden kurulur; tek seferlik stil yazılmaz.
+- Her dokunulabilir öğede basılma (pressed) ve devre dışı (disabled) durumu.
+
+## Kalite kontrolleri
+- Kontrast WCAG AA (≥ 4.5:1) – açık ve koyu temada.
+- Güvenli alan (`SafeAreaView`) çentik ve alt çubukta taşma yok.
+- 5" ve 6.7" ekranlarda, Android ve iOS'ta ekran görüntüsüyle kontrol.
+- Animasyon süreleri 150–300 ms, abartısız.

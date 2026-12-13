@@ -1,0 +1,42 @@
+---
+description: ALTIVIA genel proje kuralları – her istekte geçerli
+alwaysApply: true
+---
+
+# ALTIVIA – Genel Kurallar
+
+## Proje
+- ALTIVIA: Türkçe, yapay zekâ destekli **mobil** alışveriş asistanı (Android + iOS).
+  Kullanıcının ihtiyacını anlar, satıcı fiyatlarını karşılaştırır, daha uygun fiyatlı alternatifleri gerekçeleriyle önerir.
+- Temel yaklaşım: "Sadece daha ucuzunu değil, senin için daha mantıklısını bul."
+
+## Teknoloji (sürümler `TEKNOLOJILER.md`'de sabit)
+- `mobile/`: Expo SDK 58, React Native 0.88, TypeScript 6.0, Expo Router.
+- `api/`: Python 3.14, FastAPI 0.168.0, Pydantic 2.
+- `supabase/`: PostgreSQL 17, pgvector 0.8, migration dosyaları.
+- Listede olmayan yeni kütüphane eklemeden önce gerekçesini ve boyutunu açıkla, onay iste.
+- Expo paketlerini yalnızca `npx expo install` ile ekle.
+
+## Geliştirici profili
+- Başlangıç seviyesi: sade kod, Türkçe yorum, her değişikliğin **nedenini** 1–2 cümleyle açıkla.
+- Hangi dosyanın değiştiğini ve hangi komutun çalıştırılacağını açıkça yaz.
+
+## Token dostu çalışma
+- Tüm yol haritasını okuma; sadece istenen `roadmap/faz-N.md` dosyasını ve orada listelenen kural dosyalarını kullan.
+- Yalnızca görevle ilgili dosyaları değiştir; projeyi baştan yazma.
+- Uzun dosyaları tamamen yeniden yazdırmak yerine değişen bölümü göster.
+
+## Öncelik sırası (çatışmada üstteki kazanır)
+1. Güvenlik → `01-guvenlik.mdc`
+2. Performans ve Hız → `02-performans-hiz.mdc`
+3. Kullanıcı Deneyimi → `03-kullanici-deneyimi.mdc`
+4. Front-End Tasarım Kalitesi → `04-tasarim-kalitesi.mdc`
+
+## Veri dürüstlüğü (proje önerisi gereği)
+- Eksik veri tahmin edilip gerçekmiş gibi sunulmaz.
+- Demo veri her zaman `is_demo` ile işaretli ve arayüzde etiketli.
+- Fiyat karşılaştırması aynı ürün/model (mümkünse aynı varyant) üzerinden yapılır.
+
+## Bitirme kontrolü
+Görevi bitti saymadan önce: `npx tsc --noEmit` ve testler hatasız · uygulama Expo Go'da açılıyor ·
+4 ilke kontrol edildi · faz dosyasındaki TODO `[x]` yapıldı · commit mesajı `faz-N: ...`.

@@ -1,0 +1,39 @@
+---
+description: (iii) Kullanıcı Deneyimi (UX) kuralları – 3. öncelik
+globs: ["mobile/**", "api/**"]
+alwaysApply: true
+---
+
+# (iii) Kullanıcı Deneyimi (UX) – 3. Öncelik
+
+## Dil
+- Tüm metinler Türkçe, kısa, samimi ("sen" dili). Teknik terimler bir cümleyle açıklanır.
+- Fiyatlar `tr-TR` biçiminde: `24.999 TL`. Tarihler göreli: "3 saat önce kontrol edildi".
+- Hata mesajları ne olduğunu ve ne yapılacağını söyler ("İnternet bağlantın yok. Tekrar dene.").
+
+## Yapay zekâ asistanı
+- Boş sohbet ekranında 3–4 örnek istek butonu.
+- Asistan ne anladığını gösterir ("Laptop · ≤ 25.000 TL · ders, yazılım · oyun yok") ve kullanıcı düzeltebilir.
+- Belirsiz istekte tahmin etmek yerine tek bir netleştirme sorusu sorar.
+- Önceki konuşmanın kategori/bütçesi hatırlanır ("Daha ucuz olsun" yeterli olur).
+
+## Açıklanabilirlik ve şeffaflık
+- Her öneride "Neden bu ürün?": bütçeye uygunluk, öne çıkan özellikler, benzerlik %, tasarruf.
+- F/P puanının nasıl hesaplandığı "?" ikonuyla açıklanır.
+- Her fiyatın yanında satıcı, **son kontrol zamanı** ve kaynak; 7 günden eski fiyat uyarılı.
+- Demo veriler "Demo veri" rozetiyle; güncel fiyat izlenimi verilmez.
+- Eksik özellik/yorum verisi açıkça "Bilgi yok" / "Yorum analizi mevcut değil" olarak yazılır.
+- Tasarruf hesabının varsayımları gösterilir.
+
+## Akış ve geri bildirim
+- Ana ekrandan öneriye en fazla 2 adım.
+- Her işlemin görünür sonucu: buton durumu, kısa bildirim (toast), sayaç.
+- Boş, yükleniyor, hata ve çevrimdışı durumlarının her biri ayrı tasarlanır ve sonraki adımı önerir.
+- Geri alınabilir işlemler (favori) onay penceresi istemez; geri alınamayanlar (hesap silme) ister.
+- Bildirim izni, kullanıcı alarm kurmak istediğinde ve nedeni açıklanarak istenir.
+
+## Erişilebilirlik
+- Tüm dokunulabilir öğelerde `accessibilityLabel` ve `accessibilityRole`.
+- Dokunma alanı en az 44×44 pt.
+- Sistem yazı boyutu büyütüldüğünde metin taşmaz.
+- Bilgi yalnızca renkle verilmez (fiyat düştü: yeşil + ↓ oku).

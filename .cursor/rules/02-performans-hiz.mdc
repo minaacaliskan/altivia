@@ -1,0 +1,40 @@
+---
+description: (ii) Performans ve Hız kuralları – 2. öncelik
+globs: ["mobile/**", "api/**", "supabase/**"]
+alwaysApply: true
+---
+
+# (ii) Performans ve Hız – 2. Öncelik
+
+## Hedef süreler (aşılmaması gereken sınırlar)
+| İşlem | Hedef |
+|---|---|
+| Uygulama açılışı → kullanılabilir ana ekran | < 2 sn (orta seviye Android) |
+| Ürün araması | < 1 sn |
+| İhtiyaç analizi (`/analyze`) | < 3 sn |
+| Öneri (`/recommend`) | < 6 sn, 10 sn'de zaman aşımı + yedek sonuç |
+| Liste kaydırma | 60 fps, takılma yok |
+
+## Mobil
+- Uzun listeler `FlatList`/FlashList ile; `keyExtractor` ve sabit yükseklikte `getItemLayout`.
+- `ScrollView` içinde `.map()` ile uzun liste yapılmaz.
+- Görseller `expo-image` ile, önbellekli ve küçük boyutlu.
+- Gereksiz yeniden çizimi önle: liste kartlarında `React.memo`, olay fonksiyonlarında `useCallback`.
+- Yazarken arama 300 ms debounce; aynı istek tekrar gönderilmez.
+- Animasyonlar `react-native-reanimated` ile (UI thread'de), sadece `transform`/`opacity`.
+- Yükleniyor durumunda boş ekran değil, iskelet (skeleton) gösterilir.
+
+## Veritabanı
+- `select('*')` yerine yalnızca gereken sütunlar.
+- Sayfalama: 20'şer kayıt.
+- Sık filtrelenen sütunlarda indeks; `embedding` için HNSW indeksi.
+- N+1 sorgu yok: ürün + en düşük fiyat tek sorguda (view veya RPC).
+
+## API ve yapay zekâ
+- Aynı istek analizi 10 dk önbellekte; aynı soruya ikinci LLM çağrısı yapılmaz.
+- LLM'e sadece gerekli ürün alanları gönderilir (kısa bağlam = hızlı + ucuz).
+- Fiyat güncelleme ve embedding üretimi arka plan işlerinde; kullanıcı isteğinde yapılmaz.
+- Tüm dış çağrılarda zaman aşımı tanımlı.
+
+## Ölçüm
+- Her faz sonunda süreler ölçülür ve faz dosyasına yazılır; tahminle optimizasyon yapılmaz.

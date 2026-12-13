@@ -1,0 +1,40 @@
+---
+description: (i) Güvenlik kuralları – 1. öncelik
+globs: ["mobile/**", "api/**", "supabase/**"]
+alwaysApply: true
+---
+
+# (i) Güvenlik – 1. Öncelik
+
+## Gizli bilgiler
+- LLM API anahtarı, veri sağlayıcı anahtarları ve Supabase `service_role` anahtarı **yalnızca `api/` sunucusunda**, ortam değişkeni olarak.
+- Mobil uygulamada sadece `EXPO_PUBLIC_SUPABASE_URL` ve `EXPO_PUBLIC_SUPABASE_ANON_KEY` bulunur. `EXPO_PUBLIC_` ile başlayan her değer uygulama paketine girer → gizli bilgi asla bu önekle tanımlanmaz.
+- `.env*` dosyaları `.gitignore`'da; repoya sadece `.env.example`.
+- Anahtar yanlışlıkla commit edilirse: hemen iptal et ve yenile (geçmişten silmek yetmez).
+
+## Kimlik doğrulama ve yetki
+- Giriş Supabase Auth ile; oturum `expo-secure-store` ile saklanır (`AsyncStorage` değil).
+- Kullanıcıya ait tüm tablolarda RLS açık: `using (auth.uid() = user_id)` ve `with check (auth.uid() = user_id)`.
+- Katalog tabloları (`products`, `stores`, `offers`) herkese okunur, yalnızca sunucu yazar.
+- FastAPI her istekte Supabase JWT'sini doğrular; kullanıcı kimliği istek gövdesinden değil, token'dan alınır.
+- Hız sınırı: `/analyze` ve `/recommend` için kullanıcı başına dakikada 10 istek.
+
+## Girdi doğrulama
+- Tüm API girdileri Pydantic şemasıyla doğrulanır; serbest metin ≤ 500 karakter.
+- SQL'de string birleştirme yok; sadece Supabase istemcisi / parametreli sorgu.
+- Dış bağlantılar (satıcı ürün sayfası) yalnızca izinli alan adları listesindeyse açılır.
+
+## Yapay zekâ (LLM) güvenliği
+- Kullanıcı metni sistem talimatından ayrı mesaj alanında gönderilir.
+- LLM çıktısı güvenilmez veridir: JSON şemasıyla doğrulanır; geçersizse kurallı yedek kullanılır.
+- Model veritabanına doğrudan erişmez, araç çağıramaz; sadece verilen ürün listesi üzerinden konuşur.
+- Açıklamadaki her ürün adı, fiyat ve özellik veritabanı kaydıyla eşleşmeli; eşleşmeyen öneri gösterilmez.
+- LLM'e kişisel veri (e-posta, ad) gönderilmez.
+
+## Veri kaynakları ve yasal uyum
+- Ürün/fiyat verisi yalnızca resmî API, satış ortaklığı programı veya izinli veri akışıyla alınır.
+- Kullanım şartlarını ihlal eden kazıma (scraping) kodu yazılmaz.
+- KVKK: yalnızca gerekli kişisel veri; hesap silindiğinde kullanıcıya ait tüm kayıtlar silinir.
+
+## Bağımlılıklar
+- Sürümler tam olarak sabitlenir; GitHub Dependabot uyarıları her faz sonunda kontrol edilir.
