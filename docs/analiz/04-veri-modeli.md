@@ -1,6 +1,6 @@
 # ALTIVIA – Veri Modeli Taslağı (Faz 1 · Adım 4)
 
-**Durum:** 🟡 Onay bekliyor · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Veri modeli taslağı" + "`offers` zorunlu alanları"
+**Durum:** ✅ Kararlar önerildiği gibi uygulandı (15 Aralık 2026) – faz raporunda toplu onaya sunuldu · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Veri modeli taslağı" + "`offers` zorunlu alanları"
 **Girdi:** `02-gereksinimler.md`, `03-mimari.md` (onaylı) · **Uygulama:** Faz 4 (`supabase/migrations/`)
 
 Faz 1'de istenen 7 tabloya, Faz 4 dosyasında da geçen **`categories`** tablosu eklendi (toplam 8). Kategoriyi ayrı tabloda tutmak, F/P puanında hangi özelliklerin kullanılacağını kategori başına tanımlamayı sağlar.
@@ -200,9 +200,9 @@ Sadece girişli kullanıcının araması kaydedilir. **90 günden eski kayıtlar
 ```
 > Demo fiyatlar gerçek mağaza fiyatı değildir; `is_demo = true` olduğu için arayüzde "Demo veri" rozetiyle görünür.
 
-## Onay için açık kararlar
-1. **8. tablo `categories`:** Faz 4 dosyasında zaten geçiyor; F/P ağırlıklarını kategori başına tutmak için ekledim. Uygun mu?
-2. **Bir ürün satırı = bir varyant:** Aynı modelin 128 GB ve 256 GB'ı ayrı satır, `model_code` ile gruplanır. Uygun mu?
-3. **`offers` fiyat geçmişi olarak (silinmez, eklenir):** Güncel fiyat `current_offers` view'ından okunur. Uygun mu?
-4. **Profilde ad tutulmaz:** Faz 4 dosyasında "Profil: ad" yazıyor, ama KVKK kararımız "yalnızca e-posta". Adı kaldırıp `faz-4.md`'yi buna göre düzeltmeyi öneriyorum. Uygun mu?
-5. **Arama geçmişi 90 gün sonra silinir.** Uygun mu?
+## Uygulanan kararlar
+1. **`categories` tablosu** eklendi (toplam 8 tablo); F/P ağırlıkları kategori başına.
+2. **Bir ürün satırı = bir varyant;** varyantlar `model_code` ile gruplanır.
+3. **`offers` fiyat geçmişidir** (ekleme-yalnızca); güncel fiyat `current_offers` view'ından.
+4. **Profilde ad tutulmaz** (KVKK: yalnızca e-posta); `faz-4.md` buna göre düzeltildi.
+5. **Arama geçmişi 90 gün** sonra otomatik silinir.

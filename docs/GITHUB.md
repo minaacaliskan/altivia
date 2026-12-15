@@ -73,5 +73,6 @@ Thumbs.db
 ## 5. İlerleme kaydı
 | Tarih | Faz | Yapılan iş / commit |
 |---|---|---|
-| … | Faz 1 | Depo oluşturuldu, yol haritası yüklendi |
+| 13.12.2026 | Faz 1 | Depo oluşturuldu, yol haritası yüklendi |
+| 15.12.2026 | Faz 1 | Klasör yapısı, kullanıcı hikâyeleri, gereksinimler, mimari, veri modeli, API sözleşmesi, faz raporu (PR #1) |
 | … | … | … |

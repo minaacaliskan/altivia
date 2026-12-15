@@ -8,8 +8,8 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 ## TODO – FastAPI servisi kurulumu
 - [ ] `api/` klasörü: Python 3.14 sanal ortam (`venv`), `requirements.txt` (tam sürümler, `fastapi==0.168.0`)
 - [ ] `GET /health` uç noktası; yerelde `fastapi dev` ile çalıştır
-- [ ] Supabase JWT doğrulaması (sadece giriş yapmış kullanıcı çağırabilir)
-- [ ] Hız sınırı: kullanıcı başına dakikada 10 analiz isteği
+- [ ] Supabase JWT doğrulaması (JWT varsa doğrulanır; girişsiz kullanım serbest – bkz. `docs/analiz/02-gereksinimler.md` H15)
+- [ ] Hız sınırı: dakikada 10 istek – girişliye kullanıcı başına, girişsize IP başına
 - [ ] `.env`: `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` → asla repoya girmez
 
 ## TODO – İstek analizi (`POST /analyze`)

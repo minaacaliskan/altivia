@@ -23,7 +23,7 @@
 - [ ] E-posta + şifre ile kayıt / giriş (Supabase Auth)
 - [ ] Oturumu `expo-secure-store` ile sakla; uygulama açılınca otomatik giriş
 - [ ] Şifremi unuttum akışı
-- [ ] Profil: ad, varsayılan bütçe, ilgi alanı kategorileri
+- [ ] Profil: varsayılan bütçe, ilgi alanı kategorileri, tema (KVKK gereği ad tutulmaz – bkz. `docs/analiz/04-veri-modeli.md`)
 - [ ] **Hesabı sil** (KVKK) ve çıkış yap
 
 ## Teslim çıktısı
