@@ -38,7 +38,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 
 ## Genel TODO özeti
 - [ ] **Faz 1** – Gereksinimler, kullanıcı senaryoları, mimari şema, veri modeli taslağı
-- [ ] **Faz 2** – Logo, renk/tipografi sistemi, 8 ekranın tasarımı (Figma)
+- [ ] **Faz 2** – Logo, renk/tipografi sistemi, 14 ekranlık tıklanabilir HTML prototip (`docs/prototip/`)
 - [ ] **Faz 3** – Expo projesi, gezinme (Expo Router), ekranların statik hâli
 - [ ] **Faz 4** – Supabase tabloları, RLS kuralları, kayıt/giriş, profil
 - [ ] **Faz 5** – Ürün arama, filtreleme, ürün detayı, satıcı fiyat listesi, karşılaştırma

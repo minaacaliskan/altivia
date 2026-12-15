@@ -94,3 +94,8 @@ Sistem yazı tipi (Android: Roboto, iOS: SF); ek yazı tipi yüklenmez (açılı
 - Teknik terimler (RAM, F/P) bir cümleyle açıklanır.
 - Asistan emin değilse tahmin etmez, tek bir netleştirme sorusu sorar.
 - Demo veri her zaman "Demo veri" rozetiyle belirtilir; güncel fiyat izlenimi verilmez.
+
+## 6. Görseller ve animasyon (performans sınırları)
+- Ürün görselleri: en fazla **800 px** genişlik, **100 KB**, WebP/JPEG. Listede küçük resim (en fazla 200 px) kullanılır, `expo-image` ile önbelleğe alınır ve ekrana yaklaşınca yüklenir.
+- Uygulama simgesi ve splash dışında paketin içine büyük görsel konmaz.
+- Animasyonlar 150–300 ms; yüklenirken iskelet (skeleton) gösterilir, ağır/sürekli animasyon yok. Sistem "hareketi azalt" ayarı açıksa animasyon kapatılır.
