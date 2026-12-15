@@ -23,7 +23,7 @@
 - [x] 4 ilkeyi kural dosyalarına yaz (`.cursor/rules/`, `CLAUDE.md`)
 - [ ] Node.js 24 LTS, Python 3.14, Git, VS Code/Cursor kur
 - [x] GitHub'da `altivia` deposunu oluştur (https://github.com/minaacaliskan/altivia); klasör yapısı: `mobile/`, `api/`, `supabase/`, `docs/`
-- [ ] Bu C bölümü dosyalarını `docs/` altına yükle (ilk commit)
+- [x] Bu C bölümü dosyalarını `docs/` altına yükle (ilk commit)
 
 ## Teslim çıktısı
 - Gereksinim belgesi, mimari şema, veri modeli taslağı, çalışan GitHub deposu

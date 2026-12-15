@@ -10,7 +10,7 @@ alwaysApply: true
   Kullanıcının ihtiyacını anlar, satıcı fiyatlarını karşılaştırır, daha uygun fiyatlı alternatifleri gerekçeleriyle önerir.
 - Temel yaklaşım: "Sadece daha ucuzunu değil, senin için daha mantıklısını bul."
 
-## Teknoloji (sürümler `TEKNOLOJILER.md`'de sabit)
+## Teknoloji (sürümler `docs/TEKNOLOJILER.md`'de sabit)
 - `mobile/`: Expo SDK 58, React Native 0.88, TypeScript 6.0, Expo Router.
 - `api/`: Python 3.14, FastAPI 0.168.0, Pydantic 2.
 - `supabase/`: PostgreSQL 17, pgvector 0.8, migration dosyaları.
@@ -22,7 +22,7 @@ alwaysApply: true
 - Hangi dosyanın değiştiğini ve hangi komutun çalıştırılacağını açıkça yaz.
 
 ## Token dostu çalışma
-- Tüm yol haritasını okuma; sadece istenen `roadmap/faz-N.md` dosyasını ve orada listelenen kural dosyalarını kullan.
+- Tüm yol haritasını okuma; sadece istenen `docs/roadmap/faz-N.md` dosyasını ve orada listelenen kural dosyalarını kullan.
 - Yalnızca görevle ilgili dosyaları değiştir; projeyi baştan yazma.
 - Uzun dosyaları tamamen yeniden yazdırmak yerine değişen bölümü göster.
 
