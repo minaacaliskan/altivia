@@ -13,7 +13,7 @@
 
 ## TODO – Mimari
 - [x] Teknolojileri ve sürümleri belirle → `TEKNOLOJILER.md`
-- [ ] Mimari şemayı çiz (mobil ↔ Supabase ↔ FastAPI ↔ LLM ↔ veri kaynakları)
+- [x] Mimari şemayı çiz (mobil ↔ Supabase ↔ FastAPI ↔ LLM ↔ veri kaynakları)
 - [ ] Veri modeli taslağı: `products`, `stores`, `offers` (fiyat kayıtları), `favorites`, `price_alerts`, `profiles`, `searches`
 - [ ] `offers` tablosunda zorunlu alanlar: ürün, satıcı, fiyat, para birimi, ürün linki, `checked_at`, `source`, `is_demo`
 - [ ] API sözleşmesi taslağı: `/analyze`, `/recommend`, `/compare` istek/cevap JSON örnekleri

@@ -1,6 +1,6 @@
 # ALTIVIA – Teknik Mimari (Faz 1 · Adım 3)
 
-**Durum:** 🟡 Onay bekliyor · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Mimari şemayı çiz"
+**Durum:** ✅ Onaylandı (15 Aralık 2026) · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Mimari şemayı çiz"
 **Girdi:** `02-gereksinimler.md` (onaylı) · `docs/TEKNOLOJILER.md`
 
 ## 1. Genel şema
@@ -139,8 +139,8 @@ api/        → Analiz servisi (uç noktalar, puanlama, sources/, jobs/)
 supabase/   → Tablolar, RLS politikaları, RPC'ler (migration dosyaları)
 ```
 
-## Onay için açık kararlar
-1. **Arama doğrudan Supabase'den:** Arama, detay ve favoriler FastAPI'ye uğramadan Supabase'den gelsin. Bu hızlı ve basit; FastAPI sadece yapay zekâ işleri için. Uygun mu?
-2. **Hesap silme FastAPI'de:** Auth kullanıcısını silmek service key gerektirdiği için `/account` uç noktası eklendi (Faz 4). API sözleşmesine de eklenecek. Uygun mu?
-3. **Önbellek ve hız sınırı yeni kütüphanesiz:** İlk aşamada sunucu belleğinde basit bir sözlükle (10 dk süreli) yazılır; Redis gibi ek servis yok. Tek sunucu için yeterli. Uygun mu?
-4. **Barındırma ve zamanlanmış işler sonraya:** FastAPI'nin nerede çalışacağı (ör. Render/Railway/Fly.io) ve arka plan işlerinin nasıl tetikleneceği (Supabase `pg_cron` ya da GitHub Actions) `TEKNOLOJILER.md`'de yok. Bunları Faz 6 başında, ücretsiz planların uyku/soğuk başlatma süreleri ölçülerek seçmeyi öneriyorum. Uygun mu?
+## Onaylanan kararlar
+1. **Arama doğrudan Supabase'den:** Arama, detay ve favoriler FastAPI'ye uğramaz; FastAPI yalnızca yapay zekâ işleri için.
+2. **Hesap silme FastAPI'de:** `DELETE /account` uç noktası (service key gerektiği için).
+3. **Önbellek ve hız sınırı yeni kütüphanesiz:** Sunucu belleğinde 10 dk süreli sözlük; Redis yok.
+4. **Barındırma ve zamanlanmış işler:** Faz 6 başında, soğuk başlatma süresi ölçülerek seçilecek.
