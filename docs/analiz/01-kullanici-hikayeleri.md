@@ -1,6 +1,6 @@
 # ALTIVIA – Kullanıcı Hikâyeleri ve Ekran Listesi (Faz 1 · Adım 1)
 
-**Durum:** 🟡 Onay bekliyor · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Kullanıcı hikâyeleri yaz (en az 10)"
+**Durum:** ✅ Onaylandı (15 Aralık 2026) · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Kullanıcı hikâyeleri yaz (en az 10)"
 
 ## Proje önerisindeki 8 özellik (referans)
 | No | Özellik |
@@ -138,7 +138,7 @@ Biçim: *"Bir … olarak … istiyorum, böylece …"* + kabul kriterleri. Önce
 
 > Faz 2 dosyasındaki ekran listesiyle farkı: **E8 F/P açıklaması**, **E10 alarm alt sayfası** ve **E12 Profil/Ayarlar** (hesap silme burada) eklendi. Proje önerisindeki "Bütçe belirleme alanı" ayrı ekran değil; E4'te düzenlenebilir bütçe etiketi ve E5'te fiyat filtresi olarak yer alıyor.
 
-## Onay için açık kararlar
-1. **Girişsiz kullanım (H15):** Arama/asistan/karşılaştırma girişsiz, favori/alarm/rapor girişli – uygun mu?
-2. **Öneri sayısı (H1):** Asistan cevabında en fazla 5 ürün – uygun mu?
-3. **Alt sekmeler:** Ana sayfa · Asistan · Favoriler · Profil – uygun mu?
+## Onaylanan kararlar
+1. **Girişsiz kullanım (H15):** Arama, asistan, ürün detayı ve karşılaştırma girişsiz; favori, alarm ve tasarruf raporu girişli.
+2. **Öneri sayısı (H1):** Asistan cevabında en fazla 5 ürün.
+3. **Alt sekmeler:** Ana sayfa · Asistan · Favoriler · Profil.

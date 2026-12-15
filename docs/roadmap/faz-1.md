@@ -7,7 +7,7 @@
 ## TODO – Analiz
 - [x] Proje önerisini yaz (problem, amaç, hedef kullanıcı, özellikler, takvim)
 - [x] Konsept prototiple fikri doğrula (HTML prototip: istek analizi, alternatif, F/P)
-- [ ] Kullanıcı hikâyeleri yaz (en az 10): "Bir öğrenci olarak 20.000 TL altı telefon önerisi istiyorum…"
+- [x] Kullanıcı hikâyeleri yaz (en az 10): "Bir öğrenci olarak 20.000 TL altı telefon önerisi istiyorum…"
 - [ ] Gereksinim listesi: **zorunlu** (MVP) / **olursa iyi** / **kapsam dışı** olarak ayır
 - [ ] Öneri metnindeki 8 özelliği (5.1–5.8) MVP'ye göre önceliklendir
 
