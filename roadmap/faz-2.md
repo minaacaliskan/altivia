@@ -8,10 +8,10 @@
 - [x] İsim ve slogan: **ALTIVIA** – "Daha Akıllı Alışveriş, Daha Uygun Fiyat."
 - [x] Logo taslağı: gradyan kare + beyaz "A" + yeşil fiyat düşüş oku (SVG)
 - [x] Ana renk paleti: indigo `#6C5CE7`, camgöbeği `#22D3EE`, tasarruf yeşili `#34D399`, koyu zemin `#0B1020`
-- [ ] Açık tema renkleri ve kontrast kontrolü (WCAG AA)
-- [ ] Tipografi ölçeği (12 / 14 / 16 / 20 / 24 / 32)
-- [ ] Uygulama simgesi (1024×1024) ve açılış ekranı (splash)
-- [ ] Mini marka rehberi: logo kullanımı, renkler, yazı, ton ("sen" dili)
+- [x] Açık tema renkleri ve kontrast kontrolü (WCAG AA)
+- [x] Tipografi ölçeği (12 / 14 / 16 / 20 / 24 / 32)
+- [x] Uygulama simgesi (1024×1024) ve açılış ekranı (splash)
+- [x] Mini marka rehberi: logo kullanımı, renkler, yazı, ton ("sen" dili)
 
 ## TODO – Ekran tasarımları (Figma)
 - [ ] Giriş / kayıt
@@ -26,7 +26,7 @@
 - [ ] Tıklanabilir Figma prototipiyle akışı test et (3 kişi)
 
 ## Teslim çıktısı
-- Figma dosyası (10+ ekran), marka rehberi, uygulama simgesi
+- Figma dosyası (10+ ekran), marka rehberi (`docs/marka-rehberi.md`), uygulama simgesi (`docs/marka/`)
 
 ## 4 İlke Kontrolü
 - [ ] **Güvenlik:** Giriş ekranında şifre kuralları ve "hesabı sil" seçeneği tasarımda var
