@@ -8,8 +8,8 @@
 - [x] Proje önerisini yaz (problem, amaç, hedef kullanıcı, özellikler, takvim)
 - [x] Konsept prototiple fikri doğrula (HTML prototip: istek analizi, alternatif, F/P)
 - [x] Kullanıcı hikâyeleri yaz (en az 10): "Bir öğrenci olarak 20.000 TL altı telefon önerisi istiyorum…"
-- [ ] Gereksinim listesi: **zorunlu** (MVP) / **olursa iyi** / **kapsam dışı** olarak ayır
-- [ ] Öneri metnindeki 8 özelliği (5.1–5.8) MVP'ye göre önceliklendir
+- [x] Gereksinim listesi: **zorunlu** (MVP) / **olursa iyi** / **kapsam dışı** olarak ayır
+- [x] Öneri metnindeki 8 özelliği (5.1–5.8) MVP'ye göre önceliklendir
 
 ## TODO – Mimari
 - [x] Teknolojileri ve sürümleri belirle → `TEKNOLOJILER.md`

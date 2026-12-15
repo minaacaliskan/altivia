@@ -1,6 +1,6 @@
 # ALTIVIA – Gereksinim Listesi ve Özellik Önceliklendirme (Faz 1 · Adım 2)
 
-**Durum:** 🟡 Onay bekliyor · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Gereksinim listesi" + "8 özelliği MVP'ye göre önceliklendir"
+**Durum:** ✅ Onaylandı (15 Aralık 2026) · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Gereksinim listesi" + "8 özelliği MVP'ye göre önceliklendir"
 **Girdi:** `01-kullanici-hikayeleri.md` (H1–H17, onaylı)
 
 ## MVP tanımı
@@ -107,7 +107,7 @@ Bu akış demo veriyle (etiketli) de, izinli canlı veriyle de çalışabilmeli.
 - NFR-T1: Tek tasarım sistemi (`theme.ts`); WCAG AA kontrast (≥ 4.5:1), açık ve koyu temada.
 - NFR-T2: Android ve iOS; Expo Go'da çalışır; 5" ve 6.7" ekranlarda taşma yok.
 
-## Onay için açık kararlar
-1. **Fiyat alarmı "olursa iyi":** Bildirim altyapısı ve zamanlanmış iş gerektirdiği için MVP dışında tuttum; favoriler MVP'de. Uygun mu?
-2. **Girişsiz kullanıcıya hız sınırı:** LLM maliyetini korumak için girişsiz kullanıcıya IP başına dakikada 10 istek. Uygun mu?
-3. **Sosyal giriş kapsam dışı:** Sadece e-posta + şifre. Uygun mu?
+## Onaylanan kararlar
+1. **Fiyat alarmı "olursa iyi":** Favoriler MVP'de; alarm ve bildirim MVP dışında.
+2. **Girişsiz kullanıcıya hız sınırı:** IP başına dakikada 10 istek.
+3. **Sosyal giriş kapsam dışı:** Sadece e-posta + şifre.
