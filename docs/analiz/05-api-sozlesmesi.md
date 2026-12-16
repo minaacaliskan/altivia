@@ -1,6 +1,6 @@
 # ALTIVIA – API Sözleşmesi Taslağı (Faz 1 · Adım 5)
 
-**Durum:** 🟡 Faz raporunda onaya sunuldu · **İlgili TODO:** `docs/roadmap/faz-1.md` → "API sözleşmesi taslağı"
+**Durum:** ✅ Onaylandı (16 Aralık 2026) · **İlgili TODO:** `docs/roadmap/faz-1.md` → "API sözleşmesi taslağı"
 **Girdi:** `02-gereksinimler.md`, `03-mimari.md`, `04-veri-modeli.md` · **Uygulama:** Faz 6 (`/analyze`), Faz 7 (`/recommend`), Faz 5 (`/compare`), Faz 4 (`/account`)
 
 Bu belge mobil uygulama ile analiz servisi (FastAPI) arasındaki sözleşmedir. İki taraf da buna göre yazılır; değişiklik önce burada yapılır.

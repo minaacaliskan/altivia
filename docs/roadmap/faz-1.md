@@ -1,7 +1,7 @@
 # Faz 1 – Proje Analizi, Gereksinimler ve Teknik Mimari
 
 **Amaç:** Ne yapılacağını netleştirmek, mimariyi ve veri modelini çizmek, çalışma ortamını kurmak.
-**Süre:** 1 hafta · **Durum:** 🟡 Devam ediyor
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (16 Aralık 2026) – yalnızca kurulum doğrulaması bekliyor
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/00-genel.mdc` + `01-guvenlik.mdc`
 
 ## TODO – Analiz

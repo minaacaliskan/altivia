@@ -1,7 +1,7 @@
 # Faz 1 Raporu – Proje Analizi, Gereksinimler ve Teknik Mimari
 
 **Tarih:** 15 Aralık 2026 · **Dal:** `faz-1-analiz` · **PR:** https://github.com/minaacaliskan/altivia/pull/1
-**Durum:** 🟡 Geliştirici onayı bekliyor → onayla `main`'e birleştirilir, Faz 2'ye geçilir
+**Durum:** ✅ Onaylandı (16 Aralık 2026), `main`'e birleştirildi · Tek açık madde: geliştirici bilgisayarında kurulum doğrulaması
 
 ## 1. Ne yapıldı?
 
@@ -11,8 +11,8 @@
 | 1 | `01-kullanici-hikayeleri.md` – 3 persona, 17 hikâye, 13 ekranlık liste | ✅ Onaylandı |
 | 2 | `02-gereksinimler.md` – MVP tanımı, 5.1–5.8 önceliklendirme, 22 zorunlu + 6 olursa iyi gereksinim, kapsam dışı, performans hedefleri | ✅ Onaylandı |
 | 3 | `03-mimari.md` – genel şema, anahtarlar tablosu, yetki modeli, `/recommend` akışı | ✅ Onaylandı |
-| 4 | `04-veri-modeli.md` – 8 tablo, `offers` zorunlu alanları, RLS, indeksler, `search_products` RPC | ✅ Kararlar uygulandı, **onay bekliyor** |
-| 5 | `05-api-sozlesmesi.md` – `/analyze`, `/recommend`, `/compare`, `/account`, `/health`; hata biçimi; JSON örnekleri | ✅ Yazıldı, **onay bekliyor** |
+| 4 | `04-veri-modeli.md` – 8 tablo, `offers` zorunlu alanları, RLS, indeksler, `search_products` RPC | ✅ Onaylandı |
+| 5 | `05-api-sozlesmesi.md` – `/analyze`, `/recommend`, `/compare`, `/account`, `/health`; hata biçimi; JSON örnekleri | ✅ Onaylandı |
 | 6 | `06-ortam-kurulumu.md` – kurulum kontrol listesi | ⏳ **Geliştiricinin bilgisayarında yapılacak** |
 
 ## 2. Faz 1 TODO durumu (`docs/roadmap/faz-1.md`)
@@ -32,7 +32,7 @@
 - Fiyat alarmı "olursa iyi"; girişsize IP başına 10 istek/dk; sadece e-posta ile giriş
 - Arama Supabase'den doğrudan; hesap silme `DELETE /account`; önbellek/hız sınırı ek kütüphanesiz; barındırma Faz 6 başında seçilecek
 
-## 5. Onayına sunulan kararlar (Adım 4–5)
+## 5. Onaylanan kararlar (Adım 4–5, 16 Aralık 2026)
 1. `categories` 8. tablo olarak eklendi.
 2. Bir ürün satırı = bir varyant (`model_code` ile gruplanır).
 3. `offers` silinmeyen fiyat geçmişi; güncel fiyat `current_offers` view'ı.

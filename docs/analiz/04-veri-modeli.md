@@ -1,6 +1,6 @@
 # ALTIVIA – Veri Modeli Taslağı (Faz 1 · Adım 4)
 
-**Durum:** ✅ Kararlar önerildiği gibi uygulandı (15 Aralık 2026) – faz raporunda toplu onaya sunuldu · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Veri modeli taslağı" + "`offers` zorunlu alanları"
+**Durum:** ✅ Onaylandı (16 Aralık 2026) · **İlgili TODO:** `docs/roadmap/faz-1.md` → "Veri modeli taslağı" + "`offers` zorunlu alanları"
 **Girdi:** `02-gereksinimler.md`, `03-mimari.md` (onaylı) · **Uygulama:** Faz 4 (`supabase/migrations/`)
 
 Faz 1'de istenen 7 tabloya, Faz 4 dosyasında da geçen **`categories`** tablosu eklendi (toplam 8). Kategoriyi ayrı tabloda tutmak, F/P puanında hangi özelliklerin kullanılacağını kategori başına tanımlamayı sağlar.
@@ -200,7 +200,7 @@ Sadece girişli kullanıcının araması kaydedilir. **90 günden eski kayıtlar
 ```
 > Demo fiyatlar gerçek mağaza fiyatı değildir; `is_demo = true` olduğu için arayüzde "Demo veri" rozetiyle görünür.
 
-## Uygulanan kararlar
+## Onaylanan kararlar
 1. **`categories` tablosu** eklendi (toplam 8 tablo); F/P ağırlıkları kategori başına.
 2. **Bir ürün satırı = bir varyant;** varyantlar `model_code` ile gruplanır.
 3. **`offers` fiyat geçmişidir** (ekleme-yalnızca); güncel fiyat `current_offers` view'ından.
