@@ -220,6 +220,8 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
       <section class="screen has-tabs" data-s="ana" data-title="Ana sayfa" data-group="Ana akış" data-tabs hidden>
         <div class="top"><h1>Merhaba 👋 Ne arıyorsun?</h1><button class="iconbtn" data-go="hesap" aria-label="Profil"><svg class="i"><use href="#i-user"/></svg></button></div>
         <button class="search" data-go="asistan" aria-label="Asistana yaz"><svg class="i"><use href="#i-search"/></svg>Örn. 25.000 TL altı laptop</button>
+        <button class="card tap" data-go="rapor"><div class="row between"><b>Bu ay tasarrufun</b><span class="badge b-demo">Demo veri</span></div>
+          <div class="row between"><span class="price" style="color:var(--saving)">1.800 TL</span><span class="small muted">Tasarruf raporunu gör ›</span></div></button>
         <div class="stack"><h2>Kategoriler</h2>
           <div class="chips">
             <button class="chip" data-go="sonuclar">Telefon</button><button class="chip" data-go="sonuclar">Laptop</button>
@@ -265,22 +267,8 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
 
       <!-- 6 Detay -->
       <section class="screen" data-s="detay" data-title="Ürün detayı" data-group="Ürün" data-back hidden>
-        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1>Lumen Air 14</h1><button class="iconbtn" data-toast="Favorilere eklendi" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button></div>
-        <div class="card"><div class="row between"><span class="badge b-demo">Demo veri</span><span class="badge b-score">F/P 8.7</span></div>
-          <div class="price big">23.499 TL</div><div class="small muted">En düşük fiyat · Örnek Satıcı A · 3 saat önce kontrol edildi</div>
-          <div class="small">Ryzen 5 · 16 GB RAM · 512 GB SSD · 14" · 1,3 kg</div>
-        </div>
-        <div class="card"><h2>Neden bu ürün?</h2>
-          <ul class="rules" style="color:var(--text)"><li>✓ Bütçenin 1.501 TL altında</li><li>✓ 16 GB RAM, yazılım derslerine yeter</li><li>✓ Benzer ürünlere göre 2.500 TL tasarruf</li></ul>
-          <div class="row"><span class="small muted">F/P puanı nasıl hesaplanır?</span><button class="iconbtn" style="width:44px;height:44px" data-toast="Puan: işlemci, RAM, depolama ve pil verisinin fiyata oranı (10 üzerinden)." aria-label="F/P puanı açıklaması"><svg class="i"><use href="#i-q"/></svg></button></div>
-        </div>
-        <div class="card"><h2>Satıcı fiyatları</h2>
-          <div class="row between"><div><b>Örnek Satıcı A</b><div class="small muted">3 saat önce · Demo</div></div><b class="price" style="font-size:16px;line-height:24px">23.499 TL</b></div>
-          <div class="row between"><div><b>Örnek Satıcı B</b><div class="small muted">1 gün önce · Demo</div></div><b class="price" style="font-size:16px;line-height:24px">23.990 TL</b></div>
-          <div class="row between"><div><b>Örnek Satıcı C</b><div class="small" style="color:var(--warning)">⚠ 9 gün önce kontrol edildi, fiyat değişmiş olabilir</div></div><b class="price" style="font-size:16px;line-height:24px">22.900 TL</b></div>
-        </div>
-        <div class="card"><h2>Yorum özeti</h2><p style="margin:0" class="muted">Bu ürün için yorum analizi mevcut değil.</p></div>
-        <div class="row"><button class="btn ghost" style="flex:1" data-sheet="alarm"><svg class="i"><use href="#i-bell"/></svg>Alarm kur</button><button class="btn" style="flex:1" data-go="karsilastir">Karşılaştır</button></div>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1 id="dn">Lumen Air 14</h1><button class="iconbtn" id="dfav" data-toast="Favorilere eklendi" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button></div>
+        <div class="stack" id="dbody"></div>
       </section>
 
       <!-- 7 Karşılaştırma -->
@@ -378,7 +366,7 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
         <button class="tab" data-go="ana"><svg class="i"><use href="#i-home"/></svg>Ana</button>
         <button class="tab" data-go="asistan"><svg class="i"><use href="#i-spark"/></svg>Asistan</button>
         <button class="tab" data-go="favoriler"><svg class="i"><use href="#i-heart"/></svg>Favoriler</button>
-        <button class="tab" data-go="rapor"><svg class="i"><use href="#i-chart"/></svg>Rapor</button>
+        <button class="tab" data-go="rapor"><svg class="i"><use href="#i-chart"/></svg>Tasarruf</button>
       </nav>
     </div>
     <p class="hint">Tüm ürünler, fiyatlar ve satıcılar uydurma örnek verilerdir (Demo veri).</p>
@@ -393,12 +381,45 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
   var hist = [], cur = 'acilis', tt;
 
   var PRODUCTS = [
-    { n: 'Lumen Air 14', p: '23.499 TL', s: '8.7', w: 'Bütçenin 1.501 TL altında · 16 GB RAM · %92 benzerlik', t: '3 saat önce', old: false },
-    { n: 'Kora Slim 15', p: '21.999 TL', s: '8.2', w: 'En ucuz seçenek · 3.000 TL tasarruf · %88 benzerlik', t: '1 gün önce', old: false },
-    { n: 'Vexa Pro 15', p: '24.750 TL', s: '7.9', w: '1 TB depolama · bütçenin sınırında · %81 benzerlik', t: '9 gün önce', old: true }
+    { n: 'Lumen Air 14', p: '23.499 TL', s: '8.7', w: 'Bütçenin 1.501 TL altında · 16 GB RAM · %92 benzerlik', t: '3 saat önce', old: false, who: 'Örnek Satıcı A',
+      spec: 'Ryzen 5 · 16 GB RAM · 512 GB SSD · 14" · 1,3 kg',
+      why: ['Bütçenin 1.501 TL altında', '16 GB RAM, yazılım derslerine yeter', 'Fiyat/performansta listenin en iyisi (8.7)'],
+      sellers: [['Örnek Satıcı A', '23.499 TL', '3 saat önce', false], ['Örnek Satıcı B', '23.990 TL', '1 gün önce', false], ['Örnek Satıcı C', '22.900 TL', '9 gün önce', true]] },
+    { n: 'Kora Slim 15', p: '21.999 TL', s: '8.2', w: 'En ucuz seçenek · bütçenin 3.001 TL altında · %88 benzerlik', t: '1 gün önce', old: false, who: 'Örnek Satıcı B',
+      spec: 'Core i5 · 16 GB RAM · 512 GB SSD · 15,6" · 1,7 kg',
+      why: ['Bütçenin 3.001 TL altında', 'Listedeki en ucuz seçenek, yine 16 GB RAM', 'Lumen Air 14\'e göre 1.500 TL tasarruf'],
+      sellers: [['Örnek Satıcı B', '21.999 TL', '1 gün önce', false], ['Örnek Satıcı A', '22.450 TL', '5 saat önce', false], ['Örnek Satıcı C', '22.790 TL', '2 gün önce', false]] },
+    { n: 'Vexa Pro 15', p: '24.750 TL', s: '7.9', w: '1 TB depolama · bütçenin sınırında · %81 benzerlik', t: '9 gün önce', old: true, who: 'Örnek Satıcı C',
+      spec: 'Ryzen 7 · 16 GB RAM · 1 TB SSD · 15,6" · 1,8 kg',
+      why: ['1 TB depolama, çok dosyalı işler için rahat', 'Güçlü işlemci, yazılım derslerine uygun', 'Bütçenin sınırında: Lumen Air 14\'ten 1.251 TL pahalı'],
+      sellers: [['Örnek Satıcı C', '24.750 TL', '9 gün önce', true], ['Örnek Satıcı A', '24.900 TL', '2 saat önce', false]] }
   ];
-  function card(p, ask) {
-    return '<button class="card tap" data-go="detay"><div class="row between"><b>' + p.n + '</b><span class="badge b-demo">Demo veri</span></div>' +
+  function renderDetail(i) {
+    var p = PRODUCTS[i];
+    document.getElementById('dn').textContent = p.n;
+    var f = document.getElementById('dfav'); f.dataset.toast = p.n + ' favorilere eklendi'; f.setAttribute('aria-label', p.n + ' favorilere ekle');
+    var h = '<div class="card"><div class="row between"><span class="badge b-demo">Demo veri</span><span class="badge b-score">F/P ' + p.s + '</span></div>' +
+      '<div class="price big">' + p.p + '</div><div class="small muted">' + p.who + ' · ' + p.t + ' kontrol edildi' + (p.old ? ' <span class="badge b-old">⚠ Eski fiyat</span>' : '') + '</div>' +
+      '<div class="small">' + p.spec + '</div></div>' +
+      '<div class="card"><h2>Neden bu ürün?</h2><ul class="rules" style="color:var(--text)">' + p.why.map(function (x) { return '<li>✓ ' + x + '</li>'; }).join('') + '</ul>' +
+      '<div class="row"><span class="small muted">F/P puanı nasıl hesaplanır?</span><button class="iconbtn" data-toast="Puan: işlemci, RAM, depolama ve pil verisinin fiyata oranı (10 üzerinden)." aria-label="F/P puanı açıklaması"><svg class="i"><use href="#i-q"/></svg></button></div></div>' +
+      '<div class="card"><h2>Satıcı fiyatları</h2>' + p.sellers.map(function (x) {
+        return '<div class="row between"><div><b>' + x[0] + '</b><div class="small ' + (x[3] ? '' : 'muted') + '"' + (x[3] ? ' style="color:var(--warning)"' : '') + '>' + (x[3] ? '⚠ ' + x[2] + ' kontrol edildi, fiyat değişmiş olabilir' : x[2] + ' · Demo') + '</div></div><b class="price" style="font-size:16px;line-height:24px">' + x[1] + '</b></div>';
+      }).join('') + '</div>' +
+      '<div class="card"><h2>Yorum özeti</h2><p style="margin:0" class="muted">Bu ürün için yorum analizi mevcut değil.</p></div>' +
+      '<div class="row"><button class="btn ghost" style="flex:1" data-sheet="alarm"><svg class="i"><use href="#i-bell"/></svg>Alarm kur</button><button class="btn" style="flex:1" data-go="karsilastir">Karşılaştır</button></div>';
+    document.getElementById('dbody').innerHTML = h; initBadges();
+  }
+  function initBadges() {
+    [].forEach.call(document.querySelectorAll('.b-demo'), function (b) {
+      if (b.closest('button') || b.hasAttribute('role')) return;
+      b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.setAttribute('aria-label', 'Demo veri nedir?');
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); demoInfo(); } });
+    });
+  }
+  function demoInfo() { say('Demo veri: Bu bilgi gerçek değil, örnek olarak gösteriliyor. Fiyat ve satıcı uydurmadır.'); }
+  function card(p, i) {
+    return '<button class="card tap" data-go="detay" data-p="' + i + '"><div class="row between"><b>' + p.n + '</b><span class="badge b-demo">Demo veri</span></div>' +
       '<div class="row between"><span class="price">' + p.p + '</span><span class="badge b-score" title="Fiyat/performans puanı">F/P ' + p.s + '</span></div>' +
       '<div class="small muted">Örnek Satıcı · ' + p.t + ' kontrol edildi' + (p.old ? ' <span class="badge b-old">⚠ Eski fiyat</span>' : '') + '</div>' +
       '<div class="small"><b>Neden bu ürün?</b> ' + p.w + '</div></button>';
@@ -438,7 +459,7 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
     var me = document.createElement('div'); me.className = 'bubble me'; me.textContent = text; chat.appendChild(me);
     var a = document.createElement('div'); a.className = 'stack';
     a.innerHTML = '<div class="bubble"><div class="small muted">Anladığım:</div><div class="chips" style="margin:8px 0"><span class="chip" style="min-height:32px">' + (short ? 'Önceki arama · daha ucuz' : 'Laptop · ≤ 25.000 TL · ders, yazılım · oyun yok') + '</span><button class="chip" style="min-height:32px" data-toast="Düzeltme alanı: kategori, bütçe ve amaç değiştirilebilir">Düzelt</button></div>İşte bütçene uyan en iyi iki seçenek:</div>' +
-      card(PRODUCTS[0]) + card(PRODUCTS[1]) + '<button class="btn ghost" data-go="sonuclar">Tüm sonuçları gör</button>';
+      card(PRODUCTS[0], 0) + card(PRODUCTS[1], 1) + '<button class="btn ghost" data-go="sonuclar">Tüm sonuçları gör</button>';
     chat.appendChild(a);
     byId.asistan.scrollTop = byId.asistan.scrollHeight;
   }
@@ -453,7 +474,9 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
   });
 
   document.addEventListener('click', function (e) {
+    if (e.target.closest('.b-demo')) { demoInfo(); return; }
     var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.p !== undefined) renderDetail(+t.dataset.p);
     if (t.dataset.jump) { hist = []; show(t.dataset.jump, false); return; }
     if (t.dataset.theme) { theme(t.dataset.theme); return; }
     if (t.dataset.ask) { if (cur !== 'asistan') show('asistan', true); ask(t.dataset.ask); }
@@ -480,6 +503,7 @@ th { color: var(--muted); font-weight: 600; width: 22%; }
     [].forEach.call(document.querySelectorAll('#rules li'), function (li) { li.classList.toggle('ok', ok[li.dataset.r]); });
   });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && h !== cur) show(h, false); });
+  renderDetail(0); initBadges();
   show(location.hash.slice(1) || 'acilis', false);
 })();
 </script>

@@ -1,7 +1,7 @@
 # Faz 2 – ALTIVIA Marka Kimliği ve Mobil Arayüz Tasarımı
 
 **Amaç:** ALTIVIA'nın görsel kimliğini ve tüm mobil ekranların tasarımını kodlamadan önce bitirmek.
-**Süre:** 1 hafta · **Durum:** 🟡 Devam ediyor
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/03-kullanici-deneyimi.mdc` + `04-tasarim-kalitesi.mdc`
 
 ## TODO – Marka kimliği
@@ -28,7 +28,7 @@
 - [x] Tasarruf raporu
 - [x] Profil ve hesap (tema seçimi, hesabı sil + onay penceresi)
 - [x] Boş / yükleniyor / hata / çevrimdışı durumları
-- [ ] Prototiple akışı test et (3 kişi): prototip linkini gönder, "Laptop önerisi al ve favoriye ekle" görevini yaptır, takıldıkları yeri not et
+- [x] Prototiple akışı test et (3 kişi) → sonuçlar `docs/prototip/test-sonuclari.md`, plan `docs/prototip/test-plani.md`; 3 bulgu düzeltildi
 
 ## Teslim çıktısı
 - Tıklanabilir prototip (`docs/prototip/index.html`, 14 ekran), marka rehberi (`docs/marka-rehberi.md`), uygulama simgesi (`docs/marka/`)
