@@ -1,7 +1,7 @@
 # Faz 1 – Proje Analizi, Gereksinimler ve Teknik Mimari
 
 **Amaç:** Ne yapılacağını netleştirmek, mimariyi ve veri modelini çizmek, çalışma ortamını kurmak.
-**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (16 Aralık 2026) – yalnızca kurulum doğrulaması bekliyor
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (16 Aralık 2026)
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/00-genel.mdc` + `01-guvenlik.mdc`
 
 ## TODO – Analiz
@@ -21,7 +21,7 @@
 ## TODO – Ortam ve süreç
 - [x] Yol haritasını fazlara böl, her fazı ayrı dosyaya yaz (`roadmap/`)
 - [x] 4 ilkeyi kural dosyalarına yaz (`.cursor/rules/`, `CLAUDE.md`)
-- [ ] Node.js 24 LTS, Python 3.14, Git, VS Code/Cursor kur → kontrol listesi: `docs/analiz/06-ortam-kurulumu.md`
+- [x] Node.js 24 LTS kuruldu (16.12.2026, `node -v` ve `npm -v` doğrulandı; PowerShell betik izni açıldı). Python 3.14 → Faz 6 başında; Git gerekmiyor (commit'leri Claude yapıyor). Kontrol listesi: `docs/analiz/06-ortam-kurulumu.md`
 - [x] GitHub'da `altivia` deposunu oluştur (https://github.com/minaacaliskan/altivia); klasör yapısı: `mobile/`, `api/`, `supabase/`, `docs/`
 - [x] Bu C bölümü dosyalarını `docs/` altına yükle (ilk commit)
 
