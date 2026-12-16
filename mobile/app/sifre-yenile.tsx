@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/Button';
@@ -21,7 +21,10 @@ export default function ResetPasswordScreen() {
   const router = useRouter();
   const { showToast } = useToast();
   const { openRecoveryLink, setNewPassword } = useAuth();
-  const url = Linking.useLinkingURL();
+  const linkingUrl = Linking.useLinkingURL();
+  // Yapıştırılan bağlantı (giriş ekranındaki yedek yol) varsa önce o kullanılır.
+  const { link } = useLocalSearchParams<{ link?: string }>();
+  const url = link || linkingUrl;
   const [phase, setPhase] = useState<Phase>('kontrol');
   const [linkError, setLinkError] = useState<string | undefined>();
   const [password, setPassword] = useState('');

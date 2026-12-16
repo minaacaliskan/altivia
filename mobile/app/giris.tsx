@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -33,6 +34,8 @@ export default function AuthScreen() {
   const [passwordError, setPasswordError] = useState<string | undefined>();
   const [codeError, setCodeError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | undefined>();
+  const [pastedLink, setPastedLink] = useState('');
+  const [linkError, setLinkError] = useState<string | undefined>();
 
   const clearErrors = () => {
     setEmailError(undefined);
@@ -187,12 +190,12 @@ export default function AuthScreen() {
     return (
       <Screen title="Şifremi unuttum" showBack>
         <Text color="textMuted">
-          E-postanı yaz, sana şifreni yenilemek için bir kod gönderelim.
+          E-postanı yaz, sana şifreni yenilemek için bir bağlantı gönderelim.
         </Text>
         {emailInput()}
         {errorText}
         <Button
-          label={busy ? 'Bekle…' : 'Kod gönder'}
+          label={busy ? 'Bekle…' : 'Bağlantı gönder'}
           onPress={submitResetRequest}
           disabled={busy}
         />
@@ -210,6 +213,40 @@ export default function AuthScreen() {
           yeni şifreni belirleyeceksin. Birkaç dakika içinde gelmezse istenmeyen (spam) klasörüne
           bak.
         </Text>
+        <Text variant="title" accessibilityRole="header">
+          Bağlantı uygulamayı açmadı mı?
+        </Text>
+        <Text variant="bodySmall" color="textMuted">
+          Maildeki “Reset password” yazısına dokunmadan basılı tut, “Bağlantıyı Kopyala”yı seç ve
+          buraya yapıştır.
+        </Text>
+        <Input
+          label="Maildeki bağlantı"
+          value={pastedLink}
+          onChangeText={setPastedLink}
+          placeholder="https://…supabase.co/auth/v1/verify?token=…"
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={500}
+          error={linkError}
+        />
+        <Button
+          label="Devam et"
+          onPress={() => {
+            const link = pastedLink.trim();
+            if (!link.includes('/auth/v1/verify') || !link.includes('token=')) {
+              setLinkError('Bu, maildeki bağlantıya benzemiyor. Tekrar kopyalayıp yapıştır.');
+              return;
+            }
+            setLinkError(undefined);
+            router.push({ pathname: '/sifre-yenile', params: { link } });
+          }}
+        />
+        {__DEV__ ? (
+          <Text variant="caption" color="textMuted" selectable>
+            Geliştirici notu – yönlendirme adresi: {Linking.createURL('/sifre-yenile')}
+          </Text>
+        ) : null}
         <Button label="Giriş ekranına dön" variant="ghost" onPress={goBackToForm} />
       </Screen>
     );

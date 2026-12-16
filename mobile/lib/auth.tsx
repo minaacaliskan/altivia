@@ -128,6 +128,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const params = new URLSearchParams(
       [url.split('#')[1] ?? '', url.split('?')[1]?.split('#')[0] ?? ''].join('&'),
     );
+    // Yedek yol: kullanıcı maildeki bağlantıyı (…/auth/v1/verify?token=…&type=recovery) yapıştırdıysa
+    // içindeki tek kullanımlık anahtarla doğrudan doğrularız; yönlendirme ayarına bağlı değildir.
+    if (url.includes('/auth/v1/verify')) {
+      const tokenHash = params.get('token');
+      if (params.get('type') !== 'recovery' || !tokenHash) {
+        return {
+          ok: false,
+          error: 'Bu bir şifre sıfırlama bağlantısı değil. Maildeki bağlantıyı kopyala.',
+        };
+      }
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+      return error
+        ? {
+            ok: false,
+            error: 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.',
+          }
+        : { ok: true };
+    }
     if (params.get('error') || params.get('error_code')) {
       return {
         ok: false,
