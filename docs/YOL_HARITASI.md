@@ -27,7 +27,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 |---|---|---|---|
 | 1 | [faz-1.md](roadmap/faz-1.md) | Proje analizi, gereksinimler ve teknik mimari | ✅ Tamamlandı |
 | 2 | [faz-2.md](roadmap/faz-2.md) | ALTIVIA marka kimliği ve mobil arayüz tasarımı | ✅ Tamamlandı |
-| 3 | [faz-3.md](roadmap/faz-3.md) | Mobil uygulama ekranlarının geliştirilmesi | ⬜ Yapılacak |
+| 3 | [faz-3.md](roadmap/faz-3.md) | Mobil uygulama ekranlarının geliştirilmesi | 🔄 Devam ediyor |
 | 4 | [faz-4.md](roadmap/faz-4.md) | Veritabanı ve kullanıcı işlemleri | ⬜ Yapılacak |
 | 5 | [faz-5.md](roadmap/faz-5.md) | Ürün arama, listeleme ve karşılaştırma | ⬜ Yapılacak |
 | 6 | [faz-6.md](roadmap/faz-6.md) | Yapay zekâ destekli ihtiyaç analizi | ⬜ Yapılacak |
