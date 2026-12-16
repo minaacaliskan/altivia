@@ -1,4 +1,5 @@
 import type { Session, User } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import {
   createContext,
   useCallback,
@@ -31,8 +32,11 @@ type AuthValue = {
   /** needsCode: e-posta doğrulaması açıksa true; kullanıcı e-postadaki kodu girer. */
   signUp: (email: string, password: string) => Promise<Result & { needsCode?: boolean }>;
   verifySignupCode: (email: string, code: string) => Promise<Result>;
+  /** E-postaya, uygulamayı "Yeni şifre" ekranında açan bir bağlantı gönderir. */
   requestPasswordReset: (email: string) => Promise<Result>;
-  resetPassword: (email: string, code: string, newPassword: string) => Promise<Result>;
+  /** E-postadaki bağlantıyla açılan adresten geçici oturumu kurar. */
+  openRecoveryLink: (url: string) => Promise<Result>;
+  setNewPassword: (newPassword: string) => Promise<Result>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<Result>;
   updateProfile: (patch: Partial<Profile>) => Promise<Result>;
@@ -110,24 +114,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestPasswordReset = useCallback<AuthValue['requestPasswordReset']>(async (email) => {
     if (!supabase) return NOT_CONFIGURED;
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    // Expo Go'da exp://…/--/sifre-yenile, kendi derlememizde altivia://sifre-yenile olur.
+    // Bu adres Supabase → Authentication → URL Configuration → Redirect URLs listesinde olmalı.
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: Linking.createURL('/sifre-yenile'),
+    });
     return error ? { ok: false, error: friendlyError(error) } : { ok: true };
   }, []);
 
-  const resetPassword = useCallback<AuthValue['resetPassword']>(
-    async (email, code, newPassword) => {
-      if (!supabase) return NOT_CONFIGURED;
-      const verified = await supabase.auth.verifyOtp({
-        email: email.trim(),
-        token: code.trim(),
-        type: 'recovery',
-      });
-      if (verified.error) return { ok: false, error: friendlyError(verified.error) };
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
-      return error ? { ok: false, error: friendlyError(error) } : { ok: true };
-    },
-    [],
-  );
+  const openRecoveryLink = useCallback<AuthValue['openRecoveryLink']>(async (url) => {
+    if (!supabase) return NOT_CONFIGURED;
+    // Supabase bilgileri adresin # (veya ?) kısmına koyar: access_token, refresh_token, type, error…
+    const params = new URLSearchParams(
+      [url.split('#')[1] ?? '', url.split('?')[1]?.split('#')[0] ?? ''].join('&'),
+    );
+    if (params.get('error') || params.get('error_code')) {
+      return {
+        ok: false,
+        error: 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı iste.',
+      };
+    }
+    const access_token = params.get('access_token');
+    const refresh_token = params.get('refresh_token');
+    if (params.get('type') !== 'recovery' || !access_token || !refresh_token) {
+      return {
+        ok: false,
+        error: 'Bu bağlantı geçerli değil. Şifremi unuttum ekranından yeni bağlantı iste.',
+      };
+    }
+    const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true };
+  }, []);
+
+  const setNewPassword = useCallback<AuthValue['setNewPassword']>(async (newPassword) => {
+    if (!supabase) return NOT_CONFIGURED;
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    return error ? { ok: false, error: friendlyError(error) } : { ok: true };
+  }, []);
 
   const signOut = useCallback(async () => {
     await supabase?.auth.signOut();
@@ -164,7 +187,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp,
       verifySignupCode,
       requestPasswordReset,
-      resetPassword,
+      openRecoveryLink,
+      setNewPassword,
       signOut,
       deleteAccount,
       updateProfile,
@@ -177,7 +201,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp,
       verifySignupCode,
       requestPasswordReset,
-      resetPassword,
+      openRecoveryLink,
+      setNewPassword,
       signOut,
       deleteAccount,
       updateProfile,

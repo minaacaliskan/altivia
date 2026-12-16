@@ -4,8 +4,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { PasswordRules, passwordRules } from '@/components/PasswordRules';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
@@ -13,17 +13,11 @@ import { useAuth, type Result } from '@/lib/auth';
 import { spacing } from '@/theme/theme';
 
 type Mode = 'giris' | 'kayit';
-/** form: e-posta + şifre · kayitKodu: e-postadaki doğrulama kodu · sifreIste: e-posta iste · sifreKodu: kod + yeni şifre */
-type Step = 'form' | 'kayitKodu' | 'sifreIste' | 'sifreKodu';
+/** form: e-posta + şifre · kayitKodu: e-postadaki doğrulama kodu · sifreIste: e-posta iste · sifreGonderildi: bağlantı gönderildi */
+type Step = 'form' | 'kayitKodu' | 'sifreIste' | 'sifreGonderildi';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_PATTERN = /^\d{6,10}$/;
-
-const passwordRules = [
-  { label: 'En az 10 karakter', test: (p: string) => p.length >= 10 },
-  { label: 'En az 1 büyük harf', test: (p: string) => /[A-ZÇĞİÖŞÜ]/.test(p) },
-  { label: 'En az 1 rakam', test: (p: string) => /\d/.test(p) },
-];
 
 export default function AuthScreen() {
   const router = useRouter();
@@ -121,22 +115,7 @@ export default function AuthScreen() {
     if (!validateEmail()) return;
     void run(
       () => auth.requestPasswordReset(email),
-      () => {
-        setCode('');
-        setPassword('');
-        setStep('sifreKodu');
-      },
-    );
-  };
-
-  const submitReset = () => {
-    clearErrors();
-    const codeOk = validateCode();
-    const passOk = validateNewPassword();
-    if (!codeOk || !passOk) return;
-    void run(
-      () => auth.resetPassword(email, code, password),
-      () => welcome('Şifren değişti, giriş yapıldı'),
+      () => setStep('sifreGonderildi'),
     );
   };
 
@@ -173,23 +152,6 @@ export default function AuthScreen() {
       maxLength={10}
       error={codeError}
     />
-  );
-
-  const newPasswordBlock = (
-    <>
-      <Input
-        label="Yeni şifre"
-        value={password}
-        onChangeText={setPassword}
-        placeholder="En az 10 karakter"
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="new-password"
-        maxLength={72}
-        error={passwordError}
-      />
-      <PasswordRules password={password} />
-    </>
   );
 
   const errorText = formError ? (
@@ -239,21 +201,16 @@ export default function AuthScreen() {
     );
   }
 
-  if (step === 'sifreKodu') {
+  if (step === 'sifreGonderildi') {
     return (
-      <Screen title="Yeni şifre belirle" showBack>
+      <Screen title="E-postana bak" showBack>
+        <Text>Hesap bu e-postaya aitse {email.trim()} adresine bir bağlantı gönderdik.</Text>
         <Text color="textMuted">
-          Hesap bu e-postaya aitse bir kod gönderdik. Kodu ve yeni şifreni yaz.
+          E-postayı bu telefonda aç ve “Reset password” bağlantısına dokun. Uygulama açılacak ve
+          yeni şifreni belirleyeceksin. Birkaç dakika içinde gelmezse istenmeyen (spam) klasörüne
+          bak.
         </Text>
-        {codeInput}
-        {newPasswordBlock}
-        {errorText}
-        <Button
-          label={busy ? 'Bekle…' : 'Şifreyi değiştir'}
-          onPress={submitReset}
-          disabled={busy}
-        />
-        <Button label="Geri dön" variant="ghost" onPress={goBackToForm} />
+        <Button label="Giriş ekranına dön" variant="ghost" onPress={goBackToForm} />
       </Screen>
     );
   }
@@ -338,31 +295,6 @@ export default function AuthScreen() {
   );
 }
 
-function PasswordRules({ password }: { password: string }) {
-  return (
-    <View style={styles.rules} accessibilityLabel="Şifre kuralları">
-      {passwordRules.map((r) => {
-        const ok = r.test(password);
-        return (
-          <View
-            key={r.label}
-            style={styles.rule}
-            accessible
-            accessibilityLabel={`${r.label}: ${ok ? 'sağlandı' : 'sağlanmadı'}`}
-          >
-            <Icon name={ok ? 'check' : 'chevron'} size={16} color={ok ? 'saving' : 'textMuted'} />
-            <Text variant="bodySmall" color={ok ? 'saving' : 'textMuted'}>
-              {r.label}
-            </Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
-  rules: { gap: spacing.xs },
-  rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

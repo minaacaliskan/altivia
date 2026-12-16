@@ -83,6 +83,7 @@ export function friendlyError(error: unknown): string {
   if (code === 'invalid_credentials') return 'E-posta veya şifre hatalı.';
   if (code === 'user_already_exists' || code === 'email_exists')
     return 'Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.';
+  if (code === 'same_password') return 'Yeni şifre eskisiyle aynı olamaz.';
   if (code === 'weak_password')
     return 'Şifre çok zayıf. En az 10 karakter, 1 büyük harf ve 1 rakam kullan.';
   if (code === 'email_not_confirmed')
