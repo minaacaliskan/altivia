@@ -58,7 +58,7 @@ kullanılır; fiyat/performans puanı formülle hesaplanır.
 | GitHub | – | Kod deposu, Issues ile görev takibi |
 | Expo Go (telefon uygulaması) | SDK 58 destekli sürüm | Uygulamayı gerçek telefonda anında deneme |
 | Android Studio Emulator / iOS Simulator | güncel | Bilgisayarda test |
-| Figma | web | Ekran tasarımları (Faz 2) |
+| HTML prototip (`docs/prototip/index.html`) | tarayıcı | Ekran tasarımları (Faz 2); Figma yerine |
 | Jest + `jest-expo` | SDK 58 ile uyumlu | Mobil birim testleri |
 
 ## 5. Konsept prototip (tamamlandı, referans)
