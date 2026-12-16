@@ -1,7 +1,7 @@
 # Faz 4 – Veritabanı ve Kullanıcı İşlemleri
 
 **Amaç:** Supabase'de veritabanını kurmak; kayıt, giriş, profil ve hesap silme işlemlerini çalıştırmak.
-**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (16 Aralık 2026) · yalnızca "Şifremi unuttum" e-posta servisine devredildi
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (16 Aralık 2026) · yalnızca "Şifremi unuttum" telefonda son denemesi devredildi
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/01-guvenlik.mdc` + `02-performans-hiz.mdc`
 
 ## TODO – Veritabanı (Supabase / PostgreSQL 17)
@@ -22,7 +22,7 @@
 ## TODO – Kullanıcı işlemleri (mobil)
 - [x] E-posta + şifre ile kayıt / giriş (Supabase Auth)
 - [x] Oturumu `expo-secure-store` ile sakla; uygulama açılınca otomatik giriş
-- [ ] Şifremi unuttum akışı — kod yazıldı; e-posta şablonu özel SMTP olmadan değiştirilemediği için denenemedi (bkz. Devreden)
+- [ ] Şifremi unuttum akışı — kod hazır (mail bağlantısı + bağlantıyı yapıştırma yedek yolu); telefonda son deneme devredildi
 - [x] Profil: varsayılan bütçe, ilgi alanı kategorileri, tema (KVKK gereği ad tutulmaz – bkz. `docs/analiz/04-veri-modeli.md`)
 - [x] **Hesabı sil** (KVKK) ve çıkış yap
 
@@ -47,7 +47,9 @@
 - Authentication → Sign In / Providers → Email → **Confirm email kapalı** (geliştirme için).
 - **E-posta kodu:** Şifre sıfırlama ve (açıksa) kayıt doğrulaması, bağlantı yerine e-postadaki koda dayanır (Expo Go'da derin bağlantı gerektirmesin diye). Şablona `{{ .Token }}` eklemek **özel SMTP** gerektiriyor (ücretsiz Supabase e-postası şablon düzenlemeye izin vermiyor, saatte birkaç mail ve çoğunlukla yalnızca proje ekibine gider).
 - **Devreden:**
-  - [ ] Özel SMTP (ör. Resend) bağla → şablonlara `{{ .Token }}` ekle → "Şifremi unuttum" telefonda dene
+  - [ ] "Şifremi unuttum"u telefonda dene: Şifremi unuttum → maildeki bağlantıyı kopyala → uygulamaya yapıştır → yeni şifre
+  - [ ] Yönlendirme: Redirect URLs'teki `exp://**` Expo Go adresiyle (ör. `exp://172.20.10.2:8081/--/sifre-yenile`) eşleşmedi, mail `localhost:3000`'e gitti. Adresi birebir ekleyip dene; ekranda geliştirici notu olarak görünür (`__DEV__`).
+  - [ ] Özel SMTP (ör. Resend): saatte birkaç mail sınırı ve "yalnızca proje ekibine" kısıtı için; yayından önce şart
   - [ ] Yayından önce (Faz 10) "Confirm email" aç
   - [ ] Çevrimdışı algılama (`@react-native-community/netinfo`) – yeni kütüphane, onay bekliyor
   - [ ] Süre ölçümleri (açılış, katalog yükleme) saniye olarak – Faz 10 test planına
