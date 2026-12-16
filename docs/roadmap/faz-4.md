@@ -1,7 +1,7 @@
 # Faz 4 – Veritabanı ve Kullanıcı İşlemleri
 
 **Amaç:** Supabase'de veritabanını kurmak; kayıt, giriş, profil ve hesap silme işlemlerini çalıştırmak.
-**Süre:** 1 hafta · **Durum:** 🟡 Devam ediyor (veritabanı kodu hazır; Supabase projesi ve mobil giriş bekliyor)
+**Süre:** 1 hafta · **Durum:** 🟡 Kod hazır; gerçek Supabase projesiyle denenmeyi bekliyor
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/01-guvenlik.mdc` + `02-performans-hiz.mdc`
 
 ## TODO – Veritabanı (Supabase / PostgreSQL 17)
@@ -32,7 +32,12 @@
   Yerel ortamda **pgvector yoktu**: `embedding` sütunu ve HNSW indeksi gerçek Supabase'de ilk `db push`ta doğrulanmalı. `auth` şeması yerel testte taklit edildi.
 - **Veri modeline eklenenler (onay bekliyor):** `products.summary` (liste kartındaki tek cümle; mock'ta vardı), `offers.url` için alan adı denetimi (tetikleyici), `search_products` RPC.
 - **F/P puanı** (`score`) veritabanına yazılmadı; Faz 7'de hesaplanacak. O zamana kadar mobilde mock puanı kullanılır.
-- **Henüz yapılmadı:** Supabase projesi (hesap sahibi açmalı), mobil kayıt/giriş/profil/hesap silme (yeni kütüphane onayı bekliyor: `@supabase/supabase-js`, `expo-secure-store`).
+- **Mobil (kod yazıldı, gerçek projeyle DENENMEDİ):** `lib/supabase.ts` (oturum `expo-secure-store`'da, parçalı; gizli anahtar yanlışlıkla konursa uygulama açılmaz), `lib/auth.tsx` (kayıt, giriş, çıkış, şifre sıfırlama, profil), `lib/catalog.ts` + `CatalogGate` (katalog 20'şer sayfa, 2 sorgu; ulaşılamazsa demo veri + bildirim), favori ve alarmlar giriş yapınca Supabase'e yazılır (misafirde bellekte), `app/giris.tsx`, `app/(tabs)/profil.tsx` (bütçe, ilgi alanları, tema, çıkış, hesabı sil).
+- **Yeni kütüphaneler (tam sürüm sabit):** `@supabase/supabase-js 2.120.1`, `expo-secure-store 58.0.4`, `react-native-url-polyfill 4.0.0` (kullanıcı onayladı: "kendin yapman gereken her şeyi yap").
+- **Hesap silme:** `supabase/functions/delete-account/index.ts` (Edge Function; service_role yalnızca sunucuda). Deno ortamı olmadığı için çalıştırılıp denenmedi.
+- **Doğrulama:** `tsc --noEmit` ve `expo lint` hatasız; `expo export --platform android` paketleme başarılı. Telefonda ve gerçek Supabase ile deneme kullanıcıda.
+- **E-posta kodu:** Şifre sıfırlama ve (açıksa) kayıt doğrulaması, bağlantı yerine e-postadaki koda dayanır (Expo Go'da derin bağlantı gerektirmesin diye). Supabase e-posta şablonlarına `{{ .Token }}` eklenmeli.
+- **Devreden:** "Confirm email" geliştirme sırasında kapalı tutulabilir; yayına çıkmadan (Faz 10) açılıp şablonlar düzenlenmeli. Çevrimdışı algılama (`netinfo`) hâlâ onay bekliyor.
 
 ## Teslim çıktısı
 - Gerçek kullanıcıyla giriş yapılan, verileri Supabase'den gelen uygulama

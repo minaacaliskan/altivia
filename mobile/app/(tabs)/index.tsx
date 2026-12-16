@@ -8,7 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { formatPrice } from '@/lib/format';
-import { categories } from '@/mocks/products';
+import { getCategories } from '@/lib/products';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing } from '@/theme/theme';
 
@@ -30,6 +30,7 @@ const priceDrops = [
 ];
 
 export default function HomeScreen() {
+  const categories = getCategories();
   const router = useRouter();
   const { colors } = useTheme();
 
