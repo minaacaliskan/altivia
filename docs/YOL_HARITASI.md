@@ -25,7 +25,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 
 | Faz | Dosya | Konu | Durum |
 |---|---|---|---|
-| 1 | [faz-1.md](roadmap/faz-1.md) | Proje analizi, gereksinimler ve teknik mimari | 🟡 Devam ediyor |
+| 1 | [faz-1.md](roadmap/faz-1.md) | Proje analizi, gereksinimler ve teknik mimari | ✅ Tamamlandı (kurulum doğrulaması bekliyor) |
 | 2 | [faz-2.md](roadmap/faz-2.md) | ALTIVIA marka kimliği ve mobil arayüz tasarımı | ✅ Tamamlandı |
 | 3 | [faz-3.md](roadmap/faz-3.md) | Mobil uygulama ekranlarının geliştirilmesi | ⬜ Yapılacak |
 | 4 | [faz-4.md](roadmap/faz-4.md) | Veritabanı ve kullanıcı işlemleri | ⬜ Yapılacak |
@@ -37,7 +37,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 | 10 | [faz-10.md](roadmap/faz-10.md) | Test, hata düzeltme, raporlama ve sunum hazırlığı | ⬜ Yapılacak |
 
 ## Genel TODO özeti
-- [ ] **Faz 1** – Gereksinimler, kullanıcı senaryoları, mimari şema, veri modeli taslağı
+- [x] **Faz 1** – Gereksinimler, kullanıcı senaryoları, mimari şema, veri modeli taslağı
 - [x] **Faz 2** – Logo, renk/tipografi sistemi, 14 ekranlık tıklanabilir HTML prototip (`docs/prototip/`)
 - [ ] **Faz 3** – Expo projesi, gezinme (Expo Router), ekranların statik hâli
 - [ ] **Faz 4** – Supabase tabloları, RLS kuralları, kayıt/giriş, profil

@@ -42,7 +42,7 @@ git push -u origin faz-3-ekranlar
   - ✅ `faz-6: /analyze uç noktasına bütçe doğrulaması eklendi`
   - ❌ `update`, `düzeltme`, `son hali`
 - Her faz için bir dal (`faz-N-konu`) ve faz bitince Pull Request ile `main`'e birleştirme.
-- Faz bitince ilgili `roadmap/faz-N.md` TODO'ları `[x]` yapılır ve aynı PR'a eklenir.
+- Faz bitince ilgili `docs/roadmap/faz-N.md` TODO'ları `[x]` yapılır ve aynı PR'a eklenir.
 - **GitHub Issues:** her TODO maddesi bir issue; her faz bir **Milestone** (Faz 1 … Faz 10).
 - **GitHub Projects** panosu: Yapılacak / Yapılıyor / Bitti sütunları.
 - Ayarlar → Code security: **Secret scanning** ve **Dependabot alerts** açık.
@@ -73,5 +73,6 @@ Thumbs.db
 ## 5. İlerleme kaydı
 | Tarih | Faz | Yapılan iş / commit |
 |---|---|---|
-| … | Faz 1 | Depo oluşturuldu, yol haritası yüklendi |
+| 13.12.2026 | Faz 1 | Depo oluşturuldu, yol haritası yüklendi |
+| 15.12.2026 | Faz 1 | Klasör yapısı, kullanıcı hikâyeleri, gereksinimler, mimari, veri modeli, API sözleşmesi, faz raporu (PR #1) |
 | … | … | … |

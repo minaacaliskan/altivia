@@ -10,7 +10,7 @@ Türkçe, yapay zekâ destekli **mobil** alışveriş asistanı (Android + iOS).
 
 ## Çalışma şekli
 - Geliştirici başlangıç seviyesinde: adım adım, sade Türkçe, her değişikliğin nedenini açıkla.
-- Token dostu: sadece üzerinde çalışılan `roadmap/faz-N.md` ve orada listelenen kural dosyalarını kullan.
+- Token dostu: sadece üzerinde çalışılan `docs/roadmap/faz-N.md` ve orada listelenen kural dosyalarını kullan.
 - Yalnızca ilgili dosyaları değiştir; yeni kütüphane için önce onay iste.
 
 ## 4 ilke – öncelik sırasıyla

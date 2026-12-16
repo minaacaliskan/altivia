@@ -48,4 +48,4 @@ Her görevden önce başlangıç ekranını belirt. Kişi görevi bitirince ya d
 - **Sorun sayısı:** 3 kişiden **2'si aynı yerde takıldıysa** o ekran düzeltilir (Faz 3'e geçmeden).
 - **Önem:** görevi tamamlayamadı = yüksek · yardım gerekti = orta · yavaşladı = düşük.
 - Hedefler: görev 2 ve 5'te üç kişinin de yardımsız tamamlaması; "Neden bu ürün?" bilgisini en az 2 kişinin kendi başına bulması.
-- Bulguları `docs/prototip/test-sonuclari.md` dosyasına yaz (sorun, kaç kişi, önerilen düzeltme). Düzeltmeleri prototipe uygula, sonra `roadmap/faz-2.md` içindeki test maddesini `[x]` yap ve `YOL_HARITASI.md` tablosunda Faz 2'yi ✅ yap.
+- Bulguları `docs/prototip/test-sonuclari.md` dosyasına yaz (sorun, kaç kişi, önerilen düzeltme). Düzeltmeleri prototipe uygula, sonra `docs/roadmap/faz-2.md` içindeki test maddesini `[x]` yap ve `docs/YOL_HARITASI.md` tablosunda Faz 2'yi ✅ yap.
