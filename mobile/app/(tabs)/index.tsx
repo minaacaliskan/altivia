@@ -1,0 +1,151 @@
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { DemoBadge } from '@/components/Badge';
+import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
+import { Screen } from '@/components/Screen';
+import { Text } from '@/components/Text';
+import { formatPrice } from '@/lib/format';
+import { categories } from '@/mocks/products';
+import { useTheme } from '@/theme/ThemeProvider';
+import { minTouch, radius, spacing } from '@/theme/theme';
+
+const examples = [
+  {
+    text: 'Ders ve yazılım için 25.000 TL altı laptop',
+    note: 'Asistan bütçeni ve kullanım amacını anlar',
+  },
+  {
+    text: 'Koşu için 3.000 TL altı kablosuz kulaklık',
+    note: 'İhtiyacına uygun ürünleri fiyatla karşılaştırır',
+  },
+];
+
+// Demo: gerçek fiyat düşüşleri Faz 9'da fiyat takibinden gelecek.
+const priceDrops = [
+  { name: 'Lumen Air 14', amount: 1200 },
+  { name: 'Kora Slim 15', amount: 650 },
+];
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const { colors } = useTheme();
+
+  return (
+    <Screen title="Merhaba! Ne arıyorsun?" hasTabBar>
+      <Pressable
+        onPress={() => router.push('/asistan')}
+        accessibilityRole="button"
+        accessibilityLabel="Asistana yaz"
+        accessibilityHint="Ne aradığını kendi cümlenle yazabilirsin"
+        style={({ pressed }) => [
+          styles.search,
+          { backgroundColor: colors.surface2, borderColor: colors.border },
+          pressed && { opacity: 0.8 },
+        ]}
+      >
+        <Icon name="search" size={22} color="textMuted" />
+        <Text color="textMuted">Örn. 25.000 TL altı laptop</Text>
+      </Pressable>
+
+      <Card
+        onPress={() => router.push('/rapor')}
+        accessibilityLabel="Bu ay tasarrufun 1.800 TL. Tasarruf raporunu aç"
+      >
+        <View style={styles.between}>
+          <Text variant="bodySmall" color="textMuted">
+            Bu ay tasarrufun
+          </Text>
+          <DemoBadge />
+        </View>
+        <View style={styles.between}>
+          <Text variant="display" color="saving">
+            {formatPrice(1800)}
+          </Text>
+          <Text variant="bodySmall" color="textMuted">
+            Raporu gör <Icon name="chevron" size={16} color="textMuted" />
+          </Text>
+        </View>
+      </Card>
+
+      <View style={styles.section}>
+        <Text variant="title" accessibilityRole="header">
+          Kategoriler
+        </Text>
+        <View style={styles.wrap}>
+          {categories.map((c) => (
+            <Chip
+              key={c.id}
+              label={c.name}
+              onPress={() => router.push({ pathname: '/sonuclar', params: { kategori: c.id } })}
+              accessibilityHint={`${c.name} ürünlerini listeler`}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text variant="title" accessibilityRole="header">
+          Şunu dene
+        </Text>
+        {examples.map((e) => (
+          <Card
+            key={e.text}
+            onPress={() => router.push({ pathname: '/asistan', params: { ornek: e.text } })}
+            accessibilityLabel={e.text}
+            accessibilityHint="Asistan ekranında bu cümleyi açar"
+          >
+            <Text>“{e.text}”</Text>
+            <Text variant="bodySmall" color="textMuted">
+              {e.note}
+            </Text>
+          </Card>
+        ))}
+      </View>
+
+      <Card>
+        <View style={styles.between}>
+          <Text variant="title" accessibilityRole="header">
+            Bu hafta fiyatı düşenler
+          </Text>
+          <DemoBadge />
+        </View>
+        {priceDrops.map((d) => (
+          <View
+            key={d.name}
+            style={styles.between}
+            accessible
+            accessibilityLabel={`${d.name}, ${formatPrice(d.amount)} düştü`}
+          >
+            <Text>{d.name}</Text>
+            <Text color="saving" style={{ fontWeight: '700' }}>
+              <Icon name="down" size={16} color="saving" /> {formatPrice(d.amount)}
+            </Text>
+          </View>
+        ))}
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  search: {
+    minHeight: minTouch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
+  between: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  section: { gap: spacing.sm },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});
