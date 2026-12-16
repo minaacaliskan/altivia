@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ALTIVIA prototip</title>
+<meta name="claude:search" content="ALTIVIA mobil alışveriş asistanının tıklanabilir arayüz prototipi. Telefon çerçevesinde giriş, ana sayfa, yapay zekâ asistanı, ürün listesi, ürün detayı, karşılaştırma, favoriler, tasarruf raporu ve boş, yüklenme, hata, çevrimdışı durumları gezilir. Açık ve koyu tema vardır. Figma prototipi yerine kullanılan wireframe benzeri uygulama taslağı.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Düzen: solda ekran listesi, ortada telefon çerçevesi; dar ekranda liste üstte yatay kayar, telefon tam genişlik. */
+:root {
+  --stage: #070B17; --bg: #0B1020; --surface: #131A30; --surface2: #1A2340; --border: #27325A;
+  --text: #E8ECFF; --muted: #8F9AC4; --primary: #6C5CE7; --on-primary: #FFFFFF;
+  --accent: #22D3EE; --saving: #34D399; --warning: #FBBF24; --danger: #F87171; --on-danger: #0B1020;
+  --shadow: 0 24px 60px rgba(0,0,0,.45);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-sm: 8px; --r-card: 16px; --r-pill: 999px;
+  --f12: 12px; --f14: 14px; --f16: 16px; --f20: 20px; --f24: 24px; --f32: 32px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --stage: #E6E9F5; --bg: #F6F7FB; --surface: #FFFFFF; --surface2: #EEF0F8; --border: #D5D9EC;
+    --text: #0B1020; --muted: #4A5578; --primary: #5B4BD5; --accent: #0E7490; --saving: #047857;
+    --warning: #92400E; --danger: #B91C1C; --on-danger: #FFFFFF; --shadow: 0 24px 60px rgba(30,40,90,.18);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --stage: #E6E9F5; --bg: #F6F7FB; --surface: #FFFFFF; --surface2: #EEF0F8; --border: #D5D9EC;
+  --text: #0B1020; --muted: #4A5578; --primary: #5B4BD5; --accent: #0E7490; --saving: #047857;
+  --warning: #92400E; --danger: #B91C1C; --on-danger: #FFFFFF; --shadow: 0 24px 60px rgba(30,40,90,.18);
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html, body { background: var(--stage); }
+body { color: var(--text); font-family: var(--font); font-size: var(--f14); line-height: 20px;
+  padding-block: var(--s5); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Sayfa iskeleti */
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--s6); align-items: start; }
+.side { position: sticky; top: var(--s5); display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.brand { display: flex; align-items: center; gap: var(--s3); }
+.brand svg { width: 40px; height: 40px; }
+.brand b { font-size: var(--f20); letter-spacing: .08em; }
+.side p { color: var(--muted); margin: 0; }
+.list { display: flex; flex-direction: column; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.list h3 { margin: var(--s3) 0 var(--s1); font-size: var(--f12); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.list button { width: 100%; min-height: 36px; text-align: left; background: transparent; border: 0; border-radius: var(--r-sm); padding: 0 var(--s3); color: var(--text); }
+.list button:hover { background: var(--surface2); }
+.list button[aria-current="true"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); font-weight: 700; }
+.themebtn { align-self: flex-start; min-height: 44px; padding: 0 var(--s4); border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: var(--s2); }
+.stagecol { display: flex; flex-direction: column; align-items: center; gap: var(--s3); min-width: 0; }
+.hint { color: var(--muted); font-size: var(--f12); text-align: center; margin: 0; }
+
+/* Telefon */
+.phone { width: 390px; max-width: 100%; height: 800px; background: var(--bg); border: 1px solid var(--border); border-radius: 36px; box-shadow: var(--shadow); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.screen { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s5) var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+.screen[hidden] { display: none !important; }
+.screen.has-tabs { padding-bottom: 88px; }
+.top { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+.top h1 { font-size: var(--f20); line-height: 28px; margin: 0; flex: 1; min-width: 0; }
+.iconbtn { width: 44px; height: 44px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border); display: inline-grid; place-items: center; flex: none; }
+.iconbtn:active, .btn:active, .chip:active, .tab:active { transform: scale(.97); }
+h2 { font-size: var(--f16); line-height: 24px; margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: var(--f12); line-height: 16px; }
+.row { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.card.tap { text-align: left; width: 100%; color: var(--text); }
+.btn { min-height: 48px; padding: 0 var(--s5); border-radius: var(--r-card); border: 1px solid transparent; background: var(--primary); color: var(--on-primary); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn.danger { background: var(--danger); color: var(--on-danger); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.chip { min-height: 44px; padding: 0 var(--s3); border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; gap: var(--s2); text-align: left; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.badge { display: inline-flex; align-items: center; gap: var(--s1); min-height: 24px; padding: 0 var(--s2); border-radius: var(--r-pill); font-size: var(--f12); font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.b-demo, .b-old { color: var(--warning); }
+.b-save { color: var(--saving); }
+.b-score { color: var(--accent); }
+.price { font-size: var(--f24); line-height: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.price.big { font-size: var(--f32); line-height: 40px; }
+.down { color: var(--saving); font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: var(--s1); }
+.field label { font-weight: 600; }
+.input { min-height: 48px; padding: 0 var(--s3); border-radius: var(--r-sm); border: 1px solid var(--muted); background: var(--surface2); width: 100%; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: var(--s1); }
+.seg button { min-height: 44px; border: 0; background: transparent; border-radius: 12px; font-weight: 600; color: var(--muted); }
+.seg button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
+.rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--s1); }
+.rules li { display: flex; gap: var(--s2); align-items: center; color: var(--muted); }
+.rules li.ok { color: var(--saving); }
+.rules li .m::before { content: "○"; }
+.rules li.ok .m::before { content: "✓"; }
+.search { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s3); border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--border); color: var(--muted); width: 100%; text-align: left; }
+.orb { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); flex: none; }
+.bubble { max-width: 88%; padding: var(--s3); border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--border); }
+.bubble.me { align-self: flex-end; background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.chatbar { display: flex; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--border); background: var(--bg); }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--border); padding: var(--s1) var(--s2) var(--s3); }
+.tab { min-height: 56px; border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--f12); border-radius: var(--r-sm); }
+.tab[aria-current="page"] { color: var(--text); font-weight: 700; }
+.tab[aria-current="page"] svg { color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: var(--s2); text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; font-size: var(--f12); line-height: 16px; }
+th { color: var(--muted); font-weight: 600; width: 22%; }
+.scroll-x { overflow-x: auto; }
+.bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); align-items: end; height: 140px; }
+.bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--s1); height: 100%; }
+.bar i { display: block; width: 100%; background: var(--saving); border-radius: var(--r-sm) var(--r-sm) 0 0; }
+.sheet { position: absolute; inset: 0; background: rgba(5,8,18,.6); display: flex; align-items: flex-end; z-index: 5; }
+.sheet[hidden] { display: none !important; }
+.sheet > div { width: 100%; background: var(--surface); border-radius: 24px 24px 0 0; padding: var(--s5) var(--s4); display: flex; flex-direction: column; gap: var(--s3); border-top: 1px solid var(--border); }
+.toast { position: absolute; left: var(--s4); right: var(--s4); bottom: 96px; background: var(--text); color: var(--bg); padding: var(--s3) var(--s4); border-radius: var(--r-card); font-weight: 600; z-index: 6; }
+.toast[hidden] { display: none !important; }
+.sk { border-radius: var(--r-card); background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sh 1.4s linear infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+.center { align-items: center; text-align: center; justify-content: center; flex: 1; }
+.big-ic { width: 72px; height: 72px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; }
+.big-ic svg { width: 32px; height: 32px; }
+.splash { background: var(--bg); align-items: center; justify-content: center; text-align: center; flex: 1; gap: var(--s3); }
+.splash svg.logo { width: 112px; height: 112px; }
+.splash b { font-size: var(--f32); letter-spacing: .14em; line-height: 40px; }
+.offline-bar { background: var(--warning); color: var(--bg); padding: var(--s2) var(--s4); font-weight: 700; font-size: var(--f12); }
+:root[data-theme="light"] .offline-bar { color: #FFFFFF; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .offline-bar { color: #FFFFFF; } }
+
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .side { position: static; }
+  .list { flex-direction: row; overflow-x: auto; gap: var(--s2); padding-bottom: var(--s1); }
+  .list h3 { display: none; }
+  .list li { flex: none; }
+  .list button { width: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-pill); white-space: nowrap; min-height: 44px; }
+  .side p { display: none; }
+}
+@media (max-width: 480px) { .phone { height: 760px; border-radius: 24px; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } .btn, .chip, .tab, .iconbtn { transition: none; } }
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C5CE7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" rx="224" fill="url(#lg)"/>
+      <path d="M512 214 L270 810 H378 L426 684 H598 L646 810 H754 Z M462 596 L512 462 L562 596 Z" fill="#FFFFFF" fill-rule="evenodd"/>
+      <circle cx="780" cy="300" r="128" fill="#0B1020"/>
+      <path d="M722 250 L772 300 L802 270 L840 308" fill="none" stroke="#34D399" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M800 340 L848 340 L848 292 Z" fill="#34D399" stroke="#34D399" stroke-width="14" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.7A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 15.5a5 5 0 017 0M3 3l18 18"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17.5v.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="brand"><svg role="img" aria-label="ALTIVIA logosu"><use href="#logo"/></svg><b>ALTIVIA</b></div>
+    <p>Daha Akıllı Alışveriş, Daha Uygun Fiyat. Telefonun içindeki düğmelere dokunarak gez ya da soldaki listeden bir ekrana atla.</p>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Temayı değiştir"><svg class="i"><use href="#i-spark"/></svg><span id="themelbl">Tema: otomatik</span></button>
+    <ul class="list" id="nav" aria-label="Ekranlar"></ul>
+  </aside>
+
+  <main class="stagecol">
+    <div class="phone" id="phone">
+
+      <!-- 1 Açılış -->
+      <section class="screen splash" data-s="acilis" data-title="Açılış ekranı" data-group="Başlangıç">
+        <svg class="logo" role="img" aria-label="ALTIVIA"><use href="#logo"/></svg>
+        <b>ALTIVIA</b>
+        <span class="muted">Daha Akıllı Alışveriş, Daha Uygun Fiyat.</span>
+        <button class="btn" style="margin-top:24px" data-go="giris">Başla</button>
+      </section>
+
+      <!-- 2 Giriş / kayıt -->
+      <section class="screen" data-s="giris" data-title="Giriş / kayıt" data-group="Başlangıç" hidden>
+        <div class="row" style="gap:12px"><svg style="width:40px;height:40px" role="img" aria-label="ALTIVIA"><use href="#logo"/></svg><h1 style="font-size:24px;line-height:32px;margin:0">Hoş geldin</h1></div>
+        <div class="seg" role="tablist" aria-label="Giriş veya kayıt">
+          <button role="tab" aria-selected="true" data-auth="giris">Giriş yap</button>
+          <button role="tab" aria-selected="false" data-auth="kayit">Kayıt ol</button>
+        </div>
+        <div class="field"><label for="mail">E-posta</label><input class="input" id="mail" type="email" placeholder="ornek@mail.com" autocomplete="email"></div>
+        <div class="field"><label for="pw">Şifre</label><input class="input" id="pw" type="password" placeholder="En az 10 karakter" autocomplete="current-password"></div>
+        <div id="kayitbox" hidden class="stack">
+          <ul class="rules" id="rules" aria-label="Şifre kuralları">
+            <li data-r="len"><span class="m" aria-hidden="true"></span>En az 10 karakter</li>
+            <li data-r="up"><span class="m" aria-hidden="true"></span>En az 1 büyük harf</li>
+            <li data-r="num"><span class="m" aria-hidden="true"></span>En az 1 rakam</li>
+          </ul>
+          <p class="small muted" style="margin:0">Yalnızca e-postanı saklarız. İstediğin zaman Profil ekranından hesabını silebilirsin (KVKK).</p>
+        </div>
+        <button class="btn block" id="authgo" data-go="ana">Giriş yap</button>
+        <button class="btn ghost block" data-go="ana">Şimdilik üye olmadan gez</button>
+      </section>
+
+      <!-- 3 Ana sayfa -->
+      <section class="screen has-tabs" data-s="ana" data-title="Ana sayfa" data-group="Ana akış" data-tabs hidden>
+        <div class="top"><h1>Merhaba 👋 Ne arıyorsun?</h1><button class="iconbtn" data-go="hesap" aria-label="Profil"><svg class="i"><use href="#i-user"/></svg></button></div>
+        <button class="search" data-go="asistan" aria-label="Asistana yaz"><svg class="i"><use href="#i-search"/></svg>Örn. 25.000 TL altı laptop</button>
+        <button class="card tap" data-go="rapor"><div class="row between"><b>Bu ay tasarrufun</b><span class="badge b-demo">Demo veri</span></div>
+          <div class="row between"><span class="price" style="color:var(--saving)">1.800 TL</span><span class="small muted">Tasarruf raporunu gör ›</span></div></button>
+        <div class="stack"><h2>Kategoriler</h2>
+          <div class="chips">
+            <button class="chip" data-go="sonuclar">Telefon</button><button class="chip" data-go="sonuclar">Laptop</button>
+            <button class="chip" data-go="sonuclar">Kulaklık</button><button class="chip" data-go="sonuclar">Televizyon</button>
+            <button class="chip" data-go="sonuclar">Küçük ev aleti</button>
+          </div>
+        </div>
+        <div class="stack"><h2>Şunu dene</h2>
+          <button class="card tap" data-go="asistan" data-ask="Ders ve yazılım için 25.000 TL altı laptop"><span>“Ders ve yazılım için 25.000 TL altı laptop”</span><span class="small muted">Asistan bütçeni ve kullanım amacını anlar</span></button>
+          <button class="card tap" data-go="asistan" data-ask="Daha ucuz bir alternatifi var mı?"><span>“Daha ucuz bir alternatifi var mı?”</span><span class="small muted">Seçtiğin ürünün benzerlerini fiyatla karşılaştırır</span></button>
+        </div>
+        <div class="card"><div class="row between"><h2>Bu hafta fiyatı düşenler</h2><span class="badge b-demo">Demo veri</span></div>
+          <div class="row between"><span>Lumen Air 14</span><span class="down"><svg class="i" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-down"/></svg> 1.200 TL</span></div>
+          <div class="row between"><span>Kora Slim 15</span><span class="down"><svg class="i" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-down"/></svg> 650 TL</span></div>
+        </div>
+      </section>
+
+      <!-- 4 Asistan -->
+      <section class="screen has-tabs" data-s="asistan" data-title="Yapay zekâ asistanı" data-group="Ana akış" data-tabs hidden style="padding-bottom:152px">
+        <div class="top"><div class="orb" aria-hidden="true"></div><h1>Asistan</h1></div>
+        <div class="stack" id="chat">
+          <div class="bubble">Merhaba! Ne almak istediğini kendi cümlenle yaz. Bütçeni ve ne için kullanacağını da söylersen daha iyi öneririm.</div>
+          <div class="stack" id="examples"><span class="small muted">Başlamak için birine dokun:</span>
+            <button class="chip" data-ask="Ders ve yazılım için 25.000 TL altı laptop">Ders ve yazılım için 25.000 TL altı laptop</button>
+            <button class="chip" data-ask="Koşu için 3.000 TL altı kablosuz kulaklık">Koşu için 3.000 TL altı kablosuz kulaklık</button>
+            <button class="chip" data-ask="Annem için basit ve ucuz bir telefon">Annem için basit ve ucuz bir telefon</button>
+            <button class="chip" data-ask="Daha ucuz olsun">Daha ucuz olsun</button>
+          </div>
+        </div>
+      </section>
+      <div class="chatbar" id="chatbar" hidden style="position:absolute;left:0;right:0;bottom:72px;z-index:2">
+        <div class="field" style="flex:1"><label class="small muted" for="msg" style="display:none">Mesajın</label><input class="input" id="msg" maxlength="500" placeholder="Ne arıyorsun?" aria-describedby="cnt"></div>
+        <button class="iconbtn" id="send" aria-label="Gönder" style="background:var(--primary);color:var(--on-primary);border-color:transparent"><svg class="i"><use href="#i-send"/></svg></button>
+      </div>
+
+      <!-- 5 Sonuçlar -->
+      <section class="screen" data-s="sonuclar" data-title="Ürün sonuçları" data-group="Ürün" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1>Laptop · ≤ 25.000 TL</h1></div>
+        <div class="chips"><span class="chip" style="min-height:32px">Ders, yazılım</span><span class="chip" style="min-height:32px">Oyun yok</span><button class="chip" style="min-height:32px" data-go="asistan">Düzelt</button></div>
+        <div class="stack" id="plist"></div>
+        <button class="btn block" data-go="karsilastir">3 ürünü karşılaştır</button>
+      </section>
+
+      <!-- 6 Detay -->
+      <section class="screen" data-s="detay" data-title="Ürün detayı" data-group="Ürün" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1 id="dn">Lumen Air 14</h1><button class="iconbtn" id="dfav" data-toast="Favorilere eklendi" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button></div>
+        <div class="stack" id="dbody"></div>
+      </section>
+
+      <!-- 7 Karşılaştırma -->
+      <section class="screen" data-s="karsilastir" data-title="Karşılaştırma" data-group="Ürün" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1>Karşılaştır</h1></div>
+        <div class="scroll-x"><table>
+          <tr><th></th><td><b>Lumen Air 14</b></td><td><b>Kora Slim 15</b></td><td><b>Vexa Pro 15</b></td></tr>
+          <tr><th>Fiyat</th><td><b>23.499 TL</b></td><td>21.999 TL</td><td>24.750 TL</td></tr>
+          <tr><th>İşlemci</th><td>Ryzen 5</td><td>Core i5</td><td>Ryzen 7</td></tr>
+          <tr><th>RAM</th><td>16 GB</td><td>16 GB</td><td>16 GB</td></tr>
+          <tr><th>Depolama</th><td>512 GB</td><td>512 GB</td><td>1 TB</td></tr>
+          <tr><th>Pil</th><td>Bilgi yok</td><td>9 saat</td><td>8 saat</td></tr>
+          <tr><th>F/P</th><td><span class="badge b-score">8.7</span></td><td><span class="badge b-score">8.2</span></td><td><span class="badge b-score">7.9</span></td></tr>
+          <tr><th>Kontrol</th><td>3 saat önce</td><td>1 gün önce</td><td>2 saat önce</td></tr>
+        </table></div>
+        <div class="card"><h2>Özet</h2><p style="margin:0">Bütçene en uygun fiyat/performans <b>Lumen Air 14</b>. Kora Slim 15, 1.500 TL daha ucuz ama puanı biraz düşük.</p><span class="badge b-demo" style="align-self:flex-start">Demo veri</span></div>
+      </section>
+
+      <!-- 8 Favoriler -->
+      <section class="screen has-tabs" data-s="favoriler" data-title="Favoriler ve alarm" data-group="Takip" data-tabs hidden>
+        <div class="top"><h1>Favoriler</h1></div>
+        <div class="card"><div class="row between"><b>Lumen Air 14</b><span class="badge b-demo">Demo veri</span></div>
+          <div class="row between"><span class="price" style="font-size:20px">23.499 TL</span><span class="down"><svg class="i" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-down"/></svg> 1.200 TL düştü</span></div>
+          <div class="small muted">Alarm: 22.000 TL altına inince haber ver · 3 saat önce kontrol edildi</div>
+          <div class="row"><button class="btn ghost" style="flex:1" data-sheet="alarm"><svg class="i"><use href="#i-bell"/></svg>Alarmı düzenle</button><button class="btn ghost" style="flex:1" data-toast="Favoriden çıkarıldı">Çıkar</button></div>
+        </div>
+        <div class="card"><div class="row between"><b>Kora Slim 15</b><span class="badge b-demo">Demo veri</span></div>
+          <div class="row between"><span class="price" style="font-size:20px">21.999 TL</span><span class="muted small">Alarm yok</span></div>
+          <button class="btn ghost" data-sheet="alarm"><svg class="i"><use href="#i-bell"/></svg>Fiyat alarmı kur</button>
+        </div>
+      </section>
+
+      <!-- 9 Tasarruf raporu -->
+      <section class="screen has-tabs" data-s="rapor" data-title="Tasarruf raporu" data-group="Takip" data-tabs hidden>
+        <div class="top"><h1>Tasarruf raporu</h1></div>
+        <div class="card"><span class="muted">Son 5 ayda tahmini tasarruf</span><div class="price big" style="color:var(--saving)">4.850 TL</div><span class="badge b-demo" style="align-self:flex-start">Demo veri</span></div>
+        <div class="card"><h2>Aylara göre (TL)</h2>
+          <div class="bars" role="img" aria-label="Aylık tasarruf: Ağustos 400, Eylül 900, Ekim 650, Kasım 1.100, Aralık 1.800 TL">
+            <div class="bar"><span class="small">400</span><i style="height:22%"></i><span class="small muted">Ağu</span></div>
+            <div class="bar"><span class="small">900</span><i style="height:50%"></i><span class="small muted">Eyl</span></div>
+            <div class="bar"><span class="small">650</span><i style="height:36%"></i><span class="small muted">Eki</span></div>
+            <div class="bar"><span class="small">1.100</span><i style="height:61%"></i><span class="small muted">Kas</span></div>
+            <div class="bar"><span class="small">1.800</span><i style="height:100%"></i><span class="small muted">Ara</span></div>
+          </div></div>
+        <div class="card"><h2>Nasıl hesaplandı?</h2><p class="small muted" style="margin:0">Tasarruf = ilk baktığın en pahalı benzer ürün fiyatı − seçtiğin ürünün fiyatı. Yalnızca favorilediğin ürünler sayılır. Fiyatlar kaynağın son kontrolündeki değerdir.</p></div>
+      </section>
+
+      <!-- 10 Profil -->
+      <section class="screen" data-s="hesap" data-title="Profil ve hesap" data-group="Takip" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1>Profil</h1></div>
+        <div class="card"><span class="muted small">E-posta</span><b>ornek@mail.com</b></div>
+        <div class="card"><h2>Görünüm</h2><div class="chips"><button class="chip" data-theme="light">Açık</button><button class="chip" data-theme="dark">Koyu</button><button class="chip" data-theme="auto">Otomatik</button></div></div>
+        <button class="btn ghost block" data-go="giris">Çıkış yap</button>
+        <div class="card"><h2>Hesabı sil</h2><p class="small muted" style="margin:0">Hesabın, favorilerin ve alarmların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+          <button class="btn danger block" data-sheet="sil">Hesabımı sil</button></div>
+      </section>
+
+      <!-- Durumlar -->
+      <section class="screen" data-s="bos" data-title="Boş durum" data-group="Durumlar" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1>Favoriler</h1></div>
+        <div class="stack center"><div class="big-ic"><svg class="i"><use href="#i-heart"/></svg></div><h2>Henüz favorin yok</h2><p class="muted" style="margin:0">Beğendiğin ürünün kalp simgesine dokun, fiyatı düşünce haber verelim.</p><button class="btn" data-go="asistan">Asistana sor</button></div>
+      </section>
+      <section class="screen" data-s="yukleniyor" data-title="Yükleniyor" data-group="Durumlar" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><div class="orb" aria-hidden="true"></div><h1>Asistan düşünüyor…</h1></div>
+        <p class="muted" style="margin:0" role="status">İsteğini analiz ediyorum, fiyatları karşılaştırıyorum. Genelde birkaç saniye sürer.</p>
+        <div class="sk" style="height:132px"></div><div class="sk" style="height:132px"></div><div class="sk" style="height:132px"></div>
+      </section>
+      <section class="screen" data-s="hata" data-title="Hata durumu" data-group="Durumlar" data-back hidden>
+        <div class="top"><button class="iconbtn" data-back aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h1>Sonuçlar</h1></div>
+        <div class="stack center"><div class="big-ic" style="color:var(--danger)"><svg class="i"><use href="#i-warn"/></svg></div><h2>Öneri hazırlanamadı</h2><p class="muted" style="margin:0">Asistan zamanında cevap vermedi. Aşağıda kurallara göre bulduğumuz sonuçlar var, ya da tekrar deneyebilirsin.</p><button class="btn" data-go="asistan">Tekrar dene</button><button class="btn ghost" data-go="sonuclar">Kurallı sonuçları gör</button></div>
+      </section>
+      <section class="screen" data-s="cevrimdisi" data-title="Çevrimdışı" data-group="Durumlar" data-back hidden style="padding-top:0">
+        <div class="offline-bar" style="margin:0 -16px" role="status">Çevrimdışısın · son kaydedilen veriler gösteriliyor</div>
+        <div class="stack center"><div class="big-ic"><svg class="i"><use href="#i-wifi"/></svg></div><h2>İnternet bağlantın yok</h2><p class="muted" style="margin:0">Yeni arama yapamazsın ama favorilerini son kaydedilen fiyatlarla görebilirsin. Fiyatlar güncel olmayabilir.</p><button class="btn" data-go="favoriler">Favorilerime bak</button><button class="btn ghost" data-go="ana">Tekrar dene</button></div>
+      </section>
+
+      <!-- Alt sayfalar -->
+      <div class="sheet" id="sheet-alarm" hidden>
+        <div role="dialog" aria-modal="true" aria-labelledby="alt">
+          <h2 id="alt">Fiyat alarmı kur</h2>
+          <p class="small muted" style="margin:0">Fiyat bu tutarın altına inince bildirim göndeririz. Bildirim izni için bir kez sorulur.</p>
+          <div class="field"><label for="hedef">Hedef fiyat (TL)</label><input class="input" id="hedef" inputmode="numeric" value="22.000"></div>
+          <div class="row"><button class="btn ghost" style="flex:1" data-close>Vazgeç</button><button class="btn" style="flex:1" data-close data-toast="Alarm kuruldu: 22.000 TL altı">Alarmı kur</button></div>
+        </div>
+      </div>
+      <div class="sheet" id="sheet-sil" hidden>
+        <div role="alertdialog" aria-modal="true" aria-labelledby="slt">
+          <h2 id="slt">Hesabın silinsin mi?</h2>
+          <p class="small muted" style="margin:0">Tüm verilerin kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+          <div class="row"><button class="btn ghost" style="flex:1" data-close>Vazgeç</button><button class="btn danger" style="flex:1" data-close data-go="giris" data-toast="Hesabın silindi">Evet, sil</button></div>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <nav class="tabs" id="tabs" aria-label="Ana gezinme" hidden>
+        <button class="tab" data-go="ana"><svg class="i"><use href="#i-home"/></svg>Ana</button>
+        <button class="tab" data-go="asistan"><svg class="i"><use href="#i-spark"/></svg>Asistan</button>
+        <button class="tab" data-go="favoriler"><svg class="i"><use href="#i-heart"/></svg>Favoriler</button>
+        <button class="tab" data-go="rapor"><svg class="i"><use href="#i-chart"/></svg>Tasarruf</button>
+      </nav>
+    </div>
+    <p class="hint">Tüm ürünler, fiyatlar ve satıcılar uydurma örnek verilerdir (Demo veri).</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var screens = [].slice.call(document.querySelectorAll('.screen'));
+  var byId = {}; screens.forEach(function (s) { byId[s.dataset.s] = s; });
+  var tabs = document.getElementById('tabs'), toast = document.getElementById('toast'), chatbar = document.getElementById('chatbar');
+  var hist = [], cur = 'acilis', tt;
+
+  var PRODUCTS = [
+    { n: 'Lumen Air 14', p: '23.499 TL', s: '8.7', w: 'Bütçenin 1.501 TL altında · 16 GB RAM · %92 benzerlik', t: '3 saat önce', old: false, who: 'Örnek Satıcı A',
+      spec: 'Ryzen 5 · 16 GB RAM · 512 GB SSD · 14" · 1,3 kg',
+      why: ['Bütçenin 1.501 TL altında', '16 GB RAM, yazılım derslerine yeter', 'Fiyat/performansta listenin en iyisi (8.7)'],
+      sellers: [['Örnek Satıcı A', '23.499 TL', '3 saat önce', false], ['Örnek Satıcı B', '23.990 TL', '1 gün önce', false], ['Örnek Satıcı C', '22.900 TL', '9 gün önce', true]] },
+    { n: 'Kora Slim 15', p: '21.999 TL', s: '8.2', w: 'En ucuz seçenek · bütçenin 3.001 TL altında · %88 benzerlik', t: '1 gün önce', old: false, who: 'Örnek Satıcı B',
+      spec: 'Core i5 · 16 GB RAM · 512 GB SSD · 15,6" · 1,7 kg',
+      why: ['Bütçenin 3.001 TL altında', 'Listedeki en ucuz seçenek, yine 16 GB RAM', 'Lumen Air 14\'e göre 1.500 TL tasarruf'],
+      sellers: [['Örnek Satıcı B', '21.999 TL', '1 gün önce', false], ['Örnek Satıcı A', '22.450 TL', '5 saat önce', false], ['Örnek Satıcı C', '22.790 TL', '2 gün önce', false]] },
+    { n: 'Vexa Pro 15', p: '24.750 TL', s: '7.9', w: '1 TB depolama · bütçenin sınırında · %81 benzerlik', t: '9 gün önce', old: true, who: 'Örnek Satıcı C',
+      spec: 'Ryzen 7 · 16 GB RAM · 1 TB SSD · 15,6" · 1,8 kg',
+      why: ['1 TB depolama, çok dosyalı işler için rahat', 'Güçlü işlemci, yazılım derslerine uygun', 'Bütçenin sınırında: Lumen Air 14\'ten 1.251 TL pahalı'],
+      sellers: [['Örnek Satıcı C', '24.750 TL', '9 gün önce', true], ['Örnek Satıcı A', '24.900 TL', '2 saat önce', false]] }
+  ];
+  function renderDetail(i) {
+    var p = PRODUCTS[i];
+    document.getElementById('dn').textContent = p.n;
+    var f = document.getElementById('dfav'); f.dataset.toast = p.n + ' favorilere eklendi'; f.setAttribute('aria-label', p.n + ' favorilere ekle');
+    var h = '<div class="card"><div class="row between"><span class="badge b-demo">Demo veri</span><span class="badge b-score">F/P ' + p.s + '</span></div>' +
+      '<div class="price big">' + p.p + '</div><div class="small muted">' + p.who + ' · ' + p.t + ' kontrol edildi' + (p.old ? ' <span class="badge b-old">⚠ Eski fiyat</span>' : '') + '</div>' +
+      '<div class="small">' + p.spec + '</div></div>' +
+      '<div class="card"><h2>Neden bu ürün?</h2><ul class="rules" style="color:var(--text)">' + p.why.map(function (x) { return '<li>✓ ' + x + '</li>'; }).join('') + '</ul>' +
+      '<div class="row"><span class="small muted">F/P puanı nasıl hesaplanır?</span><button class="iconbtn" data-toast="Puan: işlemci, RAM, depolama ve pil verisinin fiyata oranı (10 üzerinden)." aria-label="F/P puanı açıklaması"><svg class="i"><use href="#i-q"/></svg></button></div></div>' +
+      '<div class="card"><h2>Satıcı fiyatları</h2>' + p.sellers.map(function (x) {
+        return '<div class="row between"><div><b>' + x[0] + '</b><div class="small ' + (x[3] ? '' : 'muted') + '"' + (x[3] ? ' style="color:var(--warning)"' : '') + '>' + (x[3] ? '⚠ ' + x[2] + ' kontrol edildi, fiyat değişmiş olabilir' : x[2] + ' · Demo') + '</div></div><b class="price" style="font-size:16px;line-height:24px">' + x[1] + '</b></div>';
+      }).join('') + '</div>' +
+      '<div class="card"><h2>Yorum özeti</h2><p style="margin:0" class="muted">Bu ürün için yorum analizi mevcut değil.</p></div>' +
+      '<div class="row"><button class="btn ghost" style="flex:1" data-sheet="alarm"><svg class="i"><use href="#i-bell"/></svg>Alarm kur</button><button class="btn" style="flex:1" data-go="karsilastir">Karşılaştır</button></div>';
+    document.getElementById('dbody').innerHTML = h; initBadges();
+  }
+  function initBadges() {
+    [].forEach.call(document.querySelectorAll('.b-demo'), function (b) {
+      if (b.closest('button') || b.hasAttribute('role')) return;
+      b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.setAttribute('aria-label', 'Demo veri nedir?');
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); demoInfo(); } });
+    });
+  }
+  function demoInfo() { say('Demo veri: Bu bilgi gerçek değil, örnek olarak gösteriliyor. Fiyat ve satıcı uydurmadır.'); }
+  function card(p, i) {
+    return '<button class="card tap" data-go="detay" data-p="' + i + '"><div class="row between"><b>' + p.n + '</b><span class="badge b-demo">Demo veri</span></div>' +
+      '<div class="row between"><span class="price">' + p.p + '</span><span class="badge b-score" title="Fiyat/performans puanı">F/P ' + p.s + '</span></div>' +
+      '<div class="small muted">Örnek Satıcı · ' + p.t + ' kontrol edildi' + (p.old ? ' <span class="badge b-old">⚠ Eski fiyat</span>' : '') + '</div>' +
+      '<div class="small"><b>Neden bu ürün?</b> ' + p.w + '</div></button>';
+  }
+  document.getElementById('plist').innerHTML = PRODUCTS.map(card).join('');
+
+  function nav() {
+    var ul = document.getElementById('nav'), last = '', h = '';
+    screens.forEach(function (s) {
+      if (s.dataset.group !== last) { last = s.dataset.group; h += '<h3>' + last + '</h3>'; }
+      h += '<li><button type="button" data-jump="' + s.dataset.s + '">' + s.dataset.title + '</button></li>';
+    });
+    ul.innerHTML = h;
+  }
+  nav();
+
+  function show(id, push) {
+    if (!byId[id]) id = 'acilis';
+    if (push && cur !== id) hist.push(cur);
+    cur = id;
+    screens.forEach(function (s) { s.hidden = s.dataset.s !== id; });
+    var s = byId[id], hasTabs = s.hasAttribute('data-tabs');
+    tabs.hidden = !hasTabs;
+    chatbar.hidden = id !== 'asistan';
+    [].forEach.call(tabs.children, function (b) { b.removeAttribute('aria-current'); if (b.dataset.go === id) b.setAttribute('aria-current', 'page'); });
+    [].forEach.call(document.querySelectorAll('#nav button'), function (b) { b.setAttribute('aria-current', b.dataset.jump === id ? 'true' : 'false'); });
+    s.scrollTop = 0;
+    document.getElementById('sheet-alarm').hidden = true; document.getElementById('sheet-sil').hidden = true;
+    try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  function say(msg) { toast.textContent = msg; toast.hidden = false; clearTimeout(tt); tt = setTimeout(function () { toast.hidden = true; }, 2800); }
+
+  function ask(text) {
+    var chat = document.getElementById('chat'), ex = document.getElementById('examples');
+    if (ex) ex.remove();
+    var short = text.length < 20;
+    var me = document.createElement('div'); me.className = 'bubble me'; me.textContent = text; chat.appendChild(me);
+    var a = document.createElement('div'); a.className = 'stack';
+    a.innerHTML = '<div class="bubble"><div class="small muted">Anladığım:</div><div class="chips" style="margin:8px 0"><span class="chip" style="min-height:32px">' + (short ? 'Önceki arama · daha ucuz' : 'Laptop · ≤ 25.000 TL · ders, yazılım · oyun yok') + '</span><button class="chip" style="min-height:32px" data-toast="Düzeltme alanı: kategori, bütçe ve amaç değiştirilebilir">Düzelt</button></div>İşte bütçene uyan en iyi iki seçenek:</div>' +
+      card(PRODUCTS[0], 0) + card(PRODUCTS[1], 1) + '<button class="btn ghost" data-go="sonuclar">Tüm sonuçları gör</button>';
+    chat.appendChild(a);
+    byId.asistan.scrollTop = byId.asistan.scrollHeight;
+  }
+
+  function theme(t) {
+    var r = document.documentElement;
+    if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+    document.getElementById('themelbl').textContent = 'Tema: ' + (t === 'light' ? 'açık' : t === 'dark' ? 'koyu' : 'otomatik');
+  }
+  document.getElementById('themebtn').addEventListener('click', function () {
+    var c = document.documentElement.getAttribute('data-theme'); theme(c === 'dark' ? 'light' : c === 'light' ? 'auto' : 'dark');
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.b-demo')) { demoInfo(); return; }
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.p !== undefined) renderDetail(+t.dataset.p);
+    if (t.dataset.jump) { hist = []; show(t.dataset.jump, false); return; }
+    if (t.dataset.theme) { theme(t.dataset.theme); return; }
+    if (t.dataset.ask) { if (cur !== 'asistan') show('asistan', true); ask(t.dataset.ask); }
+    if (t.dataset.toast) say(t.dataset.toast);
+    if (t.dataset.sheet) { document.getElementById('sheet-' + t.dataset.sheet).hidden = false; return; }
+    if (t.hasAttribute('data-close')) { t.closest('.sheet').hidden = true; }
+    if (t.hasAttribute('data-back')) { show(hist.pop() || 'ana', false); return; }
+    if (t.dataset.go) { show(t.dataset.go, true); return; }
+    if (t.dataset.auth) {
+      var k = t.dataset.auth === 'kayit';
+      [].forEach.call(t.parentNode.children, function (b) { b.setAttribute('aria-selected', b === t ? 'true' : 'false'); });
+      document.getElementById('kayitbox').hidden = !k;
+      document.getElementById('authgo').textContent = k ? 'Hesap oluştur' : 'Giriş yap';
+      document.getElementById('pw').autocomplete = k ? 'new-password' : 'current-password';
+    }
+  });
+  document.getElementById('send').addEventListener('click', function () {
+    var i = document.getElementById('msg'), v = i.value.trim().slice(0, 500);
+    if (!v) { say('Önce ne aradığını yaz.'); return; } ask(v); i.value = '';
+  });
+  document.getElementById('msg').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('send').click(); });
+  document.getElementById('pw').addEventListener('input', function (e) {
+    var v = e.target.value, ok = { len: v.length >= 10, up: /[A-ZÇĞİÖŞÜ]/.test(v), num: /\d/.test(v) };
+    [].forEach.call(document.querySelectorAll('#rules li'), function (li) { li.classList.toggle('ok', ok[li.dataset.r]); });
+  });
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && h !== cur) show(h, false); });
+  renderDetail(0); initBadges();
+  show(location.hash.slice(1) || 'acilis', false);
+})();
+</script>
+</body>
+</html>
