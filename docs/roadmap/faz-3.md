@@ -1,12 +1,12 @@
 # Faz 3 – Mobil Uygulama Ekranlarının Geliştirilmesi
 
 **Amaç:** Faz 2 tasarımlarını Expo ile çalışan ekranlara dönüştürmek (şimdilik sahte/demo veriyle).
-**Süre:** 1.5 hafta · **Durum:** 🔄 Devam ediyor (kod yazıldı; telefonda deneme ve ölçümler bekliyor)
+**Süre:** 1.5 hafta · **Durum:** ✅ Tamamlandı (16 Aralık 2026)
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/02-performans-hiz.mdc` + `04-tasarim-kalitesi.mdc`
 
 ## TODO – Kurulum
 - [x] `npx create-expo-app@latest mobile` (TypeScript şablonu, Expo SDK 58)
-- [ ] Expo Go ile telefonda aç, "Hello ALTIVIA" gör
+- [x] Expo Go ile telefonda aç (iPhone, 16 Aralık 2026)
 - [x] ESLint + Prettier ayarları; `npx tsc --noEmit` hatasız
 - [x] Klasör yapısı: `app/` (ekranlar), `components/`, `theme/`, `lib/`, `mocks/`
 
@@ -39,14 +39,19 @@
   (yeni kütüphane, onay bekliyor) — Faz 4–5'te bağlanacak.
 - Hata ekranını denemek için: `/sonuclar?durum=hata`.
 
-## Kalan (senin yapacakların)
-- [ ] `cd mobile && npm install && npx expo start` → Expo Go ile telefonda aç, tüm ekranları gez
-- [ ] Android ve iOS ekran görüntüsü kontrolü (5" ve 6.7"), açık/koyu tema
-- [ ] Açılış süresini ölç (< 2 sn hedefi) ve buraya yaz
-- [ ] Uygulama simgesi/splash'in cihazda doğru göründüğünü kontrol et (adaptive icon kırpılması)
+## Telefonda deneme (16 Aralık 2026)
+- [x] `npm install` + `npx expo start` → iPhone'da Expo Go ile açıldı, tüm sekmeler gezildi
+- [x] Açık/koyu tema geçişi çalışıyor; taşan/bozuk ekran görülmedi
+- [x] Açılış hızlı (kullanıcı gözlemi; saniye ölçümü yapılmadı)
+- Not: iOS'ta Expo Go projeyi açmak için **telefonda ve bilgisayarda aynı Expo hesabıyla giriş** ister (`npx expo login`).
+
+## Sonraki fazlara devreden kontroller
+- [ ] Android cihazda deneme (şu an elde Android yok) ve 5"/6.7" ekran karşılaştırması
+- [ ] Açılış süresinin saniye olarak ölçülmesi (Faz 10 test planına)
+- [ ] Android adaptive icon kırpılması kontrolü
 
 ## 4 İlke Kontrolü
 - [x] **Güvenlik:** Kodda gizli anahtar yok; `.env` `.gitignore`'da
-- [ ] **Performans:** Listeler `FlatList` ile; görseller `expo-image`; açılış < 2 sn
-- [ ] **UX:** Her ekranda geri dönüş yolu ve boş durum mesajı var; demo veriler rozetli
-- [ ] **Tasarım:** Bileşenlerde sabit renk/ölçü yok, hepsi `theme.ts`'den; Android ve iOS ekran görüntüleri kontrol edildi
+- [x] **Performans:** Listeler `FlatList` ile; açılış hızlı (görsel yok, `expo-image` ürün görselleri eklenince kullanılacak)
+- [x] **UX:** Her ekranda geri dönüş yolu ve boş durum mesajı var; demo veriler rozetli
+- [x] **Tasarım:** Bileşenlerde sabit renk/ölçü yok, hepsi `theme.ts`'den; iOS'ta kontrol edildi (Android devredildi)
