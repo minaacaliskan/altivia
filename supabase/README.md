@@ -1,4 +1,10 @@
 # supabase/
 
 Veritabanı migration ve seed dosyaları: PostgreSQL 17 + pgvector 0.8, RLS politikaları.
-Tablolar Faz 4'te eklenir; veri modeli taslağı `docs/` altındadır.
+
+- `migrations/` – tablolar, RLS, `search_products` RPC (sırayla uygulanır)
+- `seed.sql` – demo veri (`is_demo = true`); yalnızca boş veritabanına, bir kez
+- `tests/rls_testleri.sql` – güvenlik testleri; sonunda geri alınır
+- `functions/delete-account/` – hesap silme (Edge Function, service_role yalnızca burada)
+
+Kurulum adımları için Faz 4 notlarına bak: `docs/roadmap/faz-4.md`.

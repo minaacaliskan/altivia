@@ -25,7 +25,7 @@ export type Product = {
   /** Fiyat/performans puanı (0–10) */
   score: number;
   offers: Offer[];
-  isDemo: true;
+  isDemo: boolean;
 };
 
 export const categories: Category[] = [

@@ -5,6 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/Toast';
 import { AppStateProvider } from '@/lib/AppState';
+import { AuthProvider } from '@/lib/auth';
+import { CatalogGate } from '@/lib/CatalogGate';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 function RootStack() {
@@ -22,11 +24,15 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <AppStateProvider>
-            <ToastProvider>
-              <RootStack />
-            </ToastProvider>
-          </AppStateProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <CatalogGate>
+                <AppStateProvider>
+                  <RootStack />
+                </AppStateProvider>
+              </CatalogGate>
+            </AuthProvider>
+          </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
