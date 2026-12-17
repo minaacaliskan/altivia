@@ -1,4 +1,4 @@
-import { Linking } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 
 /**
  * Satıcı bağlantısı yalnızca https ve kullanıcı bilgisi (user:pass@) içermiyorsa açılır.
@@ -15,13 +15,16 @@ export function isSafeStoreUrl(raw: string | undefined): raw is string {
   }
 }
 
-/** Satıcı sayfasını açar. Açılamazsa false döner (ekran kullanıcıya haber verir). */
+/**
+ * Satıcı sayfasını uygulama içi tarayıcıda açar (kullanıcı uygulamadan çıkmaz, "Bitti" ile döner).
+ * Açılamazsa false döner (ekran kullanıcıya haber verir).
+ */
 export async function openStoreLink(raw: string | undefined): Promise<boolean> {
   if (!isSafeStoreUrl(raw)) return false;
   try {
-    // TODO(onay bekliyor): uygulama içi tarayıcı için expo-web-browser eklenince burası
-    // WebBrowser.openBrowserAsync(raw) olacak.
-    await Linking.openURL(raw);
+    await WebBrowser.openBrowserAsync(raw, {
+      presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
+    });
     return true;
   } catch {
     return false;

@@ -15,6 +15,7 @@ Teknolojiler proje önerisindeki **"9. Planlanan Teknik Altyapı"** bölümüne 
 | @supabase/supabase-js | **2.x** | Mobilde giriş, favoriler, alarmlar |
 | expo-secure-store | SDK 58 sürümü | Oturum belirtecini şifreli saklama |
 | expo-image | SDK 58 sürümü | Önbellekli, hızlı ürün görselleri |
+| expo-web-browser | ~58.1.0 | Satıcı sayfasını uygulama içi tarayıcıda açar (Faz 5) |
 | expo-notifications | SDK 58 sürümü | Fiyat alarmı bildirimleri (Expo Push Service) |
 | react-native-reanimated | SDK 58 ile uyumlu sürüm | Akıcı animasyonlar |
 | EAS Build | güncel CLI | Android APK / iOS derlemesi |

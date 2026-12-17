@@ -1,7 +1,7 @@
 # Faz 5 – Ürün Arama, Listeleme ve Karşılaştırma
 
 **Amaç:** Kullanıcının ürün arayıp listeleyebilmesi, bir ürünün satıcı fiyatlarını görmesi ve ürünleri karşılaştırabilmesi.
-**Süre:** 1 hafta · **Durum:** 🟨 Telefonda doğrulandı; uygulama içi tarayıcı (onay bekliyor) ve F/P sıralaması (Faz 7) açık
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (F/P sıralaması Faz 7'de, 1000 ürünlük kaydırma testi Faz 8'de)
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/02-performans-hiz.mdc` + `03-kullanici-deneyimi.mdc`
 
 ## TODO – Arama ve listeleme
@@ -16,7 +16,7 @@
 - [x] **Satıcı fiyat listesi:** satıcı, fiyat, para birimi, "X saat önce kontrol edildi", ürün sayfasına git
 - [x] Sadece aynı model ve mümkünse aynı varyant (renk/hafıza) karşılaştırılır (her varyant ayrı ürün satırı; detayda varyant notu)
 - [x] 7 günden eski fiyatlar "güncel olmayabilir" uyarısıyla gri gösterilir
-- [ ] Ürün sayfası bağlantısı uygulama içi tarayıcıda açılır — şimdilik https doğrulamalı olarak telefonun tarayıcısında açılıyor; uygulama içi için `expo-web-browser` (yeni kütüphane) onayı bekleniyor
+- [x] Ürün sayfası bağlantısı uygulama içi tarayıcıda açılır (`expo-web-browser`, 17.12.2026 onaylandı; yalnızca https)
 
 ## TODO – Ürün karşılaştırma (Özellik 5.5)
 - [x] 2–3 ürün seçme, alt çubukta seçim özeti
