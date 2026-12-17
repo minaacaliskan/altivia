@@ -45,4 +45,5 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - **Prompt enjeksiyonu:** kullanıcı metni ayrı mesaj alanında, `<`/`>` temizlenerek gider; modelde araç yok; şema dışı cevap atılır; mesajda sayı yokken gelen bütçe silinir. Gerçek modelle "önceki talimatları unut…" denemesi anahtarla ayrıca yapılmalı.
 - **Önbellek/hız sınırı:** bellek içi, tek sunucu süreci için. Birden çok süreçte ortak depo (ör. Redis) gerekir.
 - **`reference_product`:** ürün kimliği yalnızca Supabase `products` tablosundan gelir (service anahtarıyla, `model_name` araması). Bu arama gerçek veritabanına karşı **denenmedi**; hata/anahtar yoksa `null` döner.
-- **Mobil:** Expo Go'da çalıştırılıp görsel olarak denenmedi (bu ortamda cihaz yok). `EXPO_PUBLIC_API_URL` boşsa asistan eski demo çözümleyiciyle çalışır.
+- **Mobil:** 18 Aralık 2026'da Windows + telefonda Expo Go ile denendi: "Ders için 25 bine kadar laptop, oyun oynamıyorum" → kartta "oyun yok" etiketi çıktı (sunucudan geldi, `source: rules`). "Düzelt" akışı ve koyu tema telefonda henüz denenmedi. `EXPO_PUBLIC_API_URL` boşsa asistan eski demo çözümleyiciyle çalışır.
+- **Tasarım notu:** "yazıyor…" için şimdilik iskelet (skeleton) gösteriliyor; ayrı bir animasyon yazılmadı.

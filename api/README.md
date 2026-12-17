@@ -12,11 +12,17 @@ pip install -r requirements.txt
 cp .env.example .env               # sonra .env içine kendi değerlerini yaz (repoya GİTMEZ)
 ```
 
+**Windows (PowerShell):** `python -m venv .venv` · `.venv\Scripts\activate` · `copy .env.example .env` · `notepad .env`
+("running scripts is disabled" hatasında önce: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`)
+
 ## Çalıştırma
 ```bash
 cd api && source .venv/bin/activate
 fastapi dev app/main.py            # http://localhost:8000  ·  belgeler: http://localhost:8000/docs
 ```
+Telefondan (Expo Go) bağlanmak için: `fastapi dev app/main.py --host 0.0.0.0`, sonra `mobile/.env` içine
+`EXPO_PUBLIC_API_URL=http://BILGISAYARIN-IP:8000` (IP: Windows'ta `ipconfig` → IPv4 Address). Telefon ve bilgisayar aynı ağda olmalı.
+
 `ANTHROPIC_API_KEY` boşsa servis LLM'siz, **kurallı analizle** çalışır (cevapta `"source": "rules"`).
 
 ## Test
