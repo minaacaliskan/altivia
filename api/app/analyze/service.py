@@ -6,7 +6,7 @@ import logging
 
 from app.analyze.catalog import Catalog
 from app.analyze.llm import LlmAnalyzer
-from app.analyze.rules import analyze_rules
+from app.analyze.rules import analyze_rules, detect_smalltalk
 from app.analyze.text import money, normalize_space, tr_lower
 from app.analyze.weights import feature_weights
 from app.cache import TTLCache
@@ -43,6 +43,22 @@ BUDGET_OPTIONS: dict[str, list[int]] = {
     "kulaklik": [1_000, 3_000, 6_000, 12_000],
     "televizyon": [15_000, 25_000, 40_000, 70_000],
     "ev-aleti": [1_000, 3_000, 6_000, 12_000],
+}
+
+
+# Sohbet cevapları sabit metindir (LLM üretmez → uydurma/enjeksiyon riski yok).
+# İkinci değer: ardından "Hangi tür ürün arıyorsun?" sorusu gösterilsin mi?
+SMALLTALK_REPLIES: dict[str, tuple[str, bool]] = {
+    "selam": ("Merhaba! Sana uygun ürünü bulmak için buradayım.", True),
+    "nasilsin": ("İyiyim, sağ ol! Sana alışverişte yardımcı olmaya hazırım.", True),
+    "yardim": (
+        "Ben ALTIVIA'nın alışveriş asistanıyım. Ne almak istediğini, bütçeni ve ne için "
+        "kullanacağını yazarsan sana uygun ürünleri gerekçeleriyle gösteririm.",
+        True,
+    ),
+    "tesekkur": ("Rica ederim! Başka bir ürüne bakmak istersen yazman yeterli.", False),
+    "veda": ("Görüşürüz! Ne zaman istersen buradayım.", False),
+    "anlasilmadi": ("Bunu tam anlayamadım. Ben alışverişte yardımcı oluyorum.", True),
 }
 
 
@@ -132,10 +148,18 @@ class AnalyzeService:
             exclude=raw.exclude,
             reference_product=reference,
         )
+        reply = None
+        clarification = build_clarification(parsed)
+        smalltalk = detect_smalltalk(req.text)
+        if smalltalk is not None:
+            reply, ask = SMALLTALK_REPLIES[smalltalk]
+            if not ask and clarification and clarification.field == "category":
+                clarification = None
         response = AnalyzeResponse(
             parsed=parsed,
             chips=build_chips(parsed),
-            clarification=build_clarification(parsed),
+            clarification=clarification,
+            reply=reply,
             feature_weights=feature_weights(parsed.category, parsed.purposes, parsed.exclude),
             source=source,  # type: ignore[arg-type]
             cache_hit=False,

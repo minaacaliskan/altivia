@@ -94,6 +94,8 @@ class AnalyzeResponse(BaseModel):
     parsed: ParsedRequest
     chips: list[Chip]
     clarification: Clarification | None
+    # Ürün isteği olmayan mesajlara (selam, teşekkür...) hazır, kısa cevap. LLM yazmaz.
+    reply: str | None = None
     # Sözleşmeye eklenen uyumlu alan: amaçlara göre özellik ağırlıkları (Faz 7 kullanır).
     feature_weights: dict[str, float]
     source: Literal["llm", "rules"]

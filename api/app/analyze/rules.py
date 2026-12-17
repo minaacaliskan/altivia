@@ -309,3 +309,32 @@ def analyze_rules(raw_text: str, context: ParsedRequest | None = None) -> LlmOut
         reference_product=reference,
     )
     return _merge(context, new)
+
+
+# --------------------------------------------------------------------------- sohbet
+# Ürün isteği olmayan kısa mesajlar (selam, teşekkür...). Öncelik sırası önemlidir.
+SMALLTALK_PATTERNS: list[tuple[str, str]] = [
+    ("tesekkur", r"teşekkür\w*|\bsağ ?ol\w*|\btşk\w*|\beyvallah\b|\bmersi\b"),
+    ("veda", r"görüşürüz|hoşça kal\w*|\bbye\b|bay bay|iyi geceler"),
+    ("nasilsin", r"\bnaber\b|\bnbr\b|nasılsın\w*|ne haber|napıyorsun|naptın|nasıl gidiyor"),
+    ("yardim", r"ne yapabil\w*|nasıl kullan\w*|\byardım\w*|\bkimsin\b|\bnesin\b|ne işe yar\w*"),
+    ("selam", r"^\W*(?:merhaba\w*|selam\w*|slm|mrb|hey|hi|hello|günaydın|iyi akşamlar|iyi günler)\b"),
+]
+
+
+def is_empty(out: LlmOutput) -> bool:
+    return not (
+        out.category or out.budget_min or out.budget_max or out.purposes
+        or out.must_have or out.exclude or out.reference_product
+    )  # fmt: skip
+
+
+def detect_smalltalk(raw_text: str) -> str | None:
+    """Mesaj hiçbir ürün ölçütü içermiyorsa sohbet türünü döndürür; ölçüt varsa None."""
+    if not is_empty(analyze_rules(raw_text)):
+        return None
+    text = tr_lower(raw_text)
+    for kind, pattern in SMALLTALK_PATTERNS:
+        if re.search(pattern, text):
+            return kind
+    return "anlasilmadi"

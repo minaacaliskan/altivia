@@ -26,6 +26,8 @@ export type Clarification = {
 export type AnalyzeResult = {
   parsed: Parsed;
   clarification: Clarification | null;
+  /** Selam, teşekkür gibi ürün dışı mesajlara sunucunun hazır cevabı. */
+  reply: string | null;
   source: 'llm' | 'rules' | 'demo';
 };
 
@@ -109,6 +111,10 @@ function readClarification(raw: unknown): Clarification | null {
   return { field: r.field, question: r.question, options: strList(r.options).slice(0, 4) };
 }
 
+function readReply(raw: unknown): string | null {
+  return typeof raw === 'string' && raw.trim() ? raw.slice(0, 300) : null;
+}
+
 async function accessToken(): Promise<string | null> {
   if (!supabase) return null;
   const { data } = await supabase.auth.getSession();
@@ -132,6 +138,7 @@ function analyzeDemo(text: string): AnalyzeResult {
           options: ['Laptop', 'Telefon', 'Kulaklık', 'Televizyon'],
         }
       : null,
+    reply: null,
     source: 'demo',
   };
 }
@@ -183,6 +190,7 @@ export async function analyzeText(
     return {
       parsed,
       clarification: readClarification((body as { clarification?: unknown }).clarification),
+      reply: readReply((body as { reply?: unknown }).reply),
       source,
     };
   } catch (error) {

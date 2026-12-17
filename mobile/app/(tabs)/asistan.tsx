@@ -205,6 +205,7 @@ export default function AssistantScreen() {
             <CriteriaCard
               parsed={p}
               clarification={result.clarification}
+              reply={result.reply}
               source={result.source}
               matchCount={matchCount}
               onEdit={(next) => editCriteria(item.id, next)}

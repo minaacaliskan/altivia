@@ -21,6 +21,7 @@ const MAX_BUDGET = 10_000_000;
 type Props = {
   parsed: Parsed;
   clarification: Clarification | null;
+  reply?: string | null;
   source: AnalyzeResult['source'];
   matchCount: number;
   onEdit: (next: Parsed) => void;
@@ -32,6 +33,7 @@ type Props = {
 export function CriteriaCard({
   parsed,
   clarification,
+  reply,
   source,
   matchCount,
   onEdit,
@@ -146,7 +148,12 @@ export function CriteriaCard({
 
   return (
     <View style={styles.wrap}>
-      <Text>{labels.length ? 'Şunu anladım:' : 'Henüz bir ölçüt çıkaramadım.'}</Text>
+      {reply ? <Text>{reply}</Text> : null}
+      {labels.length ? (
+        <Text>Şunu anladım:</Text>
+      ) : reply ? null : (
+        <Text>Henüz bir ölçüt çıkaramadım.</Text>
+      )}
       {labels.length ? (
         <View style={styles.row} accessibilityLabel={`Anladıklarım: ${labels.join(', ')}`}>
           {labels.map((label) => (
@@ -172,7 +179,9 @@ export function CriteriaCard({
       {parsed.category ? (
         <Button label={`Sonuçları gör (${matchCount} ürün)`} onPress={onShowResults} />
       ) : null}
-      <Button label="Düzelt" variant="ghost" onPress={startEditing} />
+      {labels.length || !reply ? (
+        <Button label="Düzelt" variant="ghost" onPress={startEditing} />
+      ) : null}
       {source === 'demo' ? <DemoBadge /> : null}
     </View>
   );
