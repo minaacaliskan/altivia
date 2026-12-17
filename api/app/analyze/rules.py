@@ -6,8 +6,9 @@ LLM kapalıysa, yetişmezse ya da geçersiz cevap verirse servis bu analizle cev
 
 import re
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
-from app.analyze.text import tr_lower
+from app.analyze.text import fold, tr_lower
 from app.schemas import LlmOutput, ParsedRequest
 
 # --------------------------------------------------------------------------- kategori
@@ -98,10 +99,11 @@ _UNIT_AFTER = re.compile(
 _RANGE_BETWEEN = re.compile(r"^\s*(?:-|–|—|ile|ila|ve)\s*$")
 _RANGE_AFTER = re.compile(r"^\s*(?:arası|arasında|arasi|arasinda|aralığında|aralığı)")
 _MIN_WORDS = re.compile(
-    r"en az\b|minimum|\bmin\b|üzeri|üstü|üstünde|üzerinde|(?:den|dan|dir|ten|tan) (?:fazla|çok|yukarı)|yukarı"
+    r"\ben az\b|\bminimum\b|\bmin\b|\b(?:üzeri|üstü|üstünde|üzerinde|yukarı)\b|"
+    r"(?:den|dan|dir|ten|tan) (?:fazla|çok|yukarı)"
 )
 _MAX_WORDS = re.compile(
-    r"en fazla|\bkadar\b|altı|altında|altinda|altına|maksimum|\bmax\b|geçmesin|aşmasın|"
+    r"\ben fazla\b|\bkadar\b|\b(?:altı|altında|altinda|altına)\b|\bmaksimum\b|\bmax\b|geçmesin|aşmasın|"
     r"içinde|civarı|bütçe|bütçem|olsun|(?:den|dan|ten|tan) (?:az|aşağı)"
 )
 _CHEAPER = re.compile(r"daha (?:ucuz|uygun|ekonomik)|bütçeyi (?:düşür|azalt)")
@@ -202,13 +204,39 @@ def parse_budget(text: str) -> tuple[float | None, float | None]:
 
 
 # --------------------------------------------------------------------------- ana işlev
+# Yazım hatası toleransı: "lptop", "telfon", "kulaklk" gibi kelimeler için (sadeleştirilmiş hâlleriyle).
+FUZZY_CATEGORY_WORDS: list[tuple[str, str]] = [
+    ("laptop", "laptop"), ("laptop", "dizustu"), ("laptop", "notebook"), ("laptop", "bilgisayar"),
+    ("telefon", "telefon"), ("kulaklik", "kulaklik"), ("televizyon", "televizyon"),
+    ("ev-aleti", "supurge"), ("ev-aleti", "airfryer"), ("ev-aleti", "blender"),
+]  # fmt: skip
+FUZZY_MIN_RATIO = 0.85
+FUZZY_MIN_LENGTH = 5
+
+
+def _fuzzy_category(text: str) -> str | None:
+    best: tuple[float, str] | None = None
+    for token in re.findall(r"[a-z]+", text):
+        if len(token) < FUZZY_MIN_LENGTH:
+            continue
+        for category, word in FUZZY_CATEGORY_WORDS:
+            # Ekleri ("telfonu", "lptopum") atmak için kelime boyuna yakın ön ekler de denenir.
+            candidates = {token, token[: len(word)], token[: len(word) - 1], token[: len(word) + 1]}
+            ratio = max(SequenceMatcher(None, c, word).ratio() for c in candidates if c)
+            if ratio >= FUZZY_MIN_RATIO and (best is None or ratio > best[0]):
+                best = (ratio, category)
+    return best[1] if best else None
+
+
 def _find_category(text: str) -> str | None:
     best: tuple[int, str] | None = None
     for category, pattern in CATEGORY_PATTERNS:
         m = re.search(pattern, text)
         if m and (best is None or m.start() < best[0]):
             best = (m.start(), category)
-    return best[1] if best else None
+    if best:
+        return best[1]
+    return _fuzzy_category(text)
 
 
 def _is_negated(text: str, end: int) -> bool:
@@ -281,7 +309,7 @@ def _merge(context: ParsedRequest | None, new: LlmOutput) -> LlmOutput:
 
 def analyze_rules(raw_text: str, context: ParsedRequest | None = None) -> LlmOutput:
     """Metni anahtar kelime ve bütçe kurallarıyla çözümler. Bilinmeyen alan boş/None kalır."""
-    text = tr_lower(raw_text)
+    text = fold(tr_lower(raw_text))
 
     reference = _find_reference(text)
     category = _find_category(text)
@@ -319,7 +347,7 @@ SMALLTALK_PATTERNS: list[tuple[str, str]] = [
     ("kotu", r"kötüyüm|kötü\b|moralim bozuk|berbat\w*|üzgünüm|canım sıkkın|yorgunum|idare etmiyor"),
     (
         "iyiyim",
-        r"^\W*(?:ben de |bende |valla |çok )?(?:iyiyim|iyi\b|süper\w*|harika\w*|fena değil|idare eder|"
+        r"^\W*(?:ben de |bende |valla |çok )?(?:iyiyim|iyi\b(?!\s*(?:akşam|gün|gece|bayram))|süper\w*|harika\w*|fena değil|idare eder|"
         r"çok şükür|şükür|eh işte|takılıyoruz|bomba)",
     ),
     ("nasilsin", r"\bnaber\b|\bnbr\b|nasılsın\w*|ne haber|napıyorsun|naptın|nasıl gidiyor"),
@@ -339,8 +367,35 @@ def detect_smalltalk(raw_text: str) -> str | None:
     """Mesaj hiçbir ürün ölçütü içermiyorsa sohbet türünü döndürür; ölçüt varsa None."""
     if not is_empty(analyze_rules(raw_text)):
         return None
-    text = tr_lower(raw_text)
+    text = fold(tr_lower(raw_text))
     for kind, pattern in SMALLTALK_PATTERNS:
         if re.search(pattern, text):
             return kind
     return "anlasilmadi"
+
+
+# --------------------------------------------------------------------------- sadeleştirme
+# Kalıplar okunaklı olsun diye yukarıda Türkçe harflerle yazıldı. Metin fold() ile sadeleştirildiği
+# için kalıplar da burada bir kez sadeleştirilir (etiketler, ör. "yazılım", Türkçe kalır).
+def _fold_pairs(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    return [(label, fold(pattern)) for label, pattern in pairs]
+
+
+def _fold_re(compiled: re.Pattern[str]) -> re.Pattern[str]:
+    return re.compile(fold(compiled.pattern), compiled.flags)
+
+
+CATEGORY_PATTERNS = _fold_pairs(CATEGORY_PATTERNS)
+PURPOSE_PATTERNS = _fold_pairs(PURPOSE_PATTERNS)
+MUST_HAVE_PATTERNS = _fold_pairs(MUST_HAVE_PATTERNS)
+SMALLTALK_PATTERNS = _fold_pairs(SMALLTALK_PATTERNS)
+_NEGATION = _fold_re(_NEGATION)
+_CLAUSE_SPLIT = _fold_re(_CLAUSE_SPLIT)
+_BUDGET_RE = _fold_re(_BUDGET_RE)
+_UNIT_AFTER = _fold_re(_UNIT_AFTER)
+_RESOLUTION = _fold_re(_RESOLUTION)
+_RANGE_AFTER = _fold_re(_RANGE_AFTER)
+_MIN_WORDS = _fold_re(_MIN_WORDS)
+_MAX_WORDS = _fold_re(_MAX_WORDS)
+_CHEAPER = _fold_re(_CHEAPER)
+_PRICIER = _fold_re(_PRICIER)

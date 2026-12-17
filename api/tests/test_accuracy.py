@@ -69,3 +69,31 @@ def test_each_case_report(case):
     """Tek tek raporlanır; yalnızca toplam doğruluk testi kapıyı belirler."""
     if not _matches(case):
         pytest.skip("yanlış çıkan örnek (toplam doğruluk testine bak)")
+
+
+# Hızlı/özensiz yazım: Türkçe harfsiz, harf eksik, bitişik ("25bin").
+TYPO_CASES = [
+    ("ders icin 25bin lptop, oyun oynamiyorum", "laptop", None, 25000, {"ders"}, {"oyun"}),
+    ("telfon bakiyorum 15 bine kadar", "telefon", None, 15000, set(), set()),
+    ("kosu icin kulaklk lazim", "kulaklik", None, None, {"koşu"}, set()),
+    ("televizon 30 bin film icin", "televizyon", None, 30000, {"film"}, set()),
+    ("dizustu bilgisayar 20k yazilim icin", "laptop", None, 20000, {"yazılım"}, set()),
+    ("bilgisyar ariyorum okul icin", "laptop", None, None, {"ders"}, set()),
+    ("ANNEM ICIN UCUZ BIR TELEFON", "telefon", None, None, {"basit"}, set()),
+    ("airfryer 3bin tl alti", "ev-aleti", None, 3000, set(), set()),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("case", TYPO_CASES, ids=lambda c: c[0][:40])
+def test_typo_tolerance(case):
+    assert _matches(case), analyze_rules(case[0])
+
+
+@pytest.mark.parametrize("text", ["kullanim kolay olsun", "telafi edicem", "televole izledim"])
+def test_fuzzy_does_not_invent_category(text):
+    assert analyze_rules(text).category is None
+
+
+def test_dizustu_is_not_min_budget():
+    out = analyze_rules("dizüstü 20 bin")
+    assert out.budget_min is None and out.budget_max == 20000

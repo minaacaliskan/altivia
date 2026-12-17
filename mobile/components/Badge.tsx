@@ -17,9 +17,11 @@ const toneColor: Record<Tone, keyof ThemeColors> = {
 type Props = {
   label: string;
   tone?: Tone;
+  /** Ekran okuyucunun söyleyeceği metin (ör. emojisiz hâli). Verilmezse `label` okunur. */
+  spokenLabel?: string;
 };
 
-export function Badge({ label, tone = 'neutral' }: Props) {
+export function Badge({ label, tone = 'neutral', spokenLabel }: Props) {
   const { colors } = useTheme();
   const key = toneColor[tone];
   const fg = tone === 'score' ? colors.text : colors[key];
@@ -30,7 +32,7 @@ export function Badge({ label, tone = 'neutral' }: Props) {
         { backgroundColor: withAlpha(colors[key], 0.16), borderColor: withAlpha(colors[key], 0.5) },
       ]}
       accessible
-      accessibilityLabel={label}
+      accessibilityLabel={spokenLabel ?? label}
     >
       <Text variant="caption" style={{ color: fg, fontWeight: '600' }}>
         {label}

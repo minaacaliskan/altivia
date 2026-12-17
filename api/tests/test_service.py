@@ -150,3 +150,36 @@ def test_smalltalk_during_followup_keeps_previous_criteria():
     first = analyze(svc, "iyi bir kulaklık").parsed
     r = analyze(svc, "teşekkürler", context=first)
     assert r.reply and r.parsed.category == "kulaklik"
+
+
+def test_timed_greetings_answer_in_kind():
+    assert analyze(service(), "günaydın").reply.startswith("Günaydın! ☀️")
+    assert analyze(service(), "iyi akşamlar").reply.startswith("İyi akşamlar!")
+    assert analyze(service(), "iyi geceler").reply.startswith("İyi geceler! 🌙")
+    assert analyze(service(), "gunaydin").reply.startswith("Günaydın")  # Türkçe harfsiz
+    assert analyze(service(), "iyiyim").reply.startswith(("Sevindim", "Harika"))
+
+
+def test_smalltalk_without_turkish_letters():
+    assert analyze(service(), "tesekkurler").reply
+    assert analyze(service(), "kotuyum").reply.startswith("Üzüldüm")
+
+
+# Mobildeki hızlı cevap düğmelerinin gönderdiği cümleler (mobile/lib/suggestions.ts) önceki ölçütlerle anlaşılmalı.
+def test_quick_reply_texts_with_context():
+    svc = service()
+    base = analyze(svc, "ders için 25 bine laptop").parsed
+    assert analyze(svc, "daha ucuz olsun", base).parsed.budget_max == 20000
+    assert analyze(svc, "bütçeyi artır", base).parsed.budget_max == 31000  # 31.250 → 500'lük yuvarlama
+    gaming = analyze(svc, "oyun için de olsun", base).parsed
+    assert gaming.purposes == ["ders", "oyun"] and gaming.budget_max == 25000
+    assert analyze(svc, "hafif olsun", base).parsed.must_have == ["hafif"]
+    phone = analyze(svc, "telefon 15 bin", None).parsed
+    assert "fotoğraf" in analyze(svc, "kamerası iyi olsun", phone).parsed.purposes
+    buds = analyze(svc, "kulaklık 3 bin", None).parsed
+    assert analyze(svc, "kablosuz olsun", buds).parsed.must_have == ["kablosuz"]
+    assert analyze(svc, "gürültü engellemeli olsun", buds).parsed.must_have == ["gürültü engelleme"]
+    tv = analyze(svc, "televizyon 30 bin", None).parsed
+    assert analyze(svc, "film için", tv).parsed.purposes == ["film"]
+    # Hızlı cevaplar sohbet sayılmaz (selam cevabı gelmez)
+    assert analyze(svc, "daha ucuz olsun", base).reply is None

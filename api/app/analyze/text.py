@@ -11,6 +11,18 @@ def tr_lower(text: str) -> str:
     return text.replace("İ", "i").replace("I", "ı").lower()
 
 
+_FOLD = str.maketrans("ıiğüşöçâîû", "iigusocaiu")
+
+
+def fold(text: str) -> str:
+    """Türkçe harfleri sadeleştirir (ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c).
+
+    Böylece Türkçe klavyesi olmayan ya da hızlı yazan kullanıcının "kulaklik", "oynamiyorum",
+    "dizustu" gibi yazdıkları da anlaşılır. Önce tr_lower() uygulanmalıdır.
+    """
+    return text.translate(_FOLD)
+
+
 def normalize_space(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
