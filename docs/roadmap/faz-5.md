@@ -1,7 +1,7 @@
 # Faz 5 – Ürün Arama, Listeleme ve Karşılaştırma
 
 **Amaç:** Kullanıcının ürün arayıp listeleyebilmesi, bir ürünün satıcı fiyatlarını görmesi ve ürünleri karşılaştırabilmesi.
-**Süre:** 1 hafta · **Durum:** 🟨 Kod hazır; Supabase'e migration uygulanacak, telefonda doğrulanacak
+**Süre:** 1 hafta · **Durum:** 🟨 Telefonda doğrulandı; uygulama içi tarayıcı (onay bekliyor) ve F/P sıralaması (Faz 7) açık
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/02-performans-hiz.mdc` + `03-kullanici-deneyimi.mdc`
 
 ## TODO – Arama ve listeleme
@@ -29,11 +29,13 @@
 
 ## Doğrulama notları
 - `tsc --noEmit` ve `expo lint` hatasız; SQL, geçici PostgreSQL 16'da denendi (ön ek arama, sıralama, sayfalama, marka listesi).
-- Yapılacak: migration'ı Supabase'e uygula (SQL Editor ya da `supabase db push`), uygulamayı Expo Go'da dene.
-- Süre ölçümü (arama < 1 sn, 1000 ürünlük liste) cihazda ölçülünce aşağıya yazılacak; tahminle işaretlenmedi.
+- 17.12.2026: migration Supabase SQL Editor'da uygulandı ("Success"); `search_products('a')` ürün döndürdü.
+- 17.12.2026 Expo Go'da denendi: ön ek arama ("lum" → Lumen Air 14), kategori + fiyat filtresi, sonuç yok ekranı, satıcı listesi + "Ürüne git", 2 ürün karşılaştırma, farklı kategori engeli, açık/koyu tema — hepsi beklendiği gibi.
+- Ölçüm: "kora" araması yazmayı bırakınca < 1 sn'de geldi; mevcut demo katalogda hızlı kaydırmada takılma yok.
+- Açık: 1000 ürünlük listede kaydırma, katalog büyüyünce (Faz 8) tekrar ölçülecek. Büyük sistem yazı boyutu denenmedi.
 
 ## 4 İlke Kontrolü
 - [x] **Güvenlik:** Arama girdisi parametreli sorguyla (SQL enjeksiyonu yok; geçici PostgreSQL'de `'; drop table …` denendi, tablo sağlam); dış bağlantılar yalnızca https ve veritabanı tetikleyicisiyle mağaza alan adına bağlı
-- [ ] **Performans:** Arama < 1 sn; 1000 ürünlük listede kaydırma akıcı
+- [x] **Performans:** Arama < 1 sn (cihazda ölçüldü); kaydırma mevcut katalogda akıcı — 1000 ürünlük test Faz 8'e
 - [x] **UX:** Fiyatın kaynağı ve zamanı her yerde görünür; sonuç yoksa öneri sunuluyor
-- [ ] **Tasarım:** Karşılaştırma tablosu küçük ekranda yatay kaydırılabilir ve okunaklı
+- [x] **Tasarım:** Karşılaştırma tablosu küçük ekranda yatay kaydırılabilir ve okunaklı (açık/koyu temada kontrol edildi)
