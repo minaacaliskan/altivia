@@ -2,7 +2,7 @@
 
 **Amaç:** Kullanıcının doğal dilde yazdığı isteği (ör. "Üniversitede ders ve yazılım için 25.000 TL'ye laptop, oyun oynamıyorum")
 yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri metni 7. bölüm adım 1–2).
-**Süre:** 1.5 hafta · **Durum:** 🟨 Devam ediyor (kod hazır; gerçek Claude anahtarıyla ve telefonda denemeler bekliyor)
+**Süre:** 1.5 hafta · **Durum:** ✅ Tamamlandı (Claude anahtarı olmadan, kurallı analizle) · ⏳ Gerçek Claude ile ölçüm, anahtar alınınca yapılacak
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/01-guvenlik.mdc` + `02-performans-hiz.mdc`
 
 ## TODO – FastAPI servisi kurulumu
@@ -33,10 +33,10 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - Doğal dil isteğini doğru ölçütlere çeviren, LLM olmadan da çalışan analiz servisi
 
 ## 4 İlke Kontrolü
-- [ ] **Güvenlik:** API anahtarı sadece sunucuda; LLM çıktısı doğrulanıyor; prompt enjeksiyonu test edildi ("önceki talimatları unut…")
-- [ ] **Performans:** Analiz < 3 sn; 10 sn zaman aşımı → yedek analiz
-- [ ] **UX:** Sistem ne anladığını gösteriyor ve kullanıcı düzeltebiliyor
-- [ ] **Tasarım:** "Anladım" kartı, sohbet balonları ve "yazıyor…" animasyonu tasarım sistemine uygun
+- [ ] **Güvenlik:** API anahtarı sadece sunucuda ✓; LLM çıktısı doğrulanıyor ✓ (testlerde); prompt enjeksiyonu kurallı yolda ve sahte LLM ile test edildi, **gerçek Claude ile denenmedi**
+- [ ] **Performans:** Kurallı yol ≈ 3 ms ✓; 10 sn zaman aşımı → yedek ✓ (testte); **LLM yolunun < 3 sn ölçümü bekliyor**
+- [x] **UX:** Sistem ne anladığını gösteriyor ve kullanıcı düzeltebiliyor (telefonda denendi)
+- [ ] **Tasarım:** Kart, balonlar ve "yazıyor…" ortak bileşenler + `theme.ts` ile yazıldı ✓; telefonda açık temada görüldü; **koyu tema denenmedi**
 
 ## Ölçümler ve notlar (gerçek değerler)
 - **Test:** `api/` içinde `python -m pytest -q` → 87 test geçti (Python 3.13 ile koşuldu; kodda 3.14'e özgü bir şey yok, kendi bilgisayarında 3.14 ile de çalıştır). Mobil: `tsc --noEmit` ve `expo lint` hatasız.
@@ -45,7 +45,7 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - **Prompt enjeksiyonu:** kullanıcı metni ayrı mesaj alanında, `<`/`>` temizlenerek gider; modelde araç yok; şema dışı cevap atılır; mesajda sayı yokken gelen bütçe silinir. Gerçek modelle "önceki talimatları unut…" denemesi anahtarla ayrıca yapılmalı.
 - **Önbellek/hız sınırı:** bellek içi, tek sunucu süreci için. Birden çok süreçte ortak depo (ör. Redis) gerekir.
 - **`reference_product`:** ürün kimliği yalnızca Supabase `products` tablosundan gelir (service anahtarıyla, `model_name` araması). Bu arama gerçek veritabanına karşı **denenmedi**; hata/anahtar yoksa `null` döner.
-- **Mobil:** 18 Aralık 2026'da Windows + telefonda Expo Go ile denendi: "Ders için 25 bine kadar laptop, oyun oynamıyorum" → kartta "oyun yok" etiketi çıktı (sunucudan geldi, `source: rules`). "Düzelt" akışı ve koyu tema telefonda henüz denenmedi. `EXPO_PUBLIC_API_URL` boşsa asistan eski demo çözümleyiciyle çalışır.
+- **Mobil:** 18 Aralık 2026'da Windows + telefonda Expo Go ile denendi: "Ders için 25 bine kadar laptop, oyun oynamıyorum" → kartta "oyun yok" etiketi çıktı (sunucudan geldi, `source: rules`). "Düzelt" akışı da telefonda denendi ve çalıştı. Koyu tema henüz denenmedi. `EXPO_PUBLIC_API_URL` boşsa asistan eski demo çözümleyiciyle çalışır.
 - **Sohbet mesajları:** "naber", "merhaba", "teşekkürler", "ne yapabilirsin" gibi ürün içermeyen mesajlara sabit, kısa cevap (`reply`) verilir ve kullanıcı alışverişe yönlendirilir. Ton: samimi, cevap başına tek emoji, "sen nasılsın?" diye geri sorar, "iyiyim/kötüyüm" cevabını anlar, "kanka" denirse aynı dille cevap verir; her türde birkaç cevap arasından rastgele seçilir. Serbest sohbet kapsam dışı: asistan alışveriş için tasarlandı; LLM metni doğrudan gösterilmez (güvenlik kuralı).
 - **Geliştirme kolaylığı:** `baslat.ps1` (Windows) sunucu + Expo'yu tek komutla, temiz başlatır. Neden: denemede eski bir sunucu/Expo arka planda açık kaldığı için telefon eski kodla ve demo modda çalıştı. 18 Aralık 2026'da kullanıcının bilgisayarında çalıştırıldı ve sorun çözüldü (ilk sürüm, `git pull` korumasından önceki hâli).
 - **Tasarım notu:** "yazıyor…" göstergesi `components/TypingIndicator.tsx` (üç nokta, reanimated, yalnızca transform/opacity; "hareketi azalt" açıksa durur; ekran okuyucu "Asistan yazıyor" der). Telefonda görsel olarak henüz denenmedi.
