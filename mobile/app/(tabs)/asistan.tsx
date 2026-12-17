@@ -10,23 +10,33 @@ import {
   View,
 } from 'react-native';
 
-import { Badge, DemoBadge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { CriteriaCard } from '@/components/CriteriaCard';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Skeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
-import { demoAnalyze, MAX_MESSAGE_LENGTH, type DemoAnalysis } from '@/lib/demoAnalyze';
-import { formatPrice } from '@/lib/format';
+import {
+  analyzeText,
+  isFailure,
+  MAX_MESSAGE_LENGTH,
+  type AnalyzeFailure,
+  type AnalyzeResult,
+  type Parsed,
+} from '@/lib/analyze';
 import { filterProducts } from '@/lib/products';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing, withAlpha } from '@/theme/theme';
 
 type Message =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; text: string; analysis?: DemoAnalysis }
+  | { id: string; role: 'assistant'; text: string; result?: AnalyzeResult }
+  | { id: string; role: 'error'; failure: AnalyzeFailure; retryText: string }
   | { id: string; role: 'thinking' };
+
+/** "daha ucuz olsun" gibi kısa devam mesajları önceki ölçütlerle birlikte çözümlenir. */
+const FOLLOW_UP = /^\s*(daha|biraz|bütçeyi|bütçe)\b/i;
 
 const GREETING: Message = {
   id: 'greeting',
@@ -40,9 +50,6 @@ const examples = [
   'Annem için basit ve ucuz bir telefon',
 ];
 
-// Gerçek asistanın cevabı Faz 6'da gelecek; buradaki cevap yalnızca demo akıştır.
-const THINKING_MS = 900;
-
 export default function AssistantScreen() {
   const { colors } = useTheme();
   const router = useRouter();
@@ -50,8 +57,11 @@ export default function AssistantScreen() {
 
   const [messages, setMessages] = useState<Message[]>([GREETING]);
   const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const mounted = useRef(true);
+  // Son anlaşılan ölçütler: soru cevaplanırken / devam mesajında sunucuya bağlam olarak gider.
+  const lastResult = useRef<AnalyzeResult | null>(null);
 
   // Ana sayfadan örnek cümle ile gelindiyse yazı alanına koy (parametre değişince bir kez).
   const [seenExample, setSeenExample] = useState<string | undefined>();
@@ -61,48 +71,72 @@ export default function AssistantScreen() {
   }
 
   useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
-  const send = useCallback((raw: string) => {
-    const text = raw.trim();
-    if (!text) return;
-    const stamp = Date.now();
-    setDraft('');
-    setMessages((prev) => [
-      ...prev,
-      { id: `u-${stamp}`, role: 'user', text },
-      { id: `t-${stamp}`, role: 'thinking' },
-    ]);
-    const timer = setTimeout(() => {
-      const analysis = demoAnalyze(text);
+  const send = useCallback(
+    async (raw: string) => {
+      const text = raw.trim();
+      if (!text || busy) return; // aynı anda tek istek: çift dokunuşta tekrar gönderilmez
+      const stamp = Date.now();
+      const previous = lastResult.current;
+      const useContext =
+        previous !== null && (previous.clarification !== null || FOLLOW_UP.test(text));
+
+      setDraft('');
+      setBusy(true);
       setMessages((prev) => [
-        ...prev.filter((m) => m.role !== 'thinking'),
-        {
-          id: `a-${stamp}`,
-          role: 'assistant',
-          text: analysis.clarifyingQuestion ?? 'Şunu anladım:',
-          analysis: analysis.clarifyingQuestion ? undefined : analysis,
-        },
+        ...prev.filter((m) => m.role !== 'error'),
+        { id: `u-${stamp}`, role: 'user', text },
+        { id: `t-${stamp}`, role: 'thinking' },
       ]);
-    }, THINKING_MS);
-    timers.current.push(timer);
-  }, []);
+
+      const outcome = await analyzeText(text, useContext ? previous.parsed : null);
+      if (!mounted.current) return;
+
+      setBusy(false);
+      setMessages((prev) => {
+        const rest = prev.filter((m) => m.role !== 'thinking');
+        if (isFailure(outcome)) {
+          return [...rest, { id: `e-${stamp}`, role: 'error', failure: outcome, retryText: text }];
+        }
+        lastResult.current = outcome;
+        return [...rest, { id: `a-${stamp}`, role: 'assistant', text: '', result: outcome }];
+      });
+    },
+    [busy],
+  );
 
   const openResults = useCallback(
-    (analysis: DemoAnalysis) => {
+    (parsed: Parsed) => {
       router.push({
         pathname: '/sonuclar',
         params: {
-          ...(analysis.categoryId ? { kategori: analysis.categoryId } : {}),
-          ...(analysis.maxBudget ? { butce: String(analysis.maxBudget) } : {}),
-          ...(analysis.purpose ? { amac: analysis.purpose } : {}),
+          ...(parsed.category ? { kategori: parsed.category } : {}),
+          ...(parsed.budget_max ? { butce: String(parsed.budget_max) } : {}),
+          ...(parsed.purposes.length ? { amac: parsed.purposes.join(', ') } : {}),
         },
       });
     },
     [router],
   );
+
+  const editCriteria = useCallback((id: string, next: Parsed) => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === id && m.role === 'assistant' && m.result
+          ? // Kullanıcı düzeltince sunucunun sorusu geçersiz olur; ölçütleri kullanıcı belirler.
+            { ...m, result: { ...m.result, parsed: next, clarification: null } }
+          : m,
+      ),
+    );
+    if (lastResult.current) {
+      lastResult.current = { ...lastResult.current, parsed: next, clarification: null };
+    }
+  }, []);
 
   const onlyGreeting = messages.length === 1;
 
@@ -127,44 +161,66 @@ export default function AssistantScreen() {
           </View>
         );
       }
-      const a = item.analysis;
-      const matchCount = a
-        ? filterProducts({ categoryId: a.categoryId, maxBudget: a.maxBudget }).length
-        : 0;
+      if (item.role === 'error') {
+        return (
+          <View
+            style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.danger }]}
+            accessibilityLiveRegion="polite"
+          >
+            <Text>
+              {item.failure.kind === 'offline' ? '≈ ' : '⚠ '}
+              {item.failure.message}
+            </Text>
+            {item.failure.kind !== 'session' ? (
+              <Button
+                label="Tekrar dene"
+                variant="ghost"
+                disabled={busy}
+                onPress={() => void send(item.retryText)}
+              />
+            ) : null}
+          </View>
+        );
+      }
+      const result = item.result;
+      if (!result) {
+        return (
+          <View style={styles.assistantWrap}>
+            <View
+              style={[
+                styles.bubble,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
+              <Text>{item.text}</Text>
+            </View>
+          </View>
+        );
+      }
+      const p = result.parsed;
+      const matchCount = filterProducts({
+        categoryId: p.category ?? undefined,
+        maxBudget: p.budget_max ?? undefined,
+      }).length;
       return (
         <View style={styles.assistantWrap}>
           <View
             style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
-            <Text>{item.text}</Text>
-            {a ? (
-              <View style={styles.understood}>
-                <View style={styles.chips}>
-                  {a.categoryName ? (
-                    <Badge label={`Ürün: ${a.categoryName}`} tone="neutral" />
-                  ) : null}
-                  {a.maxBudget ? (
-                    <Badge label={`Bütçe: ≤ ${formatPrice(a.maxBudget)}`} tone="neutral" />
-                  ) : null}
-                  {a.purpose ? <Badge label={`Amaç: ${a.purpose}`} tone="neutral" /> : null}
-                </View>
-                {!a.maxBudget ? (
-                  <Text variant="bodySmall" color="textMuted">
-                    Bütçeni de yazarsan sonuçları ona göre daraltırım.
-                  </Text>
-                ) : null}
-                <Button
-                  label={`Sonuçları gör (${matchCount} ürün)`}
-                  onPress={() => openResults(a)}
-                />
-              </View>
-            ) : null}
-            {item.id !== 'greeting' ? <DemoBadge /> : null}
+            <CriteriaCard
+              parsed={p}
+              clarification={result.clarification}
+              source={result.source}
+              matchCount={matchCount}
+              onEdit={(next) => editCriteria(item.id, next)}
+              onAnswer={(option) => void send(option)}
+              onShowResults={() => openResults(p)}
+            />
           </View>
         </View>
       );
     },
-    [colors, openResults],
+    [colors, openResults, editCriteria, send, busy],
   );
 
   return (
@@ -189,7 +245,7 @@ export default function AssistantScreen() {
                   Başlamak için birine dokun:
                 </Text>
                 {examples.map((e) => (
-                  <Chip key={e} label={e} onPress={() => send(e)} />
+                  <Chip key={e} label={e} onPress={() => void send(e)} />
                 ))}
               </View>
             ) : undefined
@@ -210,7 +266,7 @@ export default function AssistantScreen() {
               multiline
               returnKeyType="send"
               blurOnSubmit
-              onSubmitEditing={() => send(draft)}
+              onSubmitEditing={() => void send(draft)}
               style={[
                 styles.input,
                 {
@@ -227,16 +283,16 @@ export default function AssistantScreen() {
             ) : null}
           </View>
           <Pressable
-            onPress={() => send(draft)}
-            disabled={!draft.trim()}
+            onPress={() => void send(draft)}
+            disabled={!draft.trim() || busy}
             accessibilityRole="button"
             accessibilityLabel="Gönder"
-            accessibilityState={{ disabled: !draft.trim() }}
+            accessibilityState={{ disabled: !draft.trim() || busy }}
             style={({ pressed }) => [
               styles.send,
               { backgroundColor: colors.primary },
               pressed && { backgroundColor: withAlpha(colors.primary, 0.8) },
-              !draft.trim() && { opacity: 0.45 },
+              (!draft.trim() || busy) && { opacity: 0.45 },
             ]}
           >
             <Icon name="send" size={20} color="onPrimary" />

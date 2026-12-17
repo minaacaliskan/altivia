@@ -1,0 +1,311 @@
+"""Kurallı (LLM'siz) analiz: anahtar kelime + bütçe çözümleyici.
+
+Konsept prototipteki (mobile/lib/demoAnalyze.ts) mantığın Python'a taşınmış ve geliştirilmiş hâli.
+LLM kapalıysa, yetişmezse ya da geçersiz cevap verirse servis bu analizle cevap verir.
+"""
+
+import re
+from dataclasses import dataclass
+
+from app.analyze.text import tr_lower
+from app.schemas import LlmOutput, ParsedRequest
+
+# --------------------------------------------------------------------------- kategori
+# Türkçe ekler ve ünsüz yumuşaması (kulaklık → kulaklığı) için kök + \w* kullanılır.
+CATEGORY_PATTERNS: list[tuple[str, str]] = [
+    ("laptop", r"laptop\w*|dizüstü\w*|notebook\w*|bilgisayar\w*"),
+    ("telefon", r"telefon\w*|cep telefon\w*|akıllı telefon\w*"),
+    ("kulaklik", r"kulaklık\w*|kulaklığ\w*|airpods\w*|earbud\w*"),
+    ("televizyon", r"televizyon\w*|\btv\b|\btv'\w*|smart tv"),
+    (
+        "ev-aleti",
+        r"süpürge\w*|kahve makine\w*|blender\w*|\bütü\b|ütüs\w*|air ?fryer\w*|fritöz\w*|"
+        r"tost makine\w*|kettle\w*|su ısıtıcı\w*|mikser\w*|robot süpürge\w*",
+    ),
+]
+
+# Bilinen ürün serisi → kategori (kullanıcı kategori yazmasa da anlaşılır)
+REFERENCE_CATEGORY = {
+    "iphone": "telefon", "pixel": "telefon", "redmi": "telefon", "poco": "telefon",
+    "macbook": "laptop", "thinkpad": "laptop", "ideapad": "laptop", "zenbook": "laptop",
+    "vivobook": "laptop", "aspire": "laptop", "legion": "laptop", "xps": "laptop",
+    "inspiron": "laptop", "pavilion": "laptop", "surface": "laptop",
+    "airpods": "kulaklik", "buds": "kulaklik",
+}  # fmt: skip
+_SERIES = "iphone|galaxy|macbook|airpods|pixel|redmi|poco|thinkpad|ideapad|zenbook|vivobook|aspire|legion|xps|inspiron|pavilion|surface|buds"
+_MODEL_TOKEN = re.compile(
+    r"^(?:\d+[a-z]*|[a-z]\d+[a-z]*|pro|max|plus|ultra|air|mini|fe|se|lite|slim|gen\d?|note|flip|fold)$"
+)
+_REFERENCE_RE = re.compile(rf"\b({_SERIES})((?:\s+[a-z0-9]+){{1,3}})", re.IGNORECASE)
+
+# --------------------------------------------------------------------------- amaç
+PURPOSE_PATTERNS: list[tuple[str, str]] = [
+    ("ders", r"\bders\w*|okul\w*|öğrenci\w*|üniversite\w*|\blise\w*|ödev\w*|sınav\w*"),
+    ("yazılım", r"yazılım\w*|kodlama\w*|programlama\w*|programcı\w*"),
+    ("oyun", r"\boyun\w*|gaming|\bfps\b|pubg|valorant|cs2|fortnite"),
+    ("tasarım", r"tasarım\w*|grafik\w*|photoshop|illustrator|figma"),
+    ("video", r"video\s*(?:düzenle\w*|kurgu\w*|montaj\w*)|\bkurgu\w*|\bmontaj\w*"),
+    ("film", r"\bfilm\w*|\bdizi\w*|netflix|youtube|sinema\w*"),
+    ("spor", r"\bspor\w*|antrenman\w*|fitness|\bgym\b|egzersiz\w*"),
+    ("koşu", r"koşu\w*|koşmak\w*|koşar\w*|jogging"),
+    ("günlük", r"günlük\w*|gündelik\w*|genel kullanım\w*"),
+    ("iş", r"\biş\b|işte\b|ofis\w*"),
+    ("toplantı", r"toplantı\w*|\bzoom\b|\bteams\b|görüntülü\w*|konferans\w*"),
+    ("müzik", r"müzik\w*|şarkı\w*"),
+    ("fotoğraf", r"fotoğraf\w*|kamera\w*|selfie"),
+    ("seyahat", r"seyahat\w*|yolculuk\w*|uçak\w*|\bgezi\w*"),
+    (
+        "basit",
+        r"basit\w*|\bannem\w*|\bbabam\w*|anneanne\w*|babaanne\w*|\bdedem\w*|\bninem\w*|yaşlı\w*",
+    ),
+]
+
+MUST_HAVE_PATTERNS: list[tuple[str, str]] = [
+    ("kablosuz", r"kablosuz\w*|bluetooth\w*|wireless"),
+    ("gürültü engelleme", r"gürültü\s*(?:engelle\w*|önle\w*|iptal\w*)|\banc\b"),
+    ("5G", r"\b5g\b"),
+    ("OLED", r"\bamoled\b|\boled\b"),
+    ("4K", r"\b4k\b|\buhd\b"),
+    ("SSD", r"\bssd\b"),
+    ("hafif", r"\bhafif\w*"),
+    ("uzun pil ömrü", r"pil ömr\w*|uzun pil\w*|batarya ömr\w*"),
+    ("hızlı şarj", r"hızlı şarj\w*"),
+    ("su geçirmez", r"su geçirmez\w*|suya dayanıklı\w*|\bipx\d\b"),
+    ("NFC", r"\bnfc\b"),
+    ("çift sim", r"çift\s*sim\w*"),
+    ("dokunmatik ekran", r"dokunmatik\w*"),
+    ("harici ekran kartı", r"harici ekran kart\w*|ayrı ekran kart\w*"),
+]
+
+_NEGATION = re.compile(
+    r"\b(?:oynamıyor\w*|oynamam\w*|oynamayaca\w*|yok|değil|istemiyor\w*|istemem|istemiyoruz|gerekm\w*|gerek yok|"
+    r"kullanmıy\w*|kullanmam\w*|kullanmayaca\w*|yapmıy\w*|yapmam\w*|ilgilenmiy\w*|"
+    r"sevmem\w*|sevmiyor\w*|olmasın|olmasa|lazım değil)\b"
+)
+_CLAUSE_SPLIT = re.compile(r"[,.;!?\n]|\b(?:ama|fakat|ancak|lakin)\b")
+
+# --------------------------------------------------------------------------- bütçe
+_BUDGET_RE = re.compile(
+    r"(?<![\w.,%])(?P<num>\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)"
+    r"(?:\s*(?P<mult>bin(?:e|den|i|in)?\b|milyon\w*|k\b))?"
+    r"(?:\s*(?P<cur>tl\b|₺|lira\w*))?"
+)
+_UNIT_AFTER = re.compile(
+    r"^\s*(?:gb|tb|mb|inç|inc\b|inch|\"|”|hz|mah\b|wh\b|w\b|watt|mp\b|megapiksel|saat|gün|ay\b|yıl|yaş|"
+    r"kg\b|cm\b|mm\b|kişi|adet|nit\b|bit\b|çekirdek|ghz|rpm|litre|lt\b|%|yüzde|taksit|ekran|"
+    r"dakika|dk\b|sn\b|saniye|gram|gr\b)"
+)
+_RANGE_BETWEEN = re.compile(r"^\s*(?:-|–|—|ile|ila|ve)\s*$")
+_RANGE_AFTER = re.compile(r"^\s*(?:arası|arasında|arasi|arasinda|aralığında|aralığı)")
+_MIN_WORDS = re.compile(
+    r"en az\b|minimum|\bmin\b|üzeri|üstü|üstünde|üzerinde|(?:den|dan|dir|ten|tan) (?:fazla|çok|yukarı)|yukarı"
+)
+_MAX_WORDS = re.compile(
+    r"en fazla|\bkadar\b|altı|altında|altinda|altına|maksimum|\bmax\b|geçmesin|aşmasın|"
+    r"içinde|civarı|bütçe|bütçem|olsun|(?:den|dan|ten|tan) (?:az|aşağı)"
+)
+_CHEAPER = re.compile(r"daha (?:ucuz|uygun|ekonomik)|bütçeyi (?:düşür|azalt)")
+_PRICIER = re.compile(r"daha pahalı|bütçeyi (?:artır|yükselt|arttır)")
+
+
+@dataclass
+class _Candidate:
+    start: int
+    end: int
+    value: float
+    has_marker: bool
+    mult: str | None
+
+
+def _to_value(num: str, mult: str | None) -> float:
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", num):
+        value = float(num.replace(".", ""))
+    else:
+        value = float(num.replace(",", "."))
+    if mult:
+        value *= 1_000_000 if mult.startswith("milyon") else 1000
+    return value
+
+
+_RESOLUTION = re.compile(r"^\s*(?:tv|televizyon|ekran|çözünürlük\w*|görüntü|uhd|video|monitör|oled)")
+
+
+def _raw_candidates(text: str) -> list[_Candidate]:
+    out: list[_Candidate] = []
+    for m in _BUDGET_RE.finditer(text):
+        rest = text[m.end() : m.end() + 14]
+        if _UNIT_AFTER.match(rest):
+            continue
+        # "4K tv", "8K ekran": k harfi bin değil, çözünürlüktür.
+        if m.group("mult") == "k" and m.group("num") in ("2", "4", "8") and _RESOLUTION.match(rest):
+            continue
+        mult = m.group("mult")
+        out.append(
+            _Candidate(
+                m.start(), m.end(), _to_value(m.group("num"), mult),
+                bool(mult or m.group("cur")), mult,
+            )  # fmt: skip
+        )
+    return out
+
+
+def _acceptable(c: _Candidate) -> bool:
+    if c.value > 10_000_000:
+        return False
+    if c.has_marker:
+        return c.value >= 50
+    # Tek başına sayı: bütçe sayılması için ≥ 1000 olmalı; yıl gibi görünenler hariç.
+    return c.value >= 1000 and not (1990 <= c.value <= 2100)
+
+
+def parse_budget(text: str) -> tuple[float | None, float | None]:
+    """Metinden (en az, en çok) bütçeyi çıkarır. Örn: '25 bin' → (None, 25000)."""
+    cands = _raw_candidates(text)
+
+    # Aralık: "20-30 bin", "20 ile 30 bin arası"
+    for first, second in zip(cands, cands[1:]):
+        between = text[first.end : second.start]
+        if not _RANGE_BETWEEN.match(between):
+            continue
+        has_after = bool(_RANGE_AFTER.match(text[second.end : second.end + 16]))
+        hyphen = between.strip() in ("-", "–", "—")
+        if not (has_after or (hyphen and second.has_marker)):
+            continue
+        low, high = first.value, second.value
+        if not first.has_marker and second.mult and low < 1000:
+            low *= 1_000_000 if second.mult.startswith("milyon") else 1000
+        if low > high:
+            low, high = high, low
+        if _acceptable(_Candidate(0, 0, low, True, None)) and _acceptable(
+            _Candidate(0, 0, high, True, None)
+        ):
+            return low, high
+
+    budget_min: float | None = None
+    budget_max: float | None = None
+    usable = [(i, c) for i, c in enumerate(cands) if _acceptable(c)]
+    for i, c in usable:
+        prev_end = cands[i - 1].end if i > 0 else 0
+        next_start = cands[i + 1].start if i + 1 < len(cands) else len(text)
+        before = text[max(prev_end, c.start - 20) : c.start]
+        after = text[c.end : min(next_start, c.end + 25)]
+        window = before + " " + after
+        is_min = bool(_MIN_WORDS.search(window))
+        is_max = bool(_MAX_WORDS.search(window))
+        if is_min and not is_max:
+            budget_min = c.value if budget_min is None else max(budget_min, c.value)
+        else:
+            budget_max = c.value if budget_max is None else min(budget_max, c.value)
+    if budget_min is not None and budget_max is not None and budget_min > budget_max:
+        budget_min = None
+    return budget_min, budget_max
+
+
+# --------------------------------------------------------------------------- ana işlev
+def _find_category(text: str) -> str | None:
+    best: tuple[int, str] | None = None
+    for category, pattern in CATEGORY_PATTERNS:
+        m = re.search(pattern, text)
+        if m and (best is None or m.start() < best[0]):
+            best = (m.start(), category)
+    return best[1] if best else None
+
+
+def _is_negated(text: str, end: int) -> bool:
+    """Eşleşmenin sonundan cümlecik sonuna kadar olumsuzluk sözü var mı?"""
+    clause_end = len(text)
+    m = _CLAUSE_SPLIT.search(text, end)
+    if m:
+        clause_end = m.start()
+    return bool(_NEGATION.search(text[end:clause_end]))
+
+
+def _scan(text: str, patterns: list[tuple[str, str]]) -> tuple[list[str], list[str]]:
+    """(olumlu, olumsuz) etiket listeleri; metindeki geçiş sırasına göre."""
+    found: list[tuple[int, str, bool]] = []
+    for label, pattern in patterns:
+        m = re.search(pattern, text)
+        if m:
+            found.append((m.start(), label, _is_negated(text, m.end())))
+    found.sort()
+    positive = [label for _, label, neg in found if not neg]
+    negative = [label for _, label, neg in found if neg]
+    return positive, negative
+
+
+def _find_reference(text: str) -> str | None:
+    for m in _REFERENCE_RE.finditer(text):
+        tokens: list[str] = []
+        for token in m.group(2).split():
+            if _MODEL_TOKEN.match(token):
+                tokens.append(token)
+            else:
+                break
+        if tokens:
+            return f"{m.group(1)} {' '.join(tokens)}"
+    return None
+
+
+def _round_budget(value: float) -> float:
+    step = 500 if value >= 5000 else 100
+    return float(max(step, round(value / step) * step))
+
+
+def _merge(context: ParsedRequest | None, new: LlmOutput) -> LlmOutput:
+    """Önceki ölçütlerle yeni mesajı birleştirir: yeni söylenen eskisinin üstüne yazar."""
+    if context is None:
+        return new
+    exclude = [*new.exclude, *(x for x in context.exclude if x not in new.purposes)]
+    purposes = [
+        *(x for x in context.purposes if x not in new.exclude),
+        *new.purposes,
+    ]
+    # Yeni bütçe yalnızca bir yönü söylediyse diğer yön korunur (en az ≤ en çok kalacak şekilde).
+    budget_min = new.budget_min if new.budget_min is not None else context.budget_min
+    budget_max = new.budget_max if new.budget_max is not None else context.budget_max
+    if budget_min is not None and budget_max is not None and budget_min > budget_max:
+        budget_min = None
+    reference = new.reference_product or (
+        context.reference_product.label if context.reference_product else None
+    )
+    return LlmOutput(
+        category=new.category or context.category,
+        budget_min=budget_min,
+        budget_max=budget_max,
+        purposes=purposes[:8],
+        must_have=[*context.must_have, *new.must_have][:8],
+        exclude=exclude[:8],
+        reference_product=reference,
+    )
+
+
+def analyze_rules(raw_text: str, context: ParsedRequest | None = None) -> LlmOutput:
+    """Metni anahtar kelime ve bütçe kurallarıyla çözümler. Bilinmeyen alan boş/None kalır."""
+    text = tr_lower(raw_text)
+
+    reference = _find_reference(text)
+    category = _find_category(text)
+    if category is None and reference:
+        category = REFERENCE_CATEGORY.get(reference.split()[0])
+
+    purposes, purposes_negated = _scan(text, PURPOSE_PATTERNS)
+    must_have, must_have_negated = _scan(text, MUST_HAVE_PATTERNS)
+    budget_min, budget_max = parse_budget(text)
+
+    # "daha ucuz olsun" gibi devam mesajları: önceki bütçeye göre ayarla.
+    if context and context.budget_max and budget_max is None:
+        if _CHEAPER.search(text):
+            budget_max = _round_budget(context.budget_max * 0.8)
+        elif _PRICIER.search(text):
+            budget_max = _round_budget(context.budget_max * 1.25)
+
+    new = LlmOutput(
+        category=category,  # type: ignore[arg-type]
+        budget_min=budget_min,
+        budget_max=budget_max,
+        purposes=purposes[:8],
+        must_have=must_have[:8],
+        exclude=[*purposes_negated, *must_have_negated][:8],
+        reference_product=reference,
+    )
+    return _merge(context, new)
