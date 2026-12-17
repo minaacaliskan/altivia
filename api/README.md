@@ -15,6 +15,13 @@ cp .env.example .env               # sonra .env içine kendi değerlerini yaz (r
 **Windows (PowerShell):** `python -m venv .venv` · `.venv\Scripts\activate` · `copy .env.example .env` · `notepad .env`
 ("running scripts is disabled" hatasında önce: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`)
 
+## En kolay yol (Windows): tek komut
+Proje klasöründeki `baslat.ps1` eski sunucu/Expo'yu kapatır, kodu günceller, bilgisayarın IP'sini
+`mobile/.env`'e yazar, sunucuyu ayrı pencerede ve Expo'yu (önbellek temiz) açar:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force; & "C:\yol\altivia\baslat.ps1"
+```
+
 ## Çalıştırma
 ```bash
 cd api && source .venv/bin/activate
