@@ -46,4 +46,4 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - **Önbellek/hız sınırı:** bellek içi, tek sunucu süreci için. Birden çok süreçte ortak depo (ör. Redis) gerekir.
 - **`reference_product`:** ürün kimliği yalnızca Supabase `products` tablosundan gelir (service anahtarıyla, `model_name` araması). Bu arama gerçek veritabanına karşı **denenmedi**; hata/anahtar yoksa `null` döner.
 - **Mobil:** 18 Aralık 2026'da Windows + telefonda Expo Go ile denendi: "Ders için 25 bine kadar laptop, oyun oynamıyorum" → kartta "oyun yok" etiketi çıktı (sunucudan geldi, `source: rules`). "Düzelt" akışı ve koyu tema telefonda henüz denenmedi. `EXPO_PUBLIC_API_URL` boşsa asistan eski demo çözümleyiciyle çalışır.
-- **Tasarım notu:** "yazıyor…" için şimdilik iskelet (skeleton) gösteriliyor; ayrı bir animasyon yazılmadı.
+- **Tasarım notu:** "yazıyor…" göstergesi `components/TypingIndicator.tsx` (üç nokta, reanimated, yalnızca transform/opacity; "hareketi azalt" açıksa durur; ekran okuyucu "Asistan yazıyor" der). Telefonda görsel olarak henüz denenmedi.

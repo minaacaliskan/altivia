@@ -15,8 +15,8 @@ import { Chip } from '@/components/Chip';
 import { CriteriaCard } from '@/components/CriteriaCard';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { Skeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
+import { TypingIndicator } from '@/components/TypingIndicator';
 import {
   analyzeText,
   isFailure,
@@ -144,13 +144,8 @@ export default function AssistantScreen() {
     ({ item }: { item: Message }) => {
       if (item.role === 'thinking') {
         return (
-          <View
-            style={styles.assistantWrap}
-            accessibilityRole="progressbar"
-            accessibilityLabel="Asistan düşünüyor"
-          >
-            <Skeleton height={20} width={180} />
-            <Skeleton height={20} width={120} />
+          <View style={styles.assistantWrap}>
+            <TypingIndicator />
           </View>
         );
       }
