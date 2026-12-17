@@ -9,7 +9,7 @@ import logging
 from app.analyze.catalog import Catalog
 from app.analyze.llm import LlmAnalyzer
 from app.analyze.rules import analyze_rules, detect_smalltalk
-from app.analyze.text import money, normalize_space, tr_lower
+from app.analyze.text import fold, money, normalize_space, tr_lower
 from app.analyze.weights import feature_weights
 from app.cache import TTLCache
 from app.schemas import (
@@ -95,8 +95,21 @@ CASUAL_REPLIES: dict[str, list[str]] = {
 _CASUAL = re.compile(r"\bkank\w*|\bkanki\b")
 
 
+# Kullanıcı günün saatine göre selam verdiyse aynı selamla karşılık verilir.
+TIMED_GREETINGS: list[tuple[str, str, str]] = [
+    ("selam", "gunaydin", "Günaydın! ☀️ Aradığın ürünü birlikte bulalım."),
+    ("selam", "iyi gunler", "İyi günler! 👋 Aradığın ürünü birlikte bulalım."),
+    ("selam", "iyi aksamlar", "İyi akşamlar! 🌆 Aradığın ürünü birlikte bulalım."),
+    ("veda", "iyi geceler", "İyi geceler! 🌙 Ne zaman istersen buradayım."),
+]
+
+
 def smalltalk_reply(kind: str, text: str) -> tuple[str, bool]:
     options, ask = SMALLTALK_REPLIES[kind]
+    folded = fold(tr_lower(text))
+    for timed_kind, words, reply in TIMED_GREETINGS:
+        if kind == timed_kind and words in folded:
+            return reply, ask
     if _CASUAL.search(tr_lower(text)) and kind in CASUAL_REPLIES:
         options = CASUAL_REPLIES[kind]
     return random.choice(options), ask
@@ -191,6 +204,9 @@ class AnalyzeService:
         reply = None
         clarification = build_clarification(parsed)
         smalltalk = detect_smalltalk(req.text)
+        if smalltalk == "anlasilmadi" and req.context is not None:
+            # Önceki ölçütler varken gelen "daha ucuz olsun" gibi mesajlar devam mesajıdır, sohbet değil.
+            smalltalk = None
         if smalltalk is not None:
             reply, ask = smalltalk_reply(smalltalk, req.text)
             if not ask and clarification and clarification.field == "category":

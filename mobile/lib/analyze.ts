@@ -44,6 +44,15 @@ export const CATEGORY_LABELS: Record<CategoryId, string> = {
   'ev-aleti': 'Küçük ev aleti',
 };
 
+/** Etiketlerde kategori simgesi. Ekran okuyucu simgeyi okumaz (bkz. ChipLabel.spoken). */
+export const CATEGORY_EMOJI: Record<CategoryId, string> = {
+  laptop: '💻',
+  telefon: '📱',
+  kulaklik: '🎧',
+  televizyon: '📺',
+  'ev-aleti': '🏠',
+};
+
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 /** Sunucu toplam 10 sn'de cevap verir; mobil biraz daha bekler (ağ gecikmesi payı). */
 const TIMEOUT_MS = 12_000;
@@ -61,17 +70,25 @@ export const emptyParsed: Parsed = {
   reference_product: null,
 };
 
+export type ChipLabel = { text: string; spoken: string };
+
 /** "Şunu anladım" kartındaki etiketler. Düzeltme sonrası yeniden üretildiği için burada tutulur. */
-export function buildChipLabels(p: Parsed): string[] {
+export function buildChipLabels(p: Parsed): ChipLabel[] {
   const out: string[] = [];
-  if (p.category) out.push(CATEGORY_LABELS[p.category]);
+  const category = p.category
+    ? {
+        text: `${CATEGORY_EMOJI[p.category]} ${CATEGORY_LABELS[p.category]}`,
+        spoken: CATEGORY_LABELS[p.category],
+      }
+    : null;
   if (p.budget_min != null) out.push(`≥ ${formatPrice(p.budget_min)}`);
   if (p.budget_max != null) out.push(`≤ ${formatPrice(p.budget_max)}`);
   if (p.purposes.length) out.push(p.purposes.join(', '));
   if (p.must_have.length) out.push(p.must_have.join(', '));
   if (p.exclude.length) out.push(p.exclude.map((x) => `${x} yok`).join(', '));
   if (p.reference_product) out.push(`Benzer ürün: ${p.reference_product.label}`);
-  return out;
+  const rest = out.map((text) => ({ text, spoken: text }));
+  return category ? [category, ...rest] : rest;
 }
 
 // --- Sunucudan gelen veri güvenilmez sayılır: biçimi kontrol edilir ------------------------------

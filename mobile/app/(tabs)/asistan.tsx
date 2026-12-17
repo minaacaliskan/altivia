@@ -26,6 +26,7 @@ import {
   type Parsed,
 } from '@/lib/analyze';
 import { filterProducts } from '@/lib/products';
+import { greetingFor } from '@/lib/suggestions';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing, withAlpha } from '@/theme/theme';
 
@@ -38,12 +39,6 @@ type Message =
 /** "daha ucuz olsun" gibi kısa devam mesajları önceki ölçütlerle birlikte çözümlenir. */
 const FOLLOW_UP = /^\s*(daha|biraz|bütçeyi|bütçe)\b/i;
 
-const GREETING: Message = {
-  id: 'greeting',
-  role: 'assistant',
-  text: 'Merhaba! Ne almak istediğini kendi cümlenle yaz. Bütçeni ve ne için kullanacağını da söylersen daha iyi öneririm.',
-};
-
 const examples = [
   'Ders ve yazılım için 25.000 TL altı laptop',
   'Koşu için 3.000 TL altı kablosuz kulaklık',
@@ -55,7 +50,10 @@ export default function AssistantScreen() {
   const router = useRouter();
   const { ornek } = useLocalSearchParams<{ ornek?: string }>();
 
-  const [messages, setMessages] = useState<Message[]>([GREETING]);
+  // Selam telefonun saatine göre: "Günaydın! ☀️", "İyi akşamlar! 🌆"...
+  const [messages, setMessages] = useState<Message[]>(() => [
+    { id: 'greeting', role: 'assistant', text: greetingFor(new Date()) },
+  ]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
@@ -78,13 +76,14 @@ export default function AssistantScreen() {
   }, []);
 
   const send = useCallback(
-    async (raw: string) => {
+    async (raw: string, options?: { withContext?: boolean }) => {
       const text = raw.trim();
       if (!text || busy) return; // aynı anda tek istek: çift dokunuşta tekrar gönderilmez
       const stamp = Date.now();
       const previous = lastResult.current;
       const useContext =
-        previous !== null && (previous.clarification !== null || FOLLOW_UP.test(text));
+        previous !== null &&
+        (options?.withContext === true || previous.clarification !== null || FOLLOW_UP.test(text));
 
       setDraft('');
       setBusy(true);
@@ -139,6 +138,7 @@ export default function AssistantScreen() {
   }, []);
 
   const onlyGreeting = messages.length === 1;
+  const latestAssistantId = [...messages].reverse().find((m) => m.role === 'assistant')?.id;
 
   const renderItem = useCallback(
     ({ item }: { item: Message }) => {
@@ -208,15 +208,17 @@ export default function AssistantScreen() {
               reply={result.reply}
               source={result.source}
               matchCount={matchCount}
+              showQuickReplies={item.id === latestAssistantId && !busy}
               onEdit={(next) => editCriteria(item.id, next)}
               onAnswer={(option) => void send(option)}
+              onQuickReply={(text) => void send(text, { withContext: true })}
               onShowResults={() => openResults(p)}
             />
           </View>
         </View>
       );
     },
-    [colors, openResults, editCriteria, send, busy],
+    [colors, openResults, editCriteria, send, busy, latestAssistantId],
   );
 
   return (

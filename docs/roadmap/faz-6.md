@@ -39,7 +39,7 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - [ ] **Tasarım:** Kart, balonlar ve "yazıyor…" ortak bileşenler + `theme.ts` ile yazıldı ✓; telefonda açık temada görüldü; **koyu tema denenmedi**
 
 ## Ölçümler ve notlar (gerçek değerler)
-- **Test:** `api/` içinde `python -m pytest -q` → 87 test geçti (Python 3.13 ile koşuldu; kodda 3.14'e özgü bir şey yok, kendi bilgisayarında 3.14 ile de çalıştır). Mobil: `tsc --noEmit` ve `expo lint` hatasız.
+- **Test:** `api/` içinde `python -m pytest -q` → 102 test geçti (Python 3.13 ile koşuldu; kodda 3.14'e özgü bir şey yok, kendi bilgisayarında 3.14 ile de çalıştır). Mobil: `tsc --noEmit` ve `expo lint` hatasız.
 - **Doğruluk:** 30 cümlelik kurallı analiz seti 30/30. Not: ilk çalıştırmada 26/30 çıktı (4 cümle yanlış, 3 farklı hata nedeni: "oynamak" yanlış olumsuz sayılması, "4K tv" bütçe sanılması, "ders çalışmak" iş sanılması); hepsi düzeltildi. Set küçük ve aynı kişi tarafından yazıldı; gerçek kullanıcı cümlelerinde oran daha düşük olabilir → gerçek cümleler gelince sete eklenecek.
 - **Hız:** kurallı yol yerelde ≈ 3 ms. LLM yolu **ölçülmedi** (Claude API anahtarı olmadan denenemedi); `< 3 sn` hedefi anahtarla ölçülmeli. Sunucu en kötü durumda LLM 8 sn + katalog 1,5 sn ≈ 9,5 sn bekler, sonra yedeğe düşer (sözleşme: toplam 10 sn).
 - **Prompt enjeksiyonu:** kullanıcı metni ayrı mesaj alanında, `<`/`>` temizlenerek gider; modelde araç yok; şema dışı cevap atılır; mesajda sayı yokken gelen bütçe silinir. Gerçek modelle "önceki talimatları unut…" denemesi anahtarla ayrıca yapılmalı.
@@ -47,5 +47,11 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - **`reference_product`:** ürün kimliği yalnızca Supabase `products` tablosundan gelir (service anahtarıyla, `model_name` araması). Bu arama gerçek veritabanına karşı **denenmedi**; hata/anahtar yoksa `null` döner.
 - **Mobil:** 18 Aralık 2026'da Windows + telefonda Expo Go ile denendi: "Ders için 25 bine kadar laptop, oyun oynamıyorum" → kartta "oyun yok" etiketi çıktı (sunucudan geldi, `source: rules`). "Düzelt" akışı da telefonda denendi ve çalıştı. Koyu tema henüz denenmedi. `EXPO_PUBLIC_API_URL` boşsa asistan eski demo çözümleyiciyle çalışır.
 - **Sohbet mesajları:** "naber", "merhaba", "teşekkürler", "ne yapabilirsin" gibi ürün içermeyen mesajlara sabit, kısa cevap (`reply`) verilir ve kullanıcı alışverişe yönlendirilir. Ton: samimi, cevap başına tek emoji, "sen nasılsın?" diye geri sorar, "iyiyim/kötüyüm" cevabını anlar, "kanka" denirse aynı dille cevap verir; her türde birkaç cevap arasından rastgele seçilir. Serbest sohbet kapsam dışı: asistan alışveriş için tasarlandı; LLM metni doğrudan gösterilmez (güvenlik kuralı).
+- **Asistan ekleri (Faz 6 sonrası, anahtarsız):**
+  - Yazım hatası toleransı: Türkçe harfsiz yazım ("kulaklik", "oynamiyorum") sadeleştirmeyle; kategori adlarında harf hatası ("lptop", "telfon") benzerlik oranı ≥ 0,85 ile. Test: 8 hatalı yazım örneği + yanlış eşleşme kontrolü. Bu sırada eski bir hata da düzeltildi: "dizüstü" içindeki "üstü" en az bütçe sanılıyordu.
+  - Hızlı cevap düğmeleri (en son kartta, en fazla 3): "Daha ucuz olsun 💸", "Bütçeyi artır 💰" ve kategoriye göre bir öneri; önceki ölçütlerle gönderilir.
+  - Bütçe uyarısı: bu bütçede ürün yoksa katalogdaki en düşük fiyat gösterilir ve tek dokunuşla bütçe güncellenir. Fiyat yalnızca katalogdan gelir; demo veriyse "Demo veri" rozeti çıkar.
+  - Saate göre selam (telefonun saati) ve "günaydın / iyi akşamlar / iyi geceler"e aynı selamla cevap; etiketlerde kategori emojisi (ekran okuyucu emojiyi okumaz).
+  - Telefonda henüz denenmedi.
 - **Geliştirme kolaylığı:** `baslat.ps1` (Windows) sunucu + Expo'yu tek komutla, temiz başlatır. Neden: denemede eski bir sunucu/Expo arka planda açık kaldığı için telefon eski kodla ve demo modda çalıştı. 18 Aralık 2026'da kullanıcının bilgisayarında çalıştırıldı ve sorun çözüldü (ilk sürüm, `git pull` korumasından önceki hâli).
 - **Tasarım notu:** "yazıyor…" göstergesi `components/TypingIndicator.tsx` (üç nokta, reanimated, yalnızca transform/opacity; "hareketi azalt" açıksa durur; ekran okuyucu "Asistan yazıyor" der). Telefonda görsel olarak henüz denenmedi.

@@ -6,7 +6,10 @@ import { Button } from './Button';
 import { Chip } from './Chip';
 import { Input } from './Input';
 import { Text } from './Text';
+import { formatPrice } from '@/lib/format';
+import { budgetHintFor, quickRepliesFor } from '@/lib/suggestions';
 import {
+  CATEGORY_LABELS,
   buildChipLabels,
   type AnalyzeResult,
   type Clarification,
@@ -24,8 +27,12 @@ type Props = {
   reply?: string | null;
   source: AnalyzeResult['source'];
   matchCount: number;
+  /** Hızlı cevap düğmeleri yalnızca en son kartta gösterilir. */
+  showQuickReplies?: boolean;
   onEdit: (next: Parsed) => void;
   onAnswer: (option: string) => void;
+  /** Hızlı cevap: önceki ölçütlerle birlikte gönderilir. */
+  onQuickReply?: (text: string) => void;
   onShowResults: () => void;
 };
 
@@ -36,8 +43,10 @@ export function CriteriaCard({
   reply,
   source,
   matchCount,
+  showQuickReplies,
   onEdit,
   onAnswer,
+  onQuickReply,
   onShowResults,
 }: Props) {
   const [editing, setEditing] = useState(false);
@@ -78,6 +87,8 @@ export function CriteriaCard({
   };
 
   const labels = buildChipLabels(parsed);
+  const hint = budgetHintFor(parsed);
+  const quickReplies = showQuickReplies && !clarification ? quickRepliesFor(parsed) : [];
 
   if (editing) {
     return (
@@ -155,9 +166,9 @@ export function CriteriaCard({
         <Text>Henüz bir ölçüt çıkaramadım.</Text>
       )}
       {labels.length ? (
-        <View style={styles.row} accessibilityLabel={`Anladıklarım: ${labels.join(', ')}`}>
+        <View style={styles.row}>
           {labels.map((label) => (
-            <Badge key={label} label={label} tone="neutral" />
+            <Badge key={label.text} label={label.text} spokenLabel={label.spoken} tone="neutral" />
           ))}
         </View>
       ) : null}
@@ -176,8 +187,28 @@ export function CriteriaCard({
         </View>
       ) : null}
 
-      {parsed.category ? (
+      {hint && parsed.category ? (
+        <View style={styles.group} accessibilityLiveRegion="polite">
+          <Text>
+            Bu bütçeyle {CATEGORY_LABELS[parsed.category].toLocaleLowerCase('tr-TR')} bulmak zor 😅
+            Katalogdaki en uygun seçenek {formatPrice(hint.cheapest)}.
+          </Text>
+          <Button
+            label={`Bütçeyi ${formatPrice(hint.suggestedBudget)} yap`}
+            onPress={() => onEdit({ ...parsed, budget_max: hint.suggestedBudget })}
+          />
+          {hint.isDemo ? <DemoBadge /> : null}
+        </View>
+      ) : parsed.category ? (
         <Button label={`Sonuçları gör (${matchCount} ürün)`} onPress={onShowResults} />
+      ) : null}
+
+      {quickReplies.length && onQuickReply ? (
+        <View style={styles.row}>
+          {quickReplies.map((q) => (
+            <Chip key={q.send} label={q.label} onPress={() => onQuickReply(q.send)} />
+          ))}
+        </View>
       ) : null}
       {labels.length || !reply ? (
         <Button label="Düzelt" variant="ghost" onPress={startEditing} />
