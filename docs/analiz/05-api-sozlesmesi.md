@@ -74,10 +74,14 @@ Bu belge mobil uygulama ile analiz servisi (FastAPI) arasındaki sözleşmedir. 
     { "field": "exclude",    "label": "oyun yok" }
   ],
   "clarification": null,
+  "feature_weights": { "cpu": 0.217, "ram": 0.217, "gpu": 0.0, "storage": 0.13, "battery": 0.163, "weight": 0.163, "screen": 0.109 },
   "source": "llm",
   "cache_hit": false
 }
 ```
+- `feature_weights` (Faz 6'da eklendi, uyumlu ek alan): amaçlardan türetilen özellik ağırlıkları, toplam 1; "oyun yok" → `gpu: 0`. Kategori bilinmiyorsa `{}`. Anahtarlar geçicidir, Faz 7'de kategorilerin `spec_schema` alanıyla birleştirilir. 
+- `reply` (Faz 6'da eklendi, uyumlu ek alan): mesajda hiç ürün ölçütü yoksa (selam, "naber", teşekkür, "ne yapabilirsin", konu dışı) **sabit** kısa cevap; aksi hâlde `null`. LLM üretmez. Teşekkür/vedada `clarification` gelmez.
+- `clarification` sırası: önce `category`, sonra `purposes`, sonra `budget_max`; referans ürün varsa sorulmaz.
 
 **Belirsiz istek örneği** – `text: "iyi bir kulaklık"` → `200`
 ```json
