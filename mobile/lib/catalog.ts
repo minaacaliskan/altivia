@@ -16,6 +16,7 @@ type ProductRow = {
   category_id: string;
   brand: string;
   model_name: string;
+  variant: string | null;
   summary: string | null;
   specs: Record<string, string> | null;
   is_demo: boolean;
@@ -24,7 +25,10 @@ type OfferRow = {
   product_id: string;
   store_name: string;
   price: number | string;
+  currency: string;
+  url: string;
   checked_at: string;
+  source: string;
 };
 
 function withTimeout<T>(promise: PromiseLike<T>): Promise<T> {
@@ -68,7 +72,7 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
     const res = await withTimeout(
       db
         .from('products')
-        .select('id,category_id,brand,model_name,summary,specs,is_demo')
+        .select('id,category_id,brand,model_name,variant,summary,specs,is_demo')
         .order('model_name')
         .order('id')
         .range(from, from + PAGE_SIZE - 1),
@@ -79,7 +83,7 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
   }
 
   const offerRes = await withTimeout(
-    db.from('current_offers').select('product_id,store_name,price,checked_at'),
+    db.from('current_offers').select('product_id,store_name,price,currency,url,checked_at,source'),
   );
   if (offerRes.error) throw offerRes.error;
   const offersByProduct = new Map<string, Offer[]>();
@@ -90,6 +94,9 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
       store: o.store_name,
       price: Number(o.price),
       checkedHoursAgo: Math.max(0, (now - Date.parse(o.checked_at)) / 3_600_000),
+      url: o.url,
+      currency: o.currency,
+      source: o.source,
     });
     offersByProduct.set(o.product_id, list);
   }
@@ -99,6 +106,8 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
     .map((r) => ({
       id: r.id,
       name: r.model_name,
+      brand: r.brand,
+      variant: r.variant ?? undefined,
       categoryId: r.category_id as CategoryId,
       summary: r.summary ?? '',
       specs: r.specs ?? {},

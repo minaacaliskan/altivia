@@ -1,6 +1,7 @@
-/** Fiyatı tr-TR biçiminde yazar: 24999 → "24.999 TL". */
-export function formatPrice(value: number): string {
-  return `${Math.round(value).toLocaleString('tr-TR')} TL`;
+/** Fiyatı tr-TR biçiminde yazar: 24999 → "24.999 TL". TRY dışındaki para birimi kodla gösterilir. */
+export function formatPrice(value: number, currency: string = 'TRY'): string {
+  const unit = currency === 'TRY' ? 'TL' : currency;
+  return `${Math.round(value).toLocaleString('tr-TR')} ${unit}`;
 }
 
 /** Fiyat bu kadar saatten eskiyse "eski fiyat" sayılır (7 gün). */

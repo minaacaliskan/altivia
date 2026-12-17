@@ -12,11 +12,20 @@ export type Offer = {
   price: number;
   /** Fiyatın kaç saat önce kontrol edildiği (güncellik göstergesi için) */
   checkedHoursAgo: number;
+  /** Satıcının ürün sayfası (https). Demo katalogda yoktur. */
+  url?: string;
+  /** Para birimi (ISO 4217); yoksa TRY varsayılır. */
+  currency?: string;
+  /** Verinin kaynağı (örn. izinli veri akışı adı) */
+  source?: string;
 };
 
 export type Product = {
   id: string;
   name: string;
+  /** Marka ve varyant (renk/hafıza); demo katalogda yoktur. */
+  brand?: string;
+  variant?: string;
   categoryId: CategoryId;
   /** Kısa, tek cümlelik açıklama (liste kartında) */
   summary: string;

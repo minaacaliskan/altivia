@@ -9,11 +9,12 @@ import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useAppState } from '@/lib/AppState';
+import { buildRows, prosAndCons } from '@/lib/compare';
 import { formatAge, formatPrice } from '@/lib/format';
 import { getCategory, getProduct, lowestOffer } from '@/lib/products';
 import type { Product } from '@/mocks/products';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, spacing } from '@/theme/theme';
+import { radius, spacing, withAlpha } from '@/theme/theme';
 
 const LABEL_WIDTH = 96;
 const COLUMN_WIDTH = 132;
@@ -21,7 +22,7 @@ const COLUMN_WIDTH = 132;
 export default function CompareScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { compareIds, toggleCompare } = useAppState();
+  const { compareIds, toggleCompare, setCompareIds } = useAppState();
   const items = useMemo(
     () => compareIds.map((id) => getProduct(id)).filter((p): p is Product => !!p),
     [compareIds],
@@ -36,15 +37,36 @@ export default function CompareScreen() {
     return keys;
   }, [items]);
 
+  const rows = useMemo(() => buildRows(items, specKeys, formatPrice), [items, specKeys]);
+  const summary = useMemo(() => prosAndCons(rows, items.length), [rows, items.length]);
+
   if (items.length < 2) {
     return (
       <Screen title="Karşılaştır" hasTabBar>
         <EmptyState
           icon="compare"
           title={items.length === 0 ? 'Karşılaştıracak ürün yok' : 'Bir ürün daha seç'}
-          message="Ürün detayından “Karşılaştırmaya ekle”ye dokun ya da asistandan sonuç listesi iste. En fazla 3 ürün karşılaştırılır."
-          actionLabel="Asistana sor"
-          onAction={() => router.push('/asistan')}
+          message="Arama sonuçlarında ya da ürün detayında “Karşılaştırmaya ekle”ye dokun. Aynı kategoriden en fazla 3 ürün karşılaştırılır."
+          actionLabel="Ürün ara"
+          onAction={() => router.push('/ara')}
+          secondaryLabel="Asistana sor"
+          onSecondary={() => router.push('/asistan')}
+        />
+      </Screen>
+    );
+  }
+
+  // Telefon ile laptop gibi farklı kategoriler anlamlı kıyaslanamaz.
+  if (new Set(items.map((p) => p.categoryId)).size > 1) {
+    return (
+      <Screen title="Karşılaştır" hasTabBar>
+        <EmptyState
+          icon="warning"
+          tone="warning"
+          title="Farklı kategoriler karşılaştırılamaz"
+          message="Telefon ile laptop gibi farklı türdeki ürünlerin özellikleri birbirine uymaz. Aynı kategoriden ürünler seçerek tekrar dene."
+          actionLabel="Listeyi temizle"
+          onAction={() => setCompareIds([])}
         />
       </Screen>
     );
@@ -55,6 +77,10 @@ export default function CompareScreen() {
 
   return (
     <Screen title="Karşılaştır" hasTabBar>
+      <Text variant="caption" color="textMuted">
+        ✓ işareti her satırdaki en iyi değeri gösterir. Tabloyu yana kaydırarak tüm ürünleri
+        görebilirsin.
+      </Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator
@@ -69,39 +95,37 @@ export default function CompareScreen() {
               </Cell>
             ))}
           </Row>
-          <Row label="Fiyat">
-            {items.map((p) => (
-              <Cell key={p.id}>
-                <Text
-                  style={{ fontWeight: '700' }}
-                  color={p.id === cheapest.id ? 'saving' : 'text'}
-                >
-                  {formatPrice(lowestOffer(p).price)}
-                </Text>
-              </Cell>
-            ))}
-          </Row>
-          {specKeys.map((key) => (
-            <Row key={key} label={key}>
-              {items.map((p) => (
-                <Cell key={p.id}>
-                  <Text variant="bodySmall" color={p.specs[key] ? 'text' : 'textMuted'}>
-                    {p.specs[key] ?? 'Bilgi yok'}
-                  </Text>
-                </Cell>
-              ))}
+          {rows.map((row) => (
+            <Row key={row.key} label={row.label}>
+              {items.map((p, index) => {
+                const text = row.cells[index];
+                const isBest = row.best.includes(index);
+                return (
+                  <Cell key={p.id} highlight={isBest}>
+                    {row.kind === 'score' && text ? (
+                      <Badge label={isBest ? `✓ ${text}` : text} tone="score" />
+                    ) : (
+                      <Text
+                        variant={row.kind === 'price' ? 'body' : 'bodySmall'}
+                        color={isBest ? 'saving' : text ? 'text' : 'textMuted'}
+                        style={isBest || row.kind === 'price' ? { fontWeight: '700' } : undefined}
+                        accessibilityLabel={`${row.label}: ${text ?? 'Bilgi yok'}${isBest ? ', en iyi değer' : ''}`}
+                      >
+                        {isBest ? '✓ ' : ''}
+                        {text ?? 'Bilgi yok'}
+                      </Text>
+                    )}
+                  </Cell>
+                );
+              })}
             </Row>
           ))}
-          <Row label="F/P puanı">
-            {items.map((p) => (
-              <Cell key={p.id}>
-                <Badge label={p.score.toFixed(1)} tone="score" />
-              </Cell>
-            ))}
-          </Row>
           <Row label="Kontrol">
             {items.map((p) => (
               <Cell key={p.id}>
+                <Text variant="caption" color="textMuted">
+                  {lowestOffer(p).store}
+                </Text>
                 <Text variant="caption" color="textMuted">
                   {formatAge(lowestOffer(p).checkedHoursAgo)}
                 </Text>
@@ -110,6 +134,28 @@ export default function CompareScreen() {
           </Row>
         </View>
       </ScrollView>
+
+      <Card>
+        <Text variant="title" accessibilityRole="header">
+          Artılar ve eksiler
+        </Text>
+        {items.map((p, index) => (
+          <View key={p.id} style={styles.pc}>
+            <Text style={{ fontWeight: '700' }}>{p.name}</Text>
+            <Text variant="bodySmall" color="saving">
+              Artı:{' '}
+              {summary[index].pros.length ? summary[index].pros.join(', ') : 'öne çıkan yönü yok'}
+            </Text>
+            <Text variant="bodySmall" color="textMuted">
+              Eksi:{' '}
+              {summary[index].cons.length ? summary[index].cons.join(', ') : 'belirgin eksisi yok'}
+            </Text>
+          </View>
+        ))}
+        <Text variant="caption" color="textMuted">
+          Yalnızca tablodaki sayısal farklardan çıkarılır; bilgisi eksik satırlar sayılmaz.
+        </Text>
+      </Card>
 
       <Card>
         <View style={styles.between}>
@@ -154,8 +200,13 @@ function Row({
   );
 }
 
-function Cell({ children }: { children: ReactNode }) {
-  return <View style={styles.cell}>{children}</View>;
+function Cell({ children, highlight }: { children: ReactNode; highlight?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.cell, highlight && { backgroundColor: withAlpha(colors.saving, 0.14) }]}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -165,4 +216,5 @@ const styles = StyleSheet.create({
   labelCell: { width: LABEL_WIDTH, padding: spacing.sm, justifyContent: 'center' },
   cell: { width: COLUMN_WIDTH, padding: spacing.sm, gap: spacing.xs, justifyContent: 'center' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  pc: { gap: spacing.xs },
 });
