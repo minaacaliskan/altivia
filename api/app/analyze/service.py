@@ -1,6 +1,8 @@
 """Analiz akışı: önbellek → LLM → (olmazsa) kurallı yedek → referans ürün doğrulama → kartlar."""
 
 import hashlib
+import random
+import re
 import json
 import logging
 
@@ -47,19 +49,57 @@ BUDGET_OPTIONS: dict[str, list[int]] = {
 
 
 # Sohbet cevapları sabit metindir (LLM üretmez → uydurma/enjeksiyon riski yok).
-# İkinci değer: ardından "Hangi tür ürün arıyorsun?" sorusu gösterilsin mi?
-SMALLTALK_REPLIES: dict[str, tuple[str, bool]] = {
-    "selam": ("Merhaba! Sana uygun ürünü bulmak için buradayım.", True),
-    "nasilsin": ("İyiyim, sağ ol! Sana alışverişte yardımcı olmaya hazırım.", True),
-    "yardim": (
-        "Ben ALTIVIA'nın alışveriş asistanıyım. Ne almak istediğini, bütçeni ve ne için "
-        "kullanacağını yazarsan sana uygun ürünleri gerekçeleriyle gösteririm.",
+# Marka tonu: kısa, samimi, "sen" dili; cevap başına en fazla bir emoji.
+# Her tür için birkaç seçenek var, her seferinde aynı cümle gelmesin diye rastgele seçilir.
+# ask: ardından "Hangi tür ürün arıyorsun?" sorusu gösterilsin mi? (aynı anda tek soru kuralı)
+SMALLTALK_REPLIES: dict[str, tuple[list[str], bool]] = {
+    "selam": (
+        ["Merhaba! 👋 Aradığın ürünü birlikte bulalım.", "Selam! 👋 Sana uygun ürünü bulmak için buradayım."],
         True,
     ),
-    "tesekkur": ("Rica ederim! Başka bir ürüne bakmak istersen yazman yeterli.", False),
-    "veda": ("Görüşürüz! Ne zaman istersen buradayım.", False),
-    "anlasilmadi": ("Bunu tam anlayamadım. Ben alışverişte yardımcı oluyorum.", True),
+    "nasilsin": (
+        ["İyiyim, sağ ol! Sen nasılsın? 😊", "Çok iyiyim, sorduğun için teşekkürler! Sen nasılsın? 😊"],
+        False,
+    ),
+    "iyiyim": (
+        ["Sevindim! 😊 Hadi sana güzel bir şey bulalım.", "Harika! 🙌 O zaman aradığın ürüne birlikte bakalım."],
+        True,
+    ),
+    "kotu": (
+        ["Üzüldüm, umarım günün düzelir. 💜 İstersen bir şeylere birlikte bakalım, acele yok."],
+        False,  # moral bozukken üstüne soru ve seçenek yığmıyoruz
+    ),
+    "yardim": (
+        [
+            "Ben ALTIVIA'nın alışveriş asistanıyım ✨ Ne almak istediğini, bütçeni ve ne için "
+            "kullanacağını yazarsan sana en uygun ürünleri nedenleriyle gösteririm."
+        ],
+        True,
+    ),
+    "tesekkur": (
+        ["Rica ederim! 😊 Başka bir şeye bakmak istersen buradayım.", "Ne demek, her zaman! 😊"],
+        False,
+    ),
+    "veda": (["Görüşürüz! 👋 Ne zaman istersen buradayım.", "Hoşça kal, kendine iyi bak! 👋"], False),
+    "anlasilmadi": (["Hmm, bunu tam anlayamadım 🤔 Ben alışverişte yardımcı oluyorum."], True),
 }
+
+# Kullanıcı "kanka" diye hitap ederse aynı samimiyetle cevap verilir.
+CASUAL_REPLIES: dict[str, list[str]] = {
+    "selam": ["Selam kanka! 👋 Aradığın ürünü birlikte bulalım."],
+    "nasilsin": ["İyiyim kanka, sağ ol! Sen nasılsın? 😊"],
+    "iyiyim": ["Süper kanka! 🙌 Hadi sana güzel bir şey bulalım."],
+    "tesekkur": ["Ne demek kanka, her zaman! 😊"],
+    "veda": ["Görüşürüz kanka! 👋"],
+}
+_CASUAL = re.compile(r"\bkank\w*|\bkanki\b")
+
+
+def smalltalk_reply(kind: str, text: str) -> tuple[str, bool]:
+    options, ask = SMALLTALK_REPLIES[kind]
+    if _CASUAL.search(tr_lower(text)) and kind in CASUAL_REPLIES:
+        options = CASUAL_REPLIES[kind]
+    return random.choice(options), ask
 
 
 def build_chips(parsed: ParsedRequest) -> list[Chip]:
@@ -152,7 +192,7 @@ class AnalyzeService:
         clarification = build_clarification(parsed)
         smalltalk = detect_smalltalk(req.text)
         if smalltalk is not None:
-            reply, ask = SMALLTALK_REPLIES[smalltalk]
+            reply, ask = smalltalk_reply(smalltalk, req.text)
             if not ask and clarification and clarification.field == "category":
                 clarification = None
         response = AnalyzeResponse(

@@ -316,9 +316,15 @@ def analyze_rules(raw_text: str, context: ParsedRequest | None = None) -> LlmOut
 SMALLTALK_PATTERNS: list[tuple[str, str]] = [
     ("tesekkur", r"teşekkür\w*|\bsağ ?ol\w*|\btşk\w*|\beyvallah\b|\bmersi\b"),
     ("veda", r"görüşürüz|hoşça kal\w*|\bbye\b|bay bay|iyi geceler"),
+    ("kotu", r"kötüyüm|kötü\b|moralim bozuk|berbat\w*|üzgünüm|canım sıkkın|yorgunum|idare etmiyor"),
+    (
+        "iyiyim",
+        r"^\W*(?:ben de |bende |valla |çok )?(?:iyiyim|iyi\b|süper\w*|harika\w*|fena değil|idare eder|"
+        r"çok şükür|şükür|eh işte|takılıyoruz|bomba)",
+    ),
     ("nasilsin", r"\bnaber\b|\bnbr\b|nasılsın\w*|ne haber|napıyorsun|naptın|nasıl gidiyor"),
     ("yardim", r"ne yapabil\w*|nasıl kullan\w*|\byardım\w*|\bkimsin\b|\bnesin\b|ne işe yar\w*"),
-    ("selam", r"^\W*(?:merhaba\w*|selam\w*|slm|mrb|hey|hi|hello|günaydın|iyi akşamlar|iyi günler)\b"),
+    ("selam", r"^\W*(?:kanka\w*\s*)?(?:merhaba\w*|selam\w*|slm|mrb|hey|hi|hello|günaydın|iyi akşamlar|iyi günler)\b"),
 ]
 
 
