@@ -14,7 +14,8 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
 import { MAX_COMPARE, useAppState } from '@/lib/AppState';
-import { formatPrice } from '@/lib/format';
+import { openStoreLink } from '@/lib/links';
+import { formatPrice, isStale } from '@/lib/format';
 import { filterProducts, getCategory, getProduct, lowestOffer } from '@/lib/products';
 import { spacing } from '@/theme/theme';
 
@@ -66,7 +67,14 @@ export default function ProductDetailScreen() {
   const onToggleCompare = () => {
     const result = toggleCompare(product.id);
     if (result === 'full') showToast(`En fazla ${MAX_COMPARE} ürün karşılaştırılabilir`);
+    else if (result === 'other-category')
+      showToast('Yalnızca aynı kategorideki ürünler karşılaştırılır');
     else showToast(result === 'added' ? 'Karşılaştırmaya eklendi' : 'Karşılaştırmadan çıkarıldı');
+  };
+
+  const onOpenStore = async (url: string | undefined, store: string) => {
+    const opened = await openStoreLink(url);
+    if (!opened) showToast(`${store} sayfası açılamadı. Bağlantı geçersiz olabilir.`);
   };
 
   return (
@@ -129,18 +137,31 @@ export default function ProductDetailScreen() {
         <Text variant="title" accessibilityRole="header">
           Satıcı fiyatları
         </Text>
+        {product.variant ? (
+          <Text variant="caption" color="textMuted">
+            Bu fiyatlar yalnızca “{product.variant}” varyantı içindir.
+          </Text>
+        ) : null}
         {offers.map((o, index) => (
           <PriceRow
             key={o.store}
             store={o.store}
             price={o.price}
+            currency={o.currency}
             checkedHoursAgo={o.checkedHoursAgo}
-            isBest={o.price === best.price && index === 0}
+            isBest={index === 0}
+            onOpen={o.url ? () => onOpenStore(o.url, o.store) : undefined}
           />
         ))}
+        {offers.some((o) => isStale(o.checkedHoursAgo)) ? (
+          <Text variant="caption" color="warning">
+            7 günden eski fiyatlar gri gösterilir; satıcıda değişmiş olabilir.
+          </Text>
+        ) : null}
         <Text variant="caption" color="textMuted">
-          Satıcılar ve fiyatlar uydurmadır (demo). Gerçek fiyatlar kaynak ve kontrol zamanıyla
-          gösterilecek.
+          {product.isDemo
+            ? 'Satıcılar ve fiyatlar uydurmadır (demo veri); gerçek bir alışveriş fiyatı değildir.'
+            : `Kaynak: ${[...new Set(offers.map((o) => o.source).filter(Boolean))].join(', ') || 'belirtilmemiş'}. Fiyat satıcıda değişmiş olabilir; satın almadan önce satıcı sayfasından doğrula.`}
         </Text>
       </Card>
 

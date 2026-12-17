@@ -29,7 +29,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 | 2 | [faz-2.md](roadmap/faz-2.md) | ALTIVIA marka kimliği ve mobil arayüz tasarımı | ✅ Tamamlandı |
 | 3 | [faz-3.md](roadmap/faz-3.md) | Mobil uygulama ekranlarının geliştirilmesi | ✅ Tamamlandı |
 | 4 | [faz-4.md](roadmap/faz-4.md) | Veritabanı ve kullanıcı işlemleri | ⬜ Yapılacak |
-| 5 | [faz-5.md](roadmap/faz-5.md) | Ürün arama, listeleme ve karşılaştırma | ⬜ Yapılacak |
+| 5 | [faz-5.md](roadmap/faz-5.md) | Ürün arama, listeleme ve karşılaştırma | ✅ Tamamlandı |
 | 6 | [faz-6.md](roadmap/faz-6.md) | Yapay zekâ destekli ihtiyaç analizi | ⬜ Yapılacak |
 | 7 | [faz-7.md](roadmap/faz-7.md) | Alternatif ürün ve fiyat/performans önerileri | ⬜ Yapılacak |
 | 8 | [faz-8.md](roadmap/faz-8.md) | İzinli canlı ürün/fiyat veri kaynaklarının entegrasyonu | ⬜ Yapılacak |
@@ -41,7 +41,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 - [x] **Faz 2** – Logo, renk/tipografi sistemi, 14 ekranlık tıklanabilir HTML prototip (`docs/prototip/`)
 - [x] **Faz 3** – Expo projesi, gezinme (Expo Router), ekranların statik hâli
 - [ ] **Faz 4** – Supabase tabloları, RLS kuralları, kayıt/giriş, profil
-- [ ] **Faz 5** – Ürün arama, filtreleme, ürün detayı, satıcı fiyat listesi, karşılaştırma
+- [x] **Faz 5** – Ürün arama, filtreleme, ürün detayı, satıcı fiyat listesi, karşılaştırma
 - [ ] **Faz 6** – Doğal dil isteğinden kategori/bütçe/amaç çıkarımı (LLM + doğrulama)
 - [ ] **Faz 7** – Açıklanabilir fiyat/performans puanı, pgvector ile benzer ürün, gerekçeli öneri
 - [ ] **Faz 8** – İzinli veri kaynakları, fiyat kaydı (kaynak + zaman), demo/canlı ayrımı

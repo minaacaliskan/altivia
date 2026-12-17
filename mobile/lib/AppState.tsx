@@ -10,7 +10,7 @@ import {
 
 import { useToast } from '@/components/Toast';
 import { useAuth } from '@/lib/auth';
-import { getCatalogSource } from '@/lib/products';
+import { getCatalogSource, getProduct } from '@/lib/products';
 import { supabase } from '@/lib/supabase';
 
 // Giriş yapılmışsa favoriler ve alarmlar Supabase'e (RLS'li tablolara) yazılır;
@@ -27,8 +27,15 @@ type AppStateValue = {
   alarms: Record<string, number>;
   setAlarm: (id: string, targetPrice: number | null) => void;
   compareIds: string[];
-  toggleCompare: (id: string) => 'added' | 'removed' | 'full';
+  /** categoryId verilmezse katalogdan bulunur. Farklı kategori eklenmez ('other-category'). */
+  toggleCompare: (
+    id: string,
+    categoryId?: string,
+  ) => 'added' | 'removed' | 'full' | 'other-category';
+  /** Aynı kategoriden en fazla MAX_COMPARE ürün alır (ilk ürünün kategorisi esas). */
   setCompareIds: (ids: string[]) => void;
+  /** Karşılaştırma listesindeki ürünlerin kategorisi; liste boşsa undefined. */
+  compareCategoryId: string | undefined;
 };
 
 const AppStateContext = createContext<AppStateValue | null>(null);
@@ -36,7 +43,9 @@ const AppStateContext = createContext<AppStateValue | null>(null);
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [alarms, setAlarms] = useState<Record<string, number>>({});
-  const [compareIds, setCompareIdsState] = useState<string[]>([]);
+  const [compareItems, setCompareItems] = useState<{ id: string; categoryId?: string }[]>([]);
+  const compareIds = useMemo(() => compareItems.map((i) => i.id), [compareItems]);
+  const compareCategoryId = compareItems[0]?.categoryId;
   const { user } = useAuth();
   const { showToast } = useToast();
   const userId = user?.id ?? null;
@@ -137,22 +146,27 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const toggleCompare = useCallback(
-    (id: string): 'added' | 'removed' | 'full' => {
-      if (compareIds.includes(id)) {
-        setCompareIdsState((prev) => prev.filter((x) => x !== id));
+    (id: string, categoryId?: string): 'added' | 'removed' | 'full' | 'other-category' => {
+      if (compareItems.some((i) => i.id === id)) {
+        setCompareItems((prev) => prev.filter((x) => x.id !== id));
         return 'removed';
       }
-      if (compareIds.length >= MAX_COMPARE) return 'full';
-      setCompareIdsState((prev) => [...prev, id]);
+      if (compareItems.length >= MAX_COMPARE) return 'full';
+      const category = categoryId ?? getProduct(id)?.categoryId;
+      // Farklı kategorilerdeki ürünler (telefon ↔ laptop) anlamlı karşılaştırılamaz.
+      if (compareItems.length > 0 && category !== compareItems[0].categoryId)
+        return 'other-category';
+      setCompareItems((prev) => [...prev, { id, categoryId: category }]);
       return 'added';
     },
-    [compareIds],
+    [compareItems],
   );
 
-  const setCompareIds = useCallback(
-    (ids: string[]) => setCompareIdsState(ids.slice(0, MAX_COMPARE)),
-    [],
-  );
+  const setCompareIds = useCallback((ids: string[]) => {
+    const items = ids.map((id) => ({ id, categoryId: getProduct(id)?.categoryId }));
+    const first = items[0]?.categoryId;
+    setCompareItems(items.filter((i) => i.categoryId === first).slice(0, MAX_COMPARE));
+  }, []);
 
   const value = useMemo<AppStateValue>(
     () => ({
@@ -164,6 +178,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       compareIds,
       toggleCompare,
       setCompareIds,
+      compareCategoryId,
     }),
     [
       favoriteIds,
@@ -174,6 +189,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       compareIds,
       toggleCompare,
       setCompareIds,
+      compareCategoryId,
     ],
   );
 

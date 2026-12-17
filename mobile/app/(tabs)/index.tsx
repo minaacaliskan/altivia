@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DemoBadge } from '@/components/Badge';
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -50,6 +51,13 @@ export default function HomeScreen() {
         <Icon name="search" size={22} color="textMuted" />
         <Text color="textMuted">Örn. 25.000 TL altı laptop</Text>
       </Pressable>
+      <Button
+        label="Ürün adına göre ara"
+        icon="search"
+        variant="ghost"
+        onPress={() => router.push('/ara')}
+        accessibilityHint="Ürün adı veya markayla arar, fiyata ve kategoriye göre filtreler"
+      />
 
       <Card
         onPress={() => router.push('/rapor')}
