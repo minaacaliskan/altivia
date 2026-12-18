@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from app.config import Settings
+from app.config import Settings, supabase_headers
 from app.recommend.scoring import Candidate, Offer
 
 log = logging.getLogger("altivia.api")
@@ -100,7 +100,7 @@ class SupabaseRecommendCatalog:
                 response = await client.post(
                     f"{self._settings.supabase_url.rstrip('/')}/rest/v1/rpc/recommend_candidates",
                     json=payload,
-                    headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                    headers=supabase_headers(key),
                 )
             response.raise_for_status()
             rows = response.json()

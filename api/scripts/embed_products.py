@@ -23,7 +23,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, supabase_headers
 
 log = logging.getLogger("altivia.embed")
 
@@ -83,7 +83,7 @@ class SupabaseStore:
         key = settings.supabase_service_role_key
         self._base = settings.supabase_url.rstrip("/") + "/rest/v1/products"
         self._client = httpx.Client(
-            timeout=30, headers={"apikey": key, "Authorization": f"Bearer {key}"}
+            timeout=30, headers=supabase_headers(key)
         )
 
     def fetch(self, only_missing: bool) -> list[dict[str, Any]]:

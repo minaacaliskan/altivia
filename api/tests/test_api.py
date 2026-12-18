@@ -124,3 +124,11 @@ def test_context_followup_keeps_previous_criteria(client):
     assert r["parsed"]["category"] == "laptop"
     assert r["parsed"]["budget_max"] == 20000
     assert r["parsed"]["purposes"] == ["ders"]
+
+
+def test_supabase_headers_for_old_and_new_keys():
+    from app.config import supabase_headers
+
+    assert supabase_headers("sb_secret_abc") == {"apikey": "sb_secret_abc"}
+    jwt_like = "eyJa.eyJb.sig"
+    assert supabase_headers(jwt_like)["Authorization"] == f"Bearer {jwt_like}"
