@@ -14,25 +14,28 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { CriteriaCard } from '@/components/CriteriaCard';
 import { Icon } from '@/components/Icon';
+import { RecommendationCard } from '@/components/RecommendationCard';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TypingIndicator } from '@/components/TypingIndicator';
-import {
-  analyzeText,
-  isFailure,
-  MAX_MESSAGE_LENGTH,
-  type AnalyzeFailure,
-  type AnalyzeResult,
-  type Parsed,
-} from '@/lib/analyze';
-import { filterProducts } from '@/lib/products';
+import { isFailure, MAX_MESSAGE_LENGTH, type AnalyzeFailure, type Parsed } from '@/lib/analyze';
+import { filterProducts, getProduct } from '@/lib/products';
+import { recommendParsed, recommendText, type RecommendResult } from '@/lib/recommend';
 import { greetingFor } from '@/lib/suggestions';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing, withAlpha } from '@/theme/theme';
 
 type Message =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; text: string; result?: AnalyzeResult }
+  | {
+      id: string;
+      role: 'assistant';
+      text: string;
+      result?: RecommendResult;
+      /** Ölçütler düzeltilince öneriler yeniden yükleniyor. */
+      refreshing?: boolean;
+      refreshError?: string;
+    }
   | { id: string; role: 'error'; failure: AnalyzeFailure; retryText: string }
   | { id: string; role: 'thinking' };
 
@@ -59,7 +62,7 @@ export default function AssistantScreen() {
   const listRef = useRef<FlatList<Message>>(null);
   const mounted = useRef(true);
   // Son anlaşılan ölçütler: soru cevaplanırken / devam mesajında sunucuya bağlam olarak gider.
-  const lastResult = useRef<AnalyzeResult | null>(null);
+  const lastResult = useRef<RecommendResult | null>(null);
 
   // Ana sayfadan örnek cümle ile gelindiyse yazı alanına koy (parametre değişince bir kez).
   const [seenExample, setSeenExample] = useState<string | undefined>();
@@ -93,7 +96,8 @@ export default function AssistantScreen() {
         { id: `t-${stamp}`, role: 'thinking' },
       ]);
 
-      const outcome = await analyzeText(text, useContext ? previous.parsed : null);
+      // Tek istek: sunucu isteği çözümler ve ölçütler tamsa önerileri de getirir (Faz 7).
+      const outcome = await recommendText(text, useContext ? previous.parsed : null);
       if (!mounted.current) return;
 
       setBusy(false);
@@ -123,18 +127,29 @@ export default function AssistantScreen() {
     [router],
   );
 
-  const editCriteria = useCallback((id: string, next: Parsed) => {
-    setMessages((prev) =>
-      prev.map((m) =>
-        m.id === id && m.role === 'assistant' && m.result
-          ? // Kullanıcı düzeltince sunucunun sorusu geçersiz olur; ölçütleri kullanıcı belirler.
-            { ...m, result: { ...m.result, parsed: next, clarification: null } }
-          : m,
-      ),
-    );
+  const editCriteria = useCallback(async (id: string, next: Parsed) => {
+    // Kullanıcı düzeltince sunucunun sorusu geçersiz olur; ölçütleri kullanıcı belirler.
+    const patch = (update: (m: Extract<Message, { role: 'assistant' }>) => Message) =>
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id && m.role === 'assistant' && m.result ? update(m) : m)),
+      );
+    patch((m) => ({
+      ...m,
+      result: { ...m.result!, parsed: next, clarification: null },
+      refreshing: true,
+      refreshError: undefined,
+    }));
     if (lastResult.current) {
       lastResult.current = { ...lastResult.current, parsed: next, clarification: null };
     }
+    const outcome = await recommendParsed(next);
+    if (!mounted.current) return;
+    if (isFailure(outcome)) {
+      patch((m) => ({ ...m, refreshing: false, refreshError: outcome.message }));
+      return;
+    }
+    patch((m) => ({ ...m, refreshing: false, result: { ...outcome, reply: m.result!.reply } }));
+    lastResult.current = outcome;
   }, []);
 
   const onlyGreeting = messages.length === 1;
@@ -209,16 +224,22 @@ export default function AssistantScreen() {
               source={result.source}
               matchCount={matchCount}
               showQuickReplies={item.id === latestAssistantId && !busy}
-              onEdit={(next) => editCriteria(item.id, next)}
+              onEdit={(next) => void editCriteria(item.id, next)}
               onAnswer={(option) => void send(option)}
               onQuickReply={(text) => void send(text, { withContext: true })}
               onShowResults={() => openResults(p)}
             />
           </View>
+          <Recommendations
+            result={result}
+            refreshing={item.refreshing}
+            refreshError={item.refreshError}
+            onOpen={(productId) => router.push(`/urun/${productId}`)}
+          />
         </View>
       );
     },
-    [colors, openResults, editCriteria, send, busy, latestAssistantId],
+    [colors, openResults, editCriteria, send, busy, latestAssistantId, router],
   );
 
   return (
@@ -301,8 +322,79 @@ export default function AssistantScreen() {
   );
 }
 
+/** Öneri kartları (en fazla 5; kısa liste olduğu için sohbet satırının içinde çizilir). */
+function Recommendations({
+  result,
+  refreshing,
+  refreshError,
+  onOpen,
+}: {
+  result: RecommendResult;
+  refreshing?: boolean;
+  refreshError?: string;
+  onOpen: (productId: string) => void;
+}) {
+  if (refreshing) {
+    return (
+      <View style={styles.recs} accessibilityLiveRegion="polite">
+        <TypingIndicator />
+        <Text variant="caption" color="textMuted">
+          Öneriler yeni ölçütlerle güncelleniyor…
+        </Text>
+      </View>
+    );
+  }
+  if (refreshError) {
+    return (
+      <Text variant="bodySmall" color="danger" accessibilityLiveRegion="polite">
+        ⚠ {refreshError}
+      </Text>
+    );
+  }
+  const p = result.parsed;
+  const ready =
+    result.source !== 'demo' &&
+    !result.clarification &&
+    !result.reply &&
+    (p.category !== null || p.reference_product !== null);
+  if (!ready) return null;
+  if (result.recommendations.length === 0) {
+    return (
+      <Text variant="bodySmall" color="textMuted" accessibilityLiveRegion="polite">
+        {result.cheapest !== null
+          ? 'Bu bütçede ürün bulamadım. Yukarıdan bütçeyi artırmayı deneyebilirsin.'
+          : 'Bu ölçütlere uyan ürün bulamadım. Şartları biraz gevşetmeyi dene.'}
+      </Text>
+    );
+  }
+  return (
+    <View style={styles.recs}>
+      <Text variant="bodySmall" accessibilityRole="header" style={styles.recsTitle}>
+        {result.reference
+          ? `${result.reference.label} yerine bakabileceğin seçenekler:`
+          : 'Senin için seçtiklerim:'}
+      </Text>
+      {result.fallbackUsed ? (
+        <Text variant="caption" color="textMuted">
+          Hızlı sonuç gösteriliyor: açıklamalar şablonla yazıldı.
+        </Text>
+      ) : null}
+      {result.recommendations.map((r) => (
+        <RecommendationCard
+          key={r.product.id}
+          item={r}
+          referenceLabel={result.reference?.label}
+          onOpen={getProduct(r.product.id) ? () => onOpen(r.product.id) : undefined}
+        />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  recs: { gap: spacing.sm, width: '100%' },
+  recsTitle: { fontWeight: '700' },
   list: { padding: spacing.lg, gap: spacing.md },
   bubble: {
     borderRadius: radius.card,

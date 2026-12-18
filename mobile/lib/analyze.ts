@@ -98,7 +98,7 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const strList = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 8) : [];
 
-function readParsed(raw: unknown): Parsed | null {
+export function readParsed(raw: unknown): Parsed | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
   const ref = r.reference_product as Record<string, unknown> | null | undefined;
@@ -120,7 +120,7 @@ function readParsed(raw: unknown): Parsed | null {
   };
 }
 
-function readClarification(raw: unknown): Clarification | null {
+export function readClarification(raw: unknown): Clarification | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.question !== 'string') return null;
@@ -128,7 +128,7 @@ function readClarification(raw: unknown): Clarification | null {
   return { field: r.field, question: r.question, options: strList(r.options).slice(0, 4) };
 }
 
-function readReply(raw: unknown): string | null {
+export function readReply(raw: unknown): string | null {
   return typeof raw === 'string' && raw.trim() ? raw.slice(0, 300) : null;
 }
 
@@ -139,7 +139,7 @@ async function accessToken(): Promise<string | null> {
 }
 
 /** Demo: API adresi tanımlı değilse yalnızca anahtar kelimeye bakan eski demo çözümleyici kullanılır. */
-function analyzeDemo(text: string): AnalyzeResult {
+export function analyzeDemo(text: string): AnalyzeResult {
   const d = demoAnalyze(text);
   return {
     parsed: {
@@ -160,25 +160,24 @@ function analyzeDemo(text: string): AnalyzeResult {
   };
 }
 
-export async function analyzeText(
-  rawText: string,
-  context: Parsed | null,
-): Promise<AnalyzeResult | AnalyzeFailure> {
-  const text = rawText.trim().slice(0, MAX_MESSAGE_LENGTH);
-  if (!API_URL) return analyzeDemo(text);
-
+/** Sunucuya JSON gönderir; hata durumlarını kullanıcıya gösterilecek Türkçe mesaja çevirir. */
+export async function postApi(
+  path: '/v1/analyze' | '/v1/recommend',
+  payload: unknown,
+): Promise<{ body: Record<string, unknown> } | AnalyzeFailure> {
+  if (!API_URL) return { kind: 'server', message: 'Sunucu adresi tanımlı değil.' };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const token = await accessToken();
-    const response = await fetch(`${API_URL}/v1/analyze`, {
+    const response = await fetch(`${API_URL}${path}`, {
       method: 'POST',
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ text, context }),
+      body: JSON.stringify(payload),
     });
     const body: unknown = await response.json().catch(() => null);
 
@@ -200,16 +199,9 @@ export async function analyzeText(
         message: message ?? 'Şu an cevap veremiyorum. Biraz sonra tekrar dene.',
       };
     }
-
-    const parsed = readParsed((body as { parsed?: unknown } | null)?.parsed);
-    if (!parsed) return { kind: 'server', message: 'Cevabı anlayamadım. Biraz sonra tekrar dene.' };
-    const source = (body as { source?: unknown }).source === 'llm' ? 'llm' : 'rules';
-    return {
-      parsed,
-      clarification: readClarification((body as { clarification?: unknown }).clarification),
-      reply: readReply((body as { reply?: unknown }).reply),
-      source,
-    };
+    if (typeof body !== 'object' || body === null)
+      return { kind: 'server', message: 'Cevabı anlayamadım. Biraz sonra tekrar dene.' };
+    return { body: body as Record<string, unknown> };
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError')
       return { kind: 'timeout', message: 'Cevap gecikti. Tekrar dener misin?' };
@@ -220,6 +212,28 @@ export async function analyzeText(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Ortak alanlar (`/analyze` ve `/recommend` cevabında aynı biçimde gelir). */
+export function readAnalyzeFields(body: Record<string, unknown>): AnalyzeResult | AnalyzeFailure {
+  const parsed = readParsed(body.parsed);
+  if (!parsed) return { kind: 'server', message: 'Cevabı anlayamadım. Biraz sonra tekrar dene.' };
+  return {
+    parsed,
+    clarification: readClarification(body.clarification),
+    reply: readReply(body.reply),
+    source: body.source === 'llm' ? 'llm' : 'rules',
+  };
+}
+
+export async function analyzeText(
+  rawText: string,
+  context: Parsed | null,
+): Promise<AnalyzeResult | AnalyzeFailure> {
+  const text = rawText.trim().slice(0, MAX_MESSAGE_LENGTH);
+  if (!API_URL) return analyzeDemo(text);
+  const outcome = await postApi('/v1/analyze', { text, context });
+  return 'kind' in outcome ? outcome : readAnalyzeFields(outcome.body);
 }
 
 export function isFailure(r: AnalyzeResult | AnalyzeFailure): r is AnalyzeFailure {

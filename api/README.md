@@ -1,6 +1,6 @@
 # api/
 
-Yapay zekâ ve ürün analiz servisi: Python 3.14, FastAPI 0.168.0 (`/v1/analyze` Faz 6'da hazır; `/recommend` Faz 7, `/compare` Faz 5).
+Yapay zekâ ve ürün analiz servisi: Python 3.14, FastAPI 0.168.0 (`/v1/analyze` Faz 6, `/v1/recommend` Faz 7'de hazır; `/compare` Faz 5).
 LLM ve Supabase service anahtarları yalnızca burada, ortam değişkeni olarak durur.
 
 ## İlk kurulum (bir kez)
@@ -43,10 +43,15 @@ python -m pytest -q
 ## Yapı
 | Dosya | Görevi |
 |---|---|
-| `app/main.py` | Uç noktalar (`/v1/health`, `/v1/analyze`) |
+| `app/main.py` | Uç noktalar (`/v1/health`, `/v1/analyze`, `/v1/recommend`) |
 | `app/auth.py` | İsteğe bağlı Supabase JWT doğrulaması (kimlik yalnızca token'dan) |
 | `app/ratelimit.py`, `app/cache.py` | Hız sınırı, 10 dk önbellek (bellek içi, tek süreç) |
 | `app/analyze/llm.py` | Claude çağrısı; çıktı şemayla doğrulanır |
 | `app/analyze/rules.py` | LLM'siz yedek analiz (anahtar kelime + bütçe çözümleyici) |
 | `app/analyze/weights.py` | Amaç → özellik ağırlığı (Faz 7 kullanır) |
 | `app/analyze/catalog.py` | `reference_product`'ı katalogda doğrular (yoksa `null`) |
+| `app/recommend/features.py` | Özellik metni → 0–100 puan (işlemci, RAM, pil, kamera…) |
+| `app/recommend/scoring.py` | Uygunluk, F/P ve benzerlik formülleri (`docs/analiz/07-oneri-puani.md`) |
+| `app/recommend/catalog.py` | Adaylar: `recommend_candidates` RPC (tek sorgu, service anahtarıyla) |
+| `app/recommend/explain.py` | Yapılandırılmış gerekçe, şablon cümle, LLM cümlesinin uydurma kontrolü |
+| `app/recommend/service.py` | `/v1/recommend` akışı (10 sn sınırı içinde) |

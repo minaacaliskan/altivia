@@ -12,13 +12,17 @@ from app.cache import TTLCache
 from app.config import API_VERSION, Settings, get_settings
 from app.errors import error_response, install_error_handlers
 from app.ratelimit import enforce_rate_limit
-from app.schemas import AnalyzeRequest, AnalyzeResponse
+from app.recommend.catalog import SupabaseRecommendCatalog
+from app.recommend.explain import LlmExplainer
+from app.recommend.service import RecommendService
+from app.schemas import AnalyzeRequest, AnalyzeResponse, RecommendRequest, RecommendResponse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 MAX_BODY_BYTES = 16 * 1024  # 500 karakterlik metin + bağlam için fazlasıyla yeterli
 
 _service: AnalyzeService | None = None
+_recommend_service: RecommendService | None = None
 
 
 def get_service(settings: Settings = Depends(get_settings)) -> AnalyzeService:
@@ -30,6 +34,20 @@ def get_service(settings: Settings = Depends(get_settings)) -> AnalyzeService:
             cache=TTLCache(settings.cache_ttl_seconds, settings.cache_max_items),
         )
     return _service
+
+
+def get_recommend_service(
+    settings: Settings = Depends(get_settings),
+    analyzer: AnalyzeService = Depends(get_service),
+) -> RecommendService:
+    global _recommend_service
+    if _recommend_service is None:
+        _recommend_service = RecommendService(
+            analyzer=analyzer,
+            catalog=SupabaseRecommendCatalog(settings),
+            explainer=LlmExplainer(settings),
+        )
+    return _recommend_service
 
 
 v1 = APIRouter(prefix="/v1")
@@ -47,6 +65,15 @@ async def analyze(
     service: AnalyzeService = Depends(get_service),
 ) -> AnalyzeResponse:
     return await service.analyze(body)
+
+
+@v1.post("/recommend", response_model=RecommendResponse)
+async def recommend(
+    body: RecommendRequest,
+    _identity: Identity = Depends(enforce_rate_limit),
+    service: RecommendService = Depends(get_recommend_service),
+) -> RecommendResponse:
+    return await service.recommend(body)
 
 
 def create_app() -> FastAPI:
