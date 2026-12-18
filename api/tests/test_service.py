@@ -1,6 +1,7 @@
 """Netleştirme soruları, ağırlıklar, referans ürün doğrulama."""
 
 import asyncio
+import pytest
 
 from app.analyze.rules import analyze_rules
 from app.analyze.service import AnalyzeService, build_clarification, build_chips
@@ -183,3 +184,19 @@ def test_quick_reply_texts_with_context():
     assert analyze(svc, "film için", tv).parsed.purposes == ["film"]
     # Hızlı cevaplar sohbet sayılmaz (selam cevabı gelmez)
     assert analyze(svc, "daha ucuz olsun", base).reply is None
+
+
+# Faz 7 sırasında telefonda bulunan hata: virgülsüz cümlede olumsuzluk tüm amaçlara yayılıyordu.
+@pytest.mark.parametrize(
+    "text, purposes, exclude",
+    [
+        ("ders ve yazılım için 25000 altı laptop oyun oynamıyorum", ["ders", "yazılım"], ["oyun"]),
+        ("ders ve yazilim icin laptop oyun oynamiyorum", ["ders", "yazılım"], ["oyun"]),
+        ("oyun ve film yok, ders için laptop", ["ders"], ["oyun", "film"]),
+        ("oyun oynamıyorum ders için laptop", ["ders"], ["oyun"]),
+    ],
+)
+def test_negation_does_not_leak_to_other_purposes(text, purposes, exclude):
+    result = analyze_rules(text, None)
+    assert result.purposes == purposes
+    assert result.exclude == exclude

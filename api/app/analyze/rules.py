@@ -239,25 +239,49 @@ def _find_category(text: str) -> str | None:
     return _fuzzy_category(text)
 
 
-def _is_negated(text: str, end: int) -> bool:
-    """Eşleşmenin sonundan cümlecik sonuna kadar olumsuzluk sözü var mı?"""
+def _is_negated(text: str, end: int, stop: int | None = None) -> bool:
+    """Eşleşmenin sonundan cümlecik sonuna (ya da `stop`a) kadar olumsuzluk sözü var mı?"""
     clause_end = len(text)
     m = _CLAUSE_SPLIT.search(text, end)
     if m:
         clause_end = m.start()
+    if stop is not None:
+        clause_end = min(clause_end, stop)
+    # "X için ..." → X bir amaçtır; "için"den sonraki olumsuzluk X'e ait değildir.
+    purpose = _PURPOSE_MARK.search(text, end, clause_end)
+    if purpose:
+        clause_end = purpose.start()
     return bool(_NEGATION.search(text[end:clause_end]))
 
 
+# İki etiket arasında yalnızca bağlaç varsa ("oyun ve film yok") olumsuzluk ikisine de aittir.
+_CONNECTOR_ONLY = re.compile(r"^\s*(?:ve|veya|ya da|yada|ile|hem|ne)?\s*$")
+_PURPOSE_MARK = re.compile(r"\b(?:için|icin)\b")
+
+
 def _scan(text: str, patterns: list[tuple[str, str]]) -> tuple[list[str], list[str]]:
-    """(olumlu, olumsuz) etiket listeleri; metindeki geçiş sırasına göre."""
-    found: list[tuple[int, str, bool]] = []
+    """(olumlu, olumsuz) etiket listeleri; metindeki geçiş sırasına göre.
+
+    Olumsuzluk yalnızca kendisinden SONRAKİ ilk etikete kadar aranır. Böylece
+    "ders ve yazılım için laptop, oyun oynamıyorum" cümlesinde yalnızca "oyun" olumsuz olur
+    (eskiden virgülsüz yazınca "ders" ve "yazılım" da olumsuz sanılıyordu).
+    """
+    spans: list[tuple[int, int, str]] = []
     for label, pattern in patterns:
         m = re.search(pattern, text)
         if m:
-            found.append((m.start(), label, _is_negated(text, m.end())))
-    found.sort()
-    positive = [label for _, label, neg in found if not neg]
-    negative = [label for _, label, neg in found if neg]
+            spans.append((m.start(), m.end(), label))
+    spans.sort()
+    negs: list[bool] = [False] * len(spans)
+    for i in range(len(spans) - 1, -1, -1):
+        start, end, _ = spans[i]
+        nxt = spans[i + 1] if i + 1 < len(spans) else None
+        if nxt and nxt[0] >= end and _CONNECTOR_ONLY.match(text[end : nxt[0]]):
+            negs[i] = negs[i + 1]
+        else:
+            negs[i] = _is_negated(text, end, nxt[0] if nxt and nxt[0] >= end else None)
+    positive = [label for (_, _, label), neg in zip(spans, negs) if not neg]
+    negative = [label for (_, _, label), neg in zip(spans, negs) if neg]
     return positive, negative
 
 
