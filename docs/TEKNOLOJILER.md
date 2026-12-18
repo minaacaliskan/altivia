@@ -41,7 +41,7 @@ Teknolojiler proje önerisindeki **"9. Planlanan Teknik Altyapı"** bölümüne 
 | Pydantic | 2.x (FastAPI ile gelir) | Girdi/çıktı doğrulama, LLM JSON çıktısını kontrol |
 | Uvicorn | `fastapi[standard]` ile gelen sürüm | Sunucuyu çalıştırma |
 | Büyük dil modeli API'si | Anthropic Claude API – model `claude-sonnet-5-5` | Doğal dil isteğini yapılandırma ve öneri açıklaması |
-| sentence-transformers + model `intfloat/multilingual-e5-small` (384 boyut) | Faz 7 başında `requirements.txt`'e tam sürümle yazılır | Türkçe ürün metinlerinden vektör (embedding) üretimi → pgvector |
+| fastembed 0.10.0 (ONNX) + model `intfloat/multilingual-e5-small` (384 boyut) | `api/requirements-jobs.txt` (yalnızca arka plan işi; API sunucusu kullanmaz). Faz 7'de sentence-transformers yerine seçildi: PyTorch gerektirmez, kurulum çok daha küçük (18 Aralık 2026, kullanıcı onayıyla) | Türkçe ürün metinlerinden vektör (embedding) üretimi → pgvector (`api/scripts/embed_products.py`) |
 | pytest | güncel kararlı | Servis testleri |
 
 **Neden LLM + kurallı puanlama birlikte?** Proje önerisi gereği puanlama "açıklanabilir ölçütlere dayanır;

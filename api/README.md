@@ -32,6 +32,15 @@ Telefondan (Expo Go) bağlanmak için: `fastapi dev app/main.py --host 0.0.0.0`,
 
 `ANTHROPIC_API_KEY` boşsa servis LLM'siz, **kurallı analizle** çalışır (cevapta `"source": "rules"`).
 
+## Embedding üretimi (arka plan işi, Faz 7)
+Benzer ürün araması için ürün metinlerini vektöre çevirir ve `products.embedding`'e yazar. Kullanıcı isteğinde çalışmaz.
+```bash
+pip install -r requirements-jobs.txt       # bir kez (fastembed + ONNX, PyTorch yok)
+python -m scripts.embed_products           # yalnızca embedding'i olmayan ürünler
+python -m scripts.embed_products --all     # hepsini yeniden üret
+```
+İlk çalıştırmada model (~120 MB) indirilir (`api/.model-cache/`, repoya girmez). Ürün eklenince/değişince tekrar çalıştır.
+
 ## Test
 ```bash
 python -m pytest -q
@@ -55,3 +64,4 @@ python -m pytest -q
 | `app/recommend/catalog.py` | Adaylar: `recommend_candidates` RPC (tek sorgu, service anahtarıyla) |
 | `app/recommend/explain.py` | Yapılandırılmış gerekçe, şablon cümle, LLM cümlesinin uydurma kontrolü |
 | `app/recommend/service.py` | `/v1/recommend` akışı (10 sn sınırı içinde) |
+| `scripts/embed_products.py` | Ürün embedding'leri (multilingual-e5-small) → `products.embedding` |

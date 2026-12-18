@@ -17,3 +17,6 @@ venv/
 # sistem
 .DS_Store
 Thumbs.db
+
+# Embedding modeli önbelleği (api/scripts/embed_products.py indirir)
+api/.model-cache/

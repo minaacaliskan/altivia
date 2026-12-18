@@ -2,12 +2,12 @@
 
 **Amaç:** İhtiyaca uygun ürünleri ve daha uygun fiyatlı alternatifleri açıklanabilir bir puanla bulup gerekçeleriyle sunmak
 (Özellikler 5.2, 5.4; öneri metni 7. bölüm adım 3–5).
-**Süre:** 1.5 hafta · **Durum:** 🟡 Büyük ölçüde tamam (embedding üretimi onay bekliyor; telefonda denenmedi)
+**Süre:** 1.5 hafta · **Durum:** 🟡 Kod tamam · Supabase'e uygulama, embedding çalıştırma ve telefon denemesi bekliyor
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/01-guvenlik.mdc` + `03-kullanici-deneyimi.mdc`
 
 ## TODO – Ürün eşleştirme (adım 3)
 - [x] Faz 6 ölçütlerine göre filtre: kategori + bütçe + zorunlu özellikler
-- [ ] Ürün metinlerinden embedding üret (`multilingual-e5-small`, 384 boyut) → `products.embedding` — **yeni kütüphane gerektiriyor, onay bekliyor** (bkz. notlar)
+- [x] Ürün metinlerinden embedding üret (`multilingual-e5-small`, 384 boyut) → `products.embedding` — `api/scripts/embed_products.py` (fastembed); **Supabase'te henüz çalıştırılmadı**
 - [x] pgvector HNSW indeksi; "iPhone 15'e benzer" gibi isteklerde vektör benzerliğiyle aday bul (RPC hazır; embedding yokken özellik + fiyat benzerliği kullanılır)
 - [x] Ad benzerliği tek başına yeterli sayılmaz: kategori + özellik + fiyat birlikte değerlendirilir
 
@@ -39,7 +39,7 @@
 - [ ] **Tasarım:** Öneri kartları ve rozetler tutarlı; en iyi seçim görsel olarak belirgin — ortak `Badge`/`theme.ts` ile yazıldı; **telefonda, açık/koyu temada denenmedi**
 
 ## Ölçümler ve notlar (gerçek değerler)
-- **Test:** `api/` içinde `python -m pytest -q` → 136 test geçti (102 eski + 34 yeni; Python 3.13 ile koşuldu). Mobil: `tsc --noEmit` ve `expo lint` hatasız.
+- **Test:** `api/` içinde `python -m pytest -q` → 140 test geçti (102 eski + 38 yeni; Python 3.13 ile koşuldu). Mobil: `tsc --noEmit` ve `expo lint` hatasız.
 - **Senaryo "25.000 TL ders laptopu"** ("Öğrenciyim, ders ve yazılım için 25.000 TL'ye kadar laptop, oyun oynamıyorum"):
   Lumen Air 14 (F/P 6,5, kısmi) · Vexa Pro 15 (6,4) · Kora Slim 15 (6,1) · Nova Book 13 (5,8) · Zefir Öğrenci 14 (5,6).
   Hepsi bütçe içinde, oyun yok → ekran kartı hesaba girmiyor. Prototiple ilk 3 aynı, 2. ve 3. yer farklı (gerekçe `07-oneri-puani.md` §6).
@@ -53,9 +53,11 @@
 - **Veritabanı:** `20261218100100_faz7_oneri_adaylari.sql` (RPC) ve `20261218100000_faz7_demo_ozellikler.sql` (demo laptoplara
   ekran kartı, demo telefonlara kamera) yerel PostgreSQL 16 + pgvector 0.6 ile denendi; RPC'nin döndürdüğü satırlar puanlamaya
   verilip aynı sıralama alındı. **Supabase'e henüz uygulanmadı:** `supabase db push` (ya da SQL Editor'de iki dosya sırayla).
-- **Embedding (onay bekliyor):** `multilingual-e5-small` modelini çalıştırmak için yeni bir Python kütüphanesi gerekiyor
-  (seçenek: `fastembed` + ONNX, ~100 MB model indirmesi; ya da `sentence-transformers` + PyTorch, çok daha büyük). Kural gereği onay
-  alınmadan eklenmedi. O zamana kadar benzerlik = özellik + fiyat; vektör gelince RPC otomatik olarak kullanır.
+- **Embedding:** kullanıcı onayıyla `fastembed==0.10.0` eklendi (yalnızca `requirements-jobs.txt`; API sunucusu kullanmaz).
+  Model fastembed listesinde hazır olmadığı için Hugging Face'teki resmî ONNX dosyasıyla tanıtılıyor. Betik sahte model ve sahte
+  veritabanıyla test edildi (4 test → toplam 140); vektör metin biçimi yerel pgvector'de doğrulandı (384 boyut). **Gerçek model burada
+  indirilemedi** (huggingface.co bu ortamdan erişilemiyor) → ilk gerçek çalıştırma kullanıcının bilgisayarında. Embedding yokken
+  benzerlik = özellik + fiyat; vektör gelince RPC otomatik kullanır.
 - **Mobil:** asistan artık tek istekle `/v1/recommend` çağırıyor (analiz + öneri; hız sınırını iki katı harcamasın diye).
   Ölçüt düzeltilince öneriler `parsed` ile yenilenir. "Kamerası iyi olsun" düğmesi "Kamera önemli 📸" oldu. `EXPO_PUBLIC_API_URL`
   boşsa eski demo çözümleyici çalışır ve öneri kartı çıkmaz. **Telefonda henüz denenmedi.**

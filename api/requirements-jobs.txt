@@ -1,0 +1,4 @@
+# Arka plan işleri için ek bağımlılıklar (API sunucusu bunlara ihtiyaç duymaz).
+# Kurulum: pip install -r requirements-jobs.txt
+-r requirements.txt
+fastembed==0.10.0
