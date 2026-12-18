@@ -351,6 +351,13 @@ function Recommendations({
       </Text>
     );
   }
+  if (result.recsError) {
+    return (
+      <Text variant="bodySmall" color="textMuted" accessibilityLiveRegion="polite">
+        ≈ Önerileri şu an getiremedim: {result.recsError}
+      </Text>
+    );
+  }
   const p = result.parsed;
   const ready =
     result.source !== 'demo' &&

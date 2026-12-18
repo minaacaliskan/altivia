@@ -1,5 +1,7 @@
 import {
   analyzeDemo,
+  analyzeText,
+  isFailure,
   isApiConfigured,
   MAX_MESSAGE_LENGTH,
   postApi,
@@ -54,6 +56,8 @@ export type RecommendResult = AnalyzeResult & {
   cheapest: number | null;
   /** LLM yetişmedi / kuralı bozdu → gerekçeler şablonla yazıldı ("Hızlı sonuç gösteriliyor"). */
   fallbackUsed: boolean;
+  /** Öneriler alınamadıysa (ör. ürün listesine ulaşılamadı) kullanıcıya gösterilecek kısa not. */
+  recsError?: string;
 };
 
 // --- Sunucudan gelen veri güvenilmez sayılır: biçimi kontrol edilir, bozuk öneri atlanır -------
@@ -177,7 +181,19 @@ export async function recommendText(
   const text = rawText.trim().slice(0, MAX_MESSAGE_LENGTH);
   if (!isApiConfigured) return demoResult(text);
   const outcome = await postApi('/v1/recommend', { text, context });
-  return 'kind' in outcome ? outcome : readRecommend(outcome.body);
+  if (!('kind' in outcome)) return readRecommend(outcome.body);
+  // Sunucu hatasında (ör. ürün listesine ulaşılamadı) en azından anlaşılan ölçütleri göster.
+  if (outcome.kind !== 'server') return outcome;
+  const analysis = await analyzeText(text, context);
+  if (isFailure(analysis)) return outcome;
+  return {
+    ...analysis,
+    recommendations: [],
+    reference: null,
+    cheapest: null,
+    fallbackUsed: false,
+    recsError: outcome.message,
+  };
 }
 
 /** Kullanıcı ölçütleri düzeltince: çözümleme atlanır (daha hızlı). */
