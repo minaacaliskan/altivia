@@ -22,6 +22,26 @@ const categoryWords: { id: CategoryId; name: string; words: string[] }[] = [
     name: 'Küçük ev aleti',
     words: ['süpürge', 'kahve', 'blender', 'ütü', 'air fryer', 'airfryer'],
   },
+  {
+    id: 'makyaj',
+    name: 'Makyaj',
+    words: ['makyaj', 'ruj', 'fondöten', 'maskara', 'far paleti', 'bb krem', 'allık', 'kapatıcı'],
+  },
+  {
+    id: 'cilt-bakimi',
+    name: 'Cilt bakımı',
+    words: ['cilt bakım', 'nemlendirici', 'güneş krem', 'serum', 'tonik', 'krem'],
+  },
+  {
+    id: 'giyim',
+    name: 'Giyim',
+    words: ['kıyafet', 'tişört', 'gömlek', 'pantolon', 'sweatshirt', 'kaban', 'mont', 'elbise'],
+  },
+  {
+    id: 'ayakkabi',
+    name: 'Ayakkabı',
+    words: ['ayakkabı', 'sneaker', 'bot', 'çizme', 'terlik'],
+  },
 ];
 
 const purposeWords: { purpose: string; words: string[] }[] = [
@@ -50,7 +70,7 @@ export function demoAnalyze(rawMessage: string): DemoAnalysis {
       maxBudget,
       purpose,
       clarifyingQuestion:
-        'Hangi tür ürün arıyorsun? Örneğin laptop, telefon ya da kulaklık yazabilirsin.',
+        'Hangi tür ürün arıyorsun? Örneğin telefon, laptop, makyaj, cilt bakımı, giyim ya da ayakkabı yazabilirsin.',
     };
   }
   return { categoryId: category.id, categoryName: category.name, maxBudget, purpose };

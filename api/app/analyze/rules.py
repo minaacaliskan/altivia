@@ -23,6 +23,30 @@ CATEGORY_PATTERNS: list[tuple[str, str]] = [
         r"süpürge\w*|kahve makine\w*|blender\w*|\bütü\b|ütüs\w*|air ?fryer\w*|fritöz\w*|"
         r"tost makine\w*|kettle\w*|su ısıtıcı\w*|mikser\w*|robot süpürge\w*",
     ),
+    # ---- güzellik (Faz 8). "bb krem" makyajdır; aynı cümlede en önce geçen kategori seçilir.
+    (
+        "makyaj",
+        r"makyaj\w*|\bruj\w*|fondöten\w*|maskara\w*|eyeliner\w*|göz kalem\w*|far palet\w*|göz far\w*|"
+        r"\ballık\w*|kapatıcı\w*|\bpudra\w*|dudak (?:parlatıcı|kalem)\w*|kaş kalem\w*|\bbb krem\w*|"
+        r"\bcc krem\w*|\boje\w*|highlighter\w*|aydınlatıcı\w*|bronzer\w*|primer\w*",
+    ),
+    (
+        "cilt-bakimi",
+        r"cilt bakım\w*|nemlendirici\w*|güneş krem\w*|güneş koruyucu\w*|\bserum\w*|\btonik\w*|"
+        r"yüz temizle\w*|temizleme jel\w*|göz krem\w*|\bpeeling\w*|yüz maske\w*|cilt krem\w*|\bkrem\w*",
+    ),
+    # ---- moda (Faz 8). "mont" kökü "montaj"ı yakalamasın diye tam kelime.
+    (
+        "giyim",
+        r"giyim\w*|kıyafet\w*|\belbise\w*|tişört\w*|t-?shirt\w*|gömlek\w*|pantolon\w*|\bkot\b|"
+        r"\bjean\w*|\betek\b|\beteğ\w*|\bmont\b|\bmontu\b|\bmontlar\w*|ceket\w*|kazak\w*|sweatshirt\w*|"
+        r"hoodie\w*|hırka\w*|\bşort\w*|eşofman\w*|\bkaban\w*|\btayt\w*|\bbluz\w*|\byelek\w*|pijama\w*",
+    ),
+    (
+        "ayakkabi",
+        r"ayakkabı\w*|sneaker\w*|\bbot\b|\bbotu\b|\bbotlar\w*|çizme\w*|terlik\w*|sandalet\w*|"
+        r"\bbabet\w*|topuklu\w*|loafer\w*|krampon\w*",
+    ),
 ]
 
 # Bilinen ürün serisi → kategori (kullanıcı kategori yazmasa da anlaşılır)
@@ -59,6 +83,12 @@ PURPOSE_PATTERNS: list[tuple[str, str]] = [
         "basit",
         r"basit\w*|\bannem\w*|\bbabam\w*|anneanne\w*|babaanne\w*|\bdedem\w*|\bninem\w*|yaşlı\w*",
     ),
+    # ---- güzellik ve moda (Faz 8). Kısa kökler (kış→"kis", dağ→"dag") başka kelimeleri ("kişi", "dağıtım",
+    # "kısa") yakalamasın diye tam kelime yazıldı.
+    ("özel gün", r"özel gün\w*|düğün\w*|\bnişan\w*|\bdavet\w*|mezuniyet\w*|\bparti\w*|gece makyaj\w*|\bbalo\w*"),
+    ("kış", r"\bkış\b|\bkışın\b|kışlık\w*|soğuk hava\w*|soğukta\b"),
+    ("yaz", r"yazlık\w*|\byaz (?:için|ayı|aylarında|tatil\w*)|\byazın\b|\bplaj\w*|sıcak hava\w*|sıcakta\b"),
+    ("yürüyüş", r"yürüyüş\w*|trekking|\bkamp\b|\bkampta\b|kampçılık\w*|\bdağ\b|\bdağda\b|outdoor"),
 ]
 
 MUST_HAVE_PATTERNS: list[tuple[str, str]] = [
@@ -76,6 +106,23 @@ MUST_HAVE_PATTERNS: list[tuple[str, str]] = [
     ("çift sim", r"çift\s*sim\w*"),
     ("dokunmatik ekran", r"dokunmatik\w*"),
     ("harici ekran kartı", r"harici ekran kart\w*|ayrı ekran kart\w*"),
+    # ---- güzellik (Faz 8)
+    ("yağlı cilt", r"yağlı cilt\w*|yağlı cild\w*|cildim yağlı|yağlanan cilt\w*"),
+    ("kuru cilt", r"kuru cilt\w*|kuru cild\w*|cildim kuru"),
+    ("karma cilt", r"karma cilt\w*|karma cild\w*|cildim karma"),
+    ("hassas cilt", r"hassas cilt\w*|hassas cild\w*|cildim hassas"),
+    ("akneye eğilimli", r"\bakne\w*|sivilce\w*"),
+    ("SPF 50", r"\bspf\s*50\+?|\b50\s*spf\b|yüksek koruma\w*"),
+    ("SPF", r"\bspf\b|güneş korumal\w*"),
+    ("vegan", r"\bvegan\w*"),
+    ("parfümsüz", r"parfümsüz\w*|kokusuz\w*"),
+    ("mat", r"\bmat\b|\bmat bitiş\w*"),
+    ("uzun süre kalıcı", r"kalıcı\w*|uzun süre kal\w*"),
+    # ---- moda (Faz 8)
+    ("pamuklu", r"\bpamuk\w*"),
+    ("keten", r"\bketen\w*"),
+    ("yün", r"\byün\b|\byünlü\b|\byünden\b"),
+    ("deri", r"hakiki deri\w*|\bderi\b|\bderiden\b"),
 ]
 
 _NEGATION = re.compile(
@@ -94,7 +141,7 @@ _BUDGET_RE = re.compile(
 _UNIT_AFTER = re.compile(
     r"^\s*(?:gb|tb|mb|inç|inc\b|inch|\"|”|hz|mah\b|wh\b|w\b|watt|mp\b|megapiksel|saat|gün|ay\b|yıl|yaş|"
     r"kg\b|cm\b|mm\b|kişi|adet|nit\b|bit\b|çekirdek|ghz|rpm|litre|lt\b|%|yüzde|taksit|ekran|"
-    r"dakika|dk\b|sn\b|saniye|gram|gr\b)"
+    r"dakika|dk\b|sn\b|saniye|gram|gr\b|ml\b|mililitre|numara|beden|spf|ton\b|renk)"
 )
 _RANGE_BETWEEN = re.compile(r"^\s*(?:-|–|—|ile|ila|ve)\s*$")
 _RANGE_AFTER = re.compile(r"^\s*(?:arası|arasında|arasi|arasinda|aralığında|aralığı)")
@@ -209,6 +256,9 @@ FUZZY_CATEGORY_WORDS: list[tuple[str, str]] = [
     ("laptop", "laptop"), ("laptop", "dizustu"), ("laptop", "notebook"), ("laptop", "bilgisayar"),
     ("telefon", "telefon"), ("kulaklik", "kulaklik"), ("televizyon", "televizyon"),
     ("ev-aleti", "supurge"), ("ev-aleti", "airfryer"), ("ev-aleti", "blender"),
+    ("makyaj", "makyaj"), ("makyaj", "fondoten"), ("makyaj", "maskara"),
+    ("cilt-bakimi", "nemlendirici"), ("giyim", "kiyafet"), ("giyim", "pantolon"), ("giyim", "tisort"),
+    ("ayakkabi", "ayakkabi"),
 ]  # fmt: skip
 FUZZY_MIN_RATIO = 0.85
 FUZZY_MIN_LENGTH = 5
@@ -298,6 +348,28 @@ def _find_reference(text: str) -> str | None:
     return None
 
 
+# Beden ve ayakkabı numarası (Faz 8): "M beden", "beden L", "38 beden", "42 numara", "numaram 41".
+# Ölçüt olarak must_have'e "beden: M" / "numara: 42" biçiminde yazılır; öneride ürünün beden listesiyle karşılaştırılır.
+_LETTER_SIZE = r"(xxs|xs|s|m|l|xl|xxl|xxxl|2xl|3xl)"
+_SIZE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("beden", re.compile(rf"\b{_LETTER_SIZE}\s*beden\w*|\bbeden\w*\s*{_LETTER_SIZE}\b")),
+    ("beden", re.compile(r"\b(3[2-9]|4\d|5[0-6])\s*beden\w*|\bbeden\w*\s*(3[2-9]|4\d|5[0-6])\b")),
+    ("numara", re.compile(r"\b(3[5-9]|4[0-8])(?:[.,]5)?\s*numara\w*|\bnumara\w*\s*(3[5-9]|4[0-8])\b")),
+]
+
+
+def find_sizes(text: str) -> list[str]:
+    out: list[str] = []
+    for kind, pattern in _SIZE_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            value = next(g for g in m.groups() if g)
+            label = f"{kind}: {value.upper()}"
+            if not any(x.startswith(kind + ":") for x in out):
+                out.append(label)
+    return out
+
+
 def _round_budget(value: float) -> float:
     step = 500 if value >= 5000 else 100
     return float(max(step, round(value / step) * step))
@@ -342,6 +414,9 @@ def analyze_rules(raw_text: str, context: ParsedRequest | None = None) -> LlmOut
 
     purposes, purposes_negated = _scan(text, PURPOSE_PATTERNS)
     must_have, must_have_negated = _scan(text, MUST_HAVE_PATTERNS)
+    if "SPF 50" in must_have and "SPF" in must_have:
+        must_have.remove("SPF")  # "SPF 50" zaten SPF'li demek
+    must_have += [x for x in find_sizes(text) if x not in must_have]
     budget_min, budget_max = parse_budget(text)
 
     # "daha ucuz olsun" gibi devam mesajları: önceki bütçeye göre ayarla.

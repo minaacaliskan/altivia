@@ -22,6 +22,14 @@ const examples = [
     text: 'Koşu için 3.000 TL altı kablosuz kulaklık',
     note: 'İhtiyacına uygun ürünleri fiyatla karşılaştırır',
   },
+  {
+    text: 'Yağlı cildim için 600 TL’ye kadar SPF 50 güneş kremi',
+    note: 'Cilt tipini ve istediğin özellikleri dikkate alır',
+  },
+  {
+    text: '42 numara koşu ayakkabısı, 3.500 TL altı',
+    note: 'Numarana uygun olmayan ürünü önermez',
+  },
 ];
 
 // Demo: gerçek fiyat düşüşleri Faz 9'da fiyat takibinden gelecek.

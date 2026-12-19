@@ -23,7 +23,7 @@ Neden 50 (nötr)? Eksik bilgiyi 0 saymak ürünü haksız yere cezalandırır, h
 
 from dataclasses import dataclass, field
 
-from app.analyze.weights import CATEGORY_FEATURES
+from app.analyze.weights import BASE_WEIGHTS, CATEGORY_FEATURES
 from app.recommend.features import SPEC_KEYS, FeatureValue, feature_values
 
 NEUTRAL_SCORE = 50.0
@@ -93,8 +93,9 @@ def suitability(
     features = [f for f in CATEGORY_FEATURES.get(category, []) if f in measurable]
     values = feature_values(category, specs, features)
     if not weights:
-        # Kategori biliniyor ama ağırlık yoksa (amaç yok) tüm özellikler eşit önemde.
-        weights = {f: 1.0 for f in features}
+        # Kategori biliniyor ama ağırlık yoksa (amaç yok) başlangıç ağırlıkları (çoğu 1, bkz. BASE_WEIGHTS).
+        base = BASE_WEIGHTS.get(category, {})
+        weights = {f: base.get(f, 1.0) for f in features}
     total_w = 0.0
     total = 0.0
     missing: list[str] = []
@@ -178,7 +179,8 @@ def catalog_scores(candidates: list[Candidate]) -> dict[str, tuple[float | None,
         all_features = CATEGORY_FEATURES.get(category, [])
         measurable = [f for f in all_features if f in SPEC_KEYS.get(category, {})]
         thin = len(measurable) * 2 < len(all_features)
-        weights = {f: 1.0 for f in measurable}
+        base = BASE_WEIGHTS.get(category, {})
+        weights = {f: base.get(f, 1.0) for f in measurable}
         for s in score_candidates(items, weights):
             if s.suitability is None:
                 out[s.candidate.id] = (None, True)

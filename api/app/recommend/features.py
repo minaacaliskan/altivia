@@ -42,6 +42,33 @@ SPEC_KEYS: dict[str, dict[str, str]] = {
     # Küçük ev aletlerinde türler (süpürge, blender...) birbirinden çok farklı; "1700 W" ile "4000 Pa"
     # karşılaştırılamaz. Bu yüzden özellik puanı üretmiyoruz → puan "kısmi veri" olarak işaretlenir.
     "ev-aleti": {},
+    # ---- Faz 8: güzellik ve moda
+    "makyaj": {
+        "longevity": "Kalıcılık",
+        "shade_range": "Ton sayısı",
+        "water_resistance": "Suya dayanıklı",
+    },
+    "cilt-bakimi": {
+        "actives": "Etken madde",
+        "volume": "Hacim",
+        "spf": "SPF",
+        "derm_tested": "Dermatolojik test",
+        "fragrance_free": "Parfüm",
+    },
+    "giyim": {
+        "fabric": "Kumaş",
+        "fabric_weight": "Gramaj",
+        "easy_care": "Yıkama",
+        "size_range": "Bedenler",
+    },
+    "ayakkabi": {
+        "upper": "Üst malzeme",
+        "sole": "Taban",
+        "cushioning": "Yastıklama",
+        "water_resistance": "Su geçirmezlik",
+        "weight": "Ağırlık",
+        "size_range": "Numaralar",
+    },
 }
 
 # Kullanıcıya gösterilen özellik adları ("Neden bu ürün?" ve dezavantaj metinleri).
@@ -68,6 +95,20 @@ FEATURE_LABELS: dict[str, str] = {
     "ease_of_use": "Kullanım kolaylığı",
     "noise": "Sessizlik",
     "energy": "Enerji verimliliği",
+    "longevity": "Kalıcılık",
+    "shade_range": "Ton seçeneği",
+    "spf": "Güneş koruması",
+    "actives": "Etken maddeler",
+    "volume": "Miktar",
+    "derm_tested": "Dermatolojik test",
+    "fragrance_free": "Parfümsüzlük",
+    "fabric": "Kumaş",
+    "fabric_weight": "Kumaş kalınlığı",
+    "easy_care": "Kolay bakım",
+    "size_range": "Beden seçeneği",
+    "upper": "Üst malzeme",
+    "sole": "Taban",
+    "cushioning": "Yastıklama",
 }
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -230,6 +271,136 @@ def score_refresh(raw: str) -> float | None:
     return 40.0
 
 
+# ------------------------------------------------------------------ Faz 8: güzellik ve moda
+def _yes_no(raw: str) -> float | None:
+    """Evet/Var → 100, Hayır/Yok → 0, anlaşılmazsa None."""
+    text = _norm(raw)
+    if re.search(r"\b(evet|var|su gecirmez|gore-?tex)\b", text):
+        return 100.0
+    if re.search(r"\b(hayir|yok)\b", text):
+        return 0.0
+    return None
+
+
+def score_spf(raw: str) -> float | None:
+    text = _norm(raw)
+    if re.search(r"\b(yok|hayir)\b", text):
+        return 0.0
+    value = _first(raw)
+    return None if value is None else _linear(value, 0, 50)
+
+
+# Bilinen etken maddeler (cilt bakımında): sayısı arttıkça ürün daha "dolu" sayılır. Tek başına kalite değildir;
+# ağırlığı cilt tipine göre değişir (weights.MUST_HAVE_MULTIPLIERS).
+_ACTIVES = (
+    "hyaluronik", "niasinamid", "retinol", "c vitamini", "seramid", "salisilik", "glikolik", "aha", "bha",
+    "peptit", "panthenol", "pantenol", "centella", "cinko", "e vitamini", "squalane", "skualan",
+)  # fmt: skip
+
+
+def score_actives(raw: str) -> float | None:
+    text = _norm(raw)
+    if re.search(r"\b(yok|belirtilmemis)\b", text):
+        return 0.0
+    count = sum(1 for a in _ACTIVES if re.search(rf"\b{a}", text))
+    return {0: 20.0, 1: 60.0, 2: 80.0}.get(count, 100.0)
+
+
+def score_fragrance_free(raw: str) -> float | None:
+    text = _norm(raw)
+    if "parfumsuz" in text or re.search(r"\b(yok|kokusuz)\b", text):
+        return 100.0
+    if "parfum" in text or "kokulu" in text:
+        return 30.0
+    return None
+
+
+_NATURAL_FIBERS = {"pamuk": 1.0, "keten": 1.0, "yun": 1.0, "ipek": 1.0, "kasmir": 1.0, "modal": 0.7, "viskon": 0.6}
+_SYNTHETIC_FIBERS = ("polyester", "naylon", "nylon", "akrilik", "elastan", "likra", "poliamid")
+
+
+def score_fabric(raw: str) -> float | None:
+    """Doğal lif oranı (0–100): "%60 pamuk %40 polyester" → 60. Oran yazmıyorsa tek lif adına bakılır."""
+    text = _norm(raw)
+    parts = re.findall(r"%\s*(\d{1,3})\s*([a-z]+)", text)
+    if parts:
+        total = sum(int(p) for p, _ in parts)
+        if total <= 0:
+            return None
+        natural = sum(int(p) * _NATURAL_FIBERS.get(name, 0.0) for p, name in parts)
+        return _clamp(natural / total * 100)
+    for name, factor in _NATURAL_FIBERS.items():
+        if name in text:
+            return 100.0 * factor
+    if any(s in text for s in _SYNTHETIC_FIBERS):
+        return 15.0
+    return None
+
+
+def score_easy_care(raw: str) -> float | None:
+    text = _norm(raw)
+    if "kuru temizleme" in text:
+        return 15.0
+    if "elde" in text:
+        return 50.0
+    if "makine" in text:
+        return 100.0
+    return None
+
+
+def _size_count(raw: str) -> int | None:
+    """"S, M, L, XL" → 4; "36-45" → 10; "38, 39, 40" → 3."""
+    text = _norm(raw)
+    rng = re.search(r"(\d{2})\s*[-–]\s*(\d{2})", text)
+    if rng:
+        lo, hi = int(rng.group(1)), int(rng.group(2))
+        return hi - lo + 1 if hi >= lo else None
+    tokens = [t for t in re.split(r"[,/;\s]+", text) if t]
+    return len(tokens) or None
+
+
+def score_size_range(raw: str) -> float | None:
+    count = _size_count(raw)
+    return None if count is None else _linear(count, 1, 8)
+
+
+def score_upper(raw: str) -> float | None:
+    text = _norm(raw)
+    if "suni" in text or "sentetik" in text or "pu deri" in text:
+        return 40.0
+    if "deri" in text:
+        return 90.0
+    if "suet" in text or "nubuk" in text:
+        return 80.0
+    if any(w in text for w in ("tekstil", "file", "mesh", "orgu", "kanvas", "kumas")):
+        return 70.0
+    return None
+
+
+def score_sole(raw: str) -> float | None:
+    text = _norm(raw)
+    if "kaucuk" in text or "vibram" in text:
+        return 85.0
+    if "eva" in text:
+        return 70.0
+    if "poliuretan" in text or re.search(r"\bpu\b", text):
+        return 65.0
+    if "termo" in text or "pvc" in text:
+        return 45.0
+    return None
+
+
+def score_cushioning(raw: str) -> float | None:
+    text = _norm(raw)
+    if re.search(r"\byok\b", text):
+        return 10.0
+    if any(w in text for w in ("jel", "air", "boost", "kopuk", "ileri", "gelismis")):
+        return 90.0
+    if re.search(r"\b(var|standart|evet)\b", text):
+        return 60.0
+    return None
+
+
 def score_feature(feature: str, category: str, specs: dict[str, str]) -> float | None:
     """Tek bir özelliğin 0–100 puanı; okunamazsa None."""
     key = SPEC_KEYS.get(category, {}).get(feature)
@@ -263,8 +434,12 @@ def score_feature(feature: str, category: str, specs: dict[str, str]) -> float |
                 return _linear(value, 4, 40)  # saat (tek şarj)
             return _linear(value, 4, 14)  # laptop, saat
         case "weight":
-            kg = _first(raw)
-            return None if kg is None else 100 - _linear(kg, 1.0, 2.6)  # hafif = iyi
+            value = _first(raw)
+            if value is None:
+                return None
+            if category == "ayakkabi":
+                return 100 - _linear(value, 200, 700)  # tek ayakkabı, gram; hafif = iyi
+            return 100 - _linear(value, 1.0, 2.6)  # laptop, kg; hafif = iyi
         case "screen":
             return score_screen(raw, category)
         case "camera":
@@ -278,6 +453,38 @@ def score_feature(feature: str, category: str, specs: dict[str, str]) -> float |
             return score_panel(raw, specs.get("Çözünürlük"))
         case "refresh_rate":
             return score_refresh(raw)
+        case "longevity":
+            hours = _first(raw)
+            return None if hours is None else _linear(hours, 4, 24)
+        case "shade_range":
+            count = _first(raw)
+            return None if count is None else _log(count, 2, 40)
+        case "water_resistance" | "derm_tested":
+            return _yes_no(raw)
+        case "spf":
+            return score_spf(raw)
+        case "actives":
+            return score_actives(raw)
+        case "volume":
+            ml = _first(raw)
+            return None if ml is None else _log(ml, 15, 200)
+        case "fragrance_free":
+            return score_fragrance_free(raw)
+        case "fabric":
+            return score_fabric(raw)
+        case "fabric_weight":
+            gsm = _first(raw)
+            return None if gsm is None else _linear(gsm, 120, 320)
+        case "easy_care":
+            return score_easy_care(raw)
+        case "size_range":
+            return score_size_range(raw)
+        case "upper":
+            return score_upper(raw)
+        case "sole":
+            return score_sole(raw)
+        case "cushioning":
+            return score_cushioning(raw)
     return None
 
 

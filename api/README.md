@@ -72,6 +72,7 @@ python -m pytest -q
 ## Yapı
 | Dosya | Görevi |
 |---|---|
+| `app/categories.py` | Kategori kaydı: desteklenen kategorilerin tek listesi (yeni kategori eklerken buradan başla) |
 | `app/main.py` | Uç noktalar (`/v1/health`, `/v1/analyze`, `/v1/recommend`) |
 | `app/auth.py` | İsteğe bağlı Supabase JWT doğrulaması (kimlik yalnızca token'dan) |
 | `app/ratelimit.py`, `app/cache.py` | Hız sınırı, 10 dk önbellek (bellek içi, tek süreç) |

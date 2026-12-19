@@ -21,6 +21,16 @@
 - [x] Demo veri hiçbir zaman güncel fiyat gibi sunulmaz — `priceStatus()`: demo ya da bilinmiyorsa "Demo veri", asla "Güncel"; demo kaynak canlı mağazaya yazamaz (iş bunu reddeder)
 - [x] Ayarlar ekranında veri kaynakları ve son güncelleme zamanı listesi — Profil → **Veri kaynakları** (`app/kaynaklar.tsx`, `data_sources` görünümü)
 
+## TODO – Çok kategorili genişleme (kullanıcı kararı, 19 Aralık 2026)
+Karar: uygulama yalnızca elektronik değil; makyaj/kozmetik, giyim ve diğer kategoriler için de çalışacak.
+- [x] Kaynak araştırmasına "hangi kategoride veri veriyor" eklendi → `docs/analiz/08-veri-kaynaklari.md` §5 (Amazon TR'de ayrı kozmetik kategorisi yok; en gerçekçi yol satış ortaklığı ağlarının mağaza ürün akışları)
+- [x] Başlangıç kategorileri birlikte seçildi: elektroniğin 5 kategorisi kalıyor + **Makyaj, Cilt bakımı, Giyim, Ayakkabı**
+- [x] Altyapı çok kategorili: tek kategori listesi `api/app/categories.py` (şema, LLM talimatı, netleştirme soruları buradan); tutarlılık testi `tests/test_categories.py`
+- [x] Puan kuralları: 4 kategori için özellik → 0–100 kuralları ve kategoriye özel amaç çarpanları → `docs/analiz/07-oneri-puani.md` §8
+- [x] Asistanın anlayacağı kelimeler: ürün türleri (ruj, fondöten, nemlendirici, tişört, mont, bot…), amaçlar (özel gün, kış, yaz, yürüyüş), cilt tipi, SPF, vegan, parfümsüz, mat, kalıcı, kumaş (pamuk/keten/yün), hakiki deri, beden ("M beden", "38 beden") ve numara ("42 numara")
+- [x] Demo ürünler: 23 ürün, 48 demo fiyat (`20261220100100_faz8_yeni_kategoriler.sql`, tekrar çalıştırılabilir); mobil çevrimdışı demo katalog aynı ürünlerle
+- [x] Mobil: kategori adları/simgeleri (💄 🧴 👕 👟), hızlı cevap düğmeleri, ana sayfada iki yeni örnek istek
+
 ## Teslim çıktısı
 - En az bir izinli kaynaktan gelen gerçek fiyatlar veya kaynak araştırma raporu + demo veriyle çalışan altyapı → **rapor + altyapı** ✓
 
@@ -47,3 +57,7 @@
   doğrudan yazılamaz, gerekirse ayrı bir alan tasarlanmalı. Amazon adaptörü yazılmadı (erişim yok, denenemezdi).
 - **19 Aralık – telefonda deneme (Expo Go, gerçek Supabase):** Profil → Veri kaynakları, ürün detayındaki fiyat rozetleri, açık ve koyu tema kullanıcı tarafından denendi, sorun yok.
 - **Not (kullanıcı ortamı):** bilgisayarda iki kopya var; asıl proje `Documents\altivia\altivia` (`.venv` ve `.env` orada). Dıştaki `Documents\altivia` eski bir kopya.
+- **19 Aralık – çok kategorili genişleme:** `pytest` → **236 test** (52 yeni `tests/test_categories.py`); `tsc` ve `expo lint` hatasız.
+  Senaryolar (demo katalog): "yağlı cildim için 600 TL SPF 50 güneş kremi" → Güneşli SPF 50 Krem; "hassas cildim, parfümsüz nemlendirici" → Kadife Bariyer
+  Krem var, parfümlü tonik yok; "42 numara koşu ayakkabısı 3500 TL altı" → Hızlı Koşu R1 ve Esinti ilk iki, klasik deri ayakkabı yok; "su geçirmez bot kış için"
+  → yalnızca su geçirmez iki ayakkabı. Migration yerel PostgreSQL 16'da iki kez çalıştırıldı (fiyatlar çoğalmadı). **Supabase'e uygulanmadı, telefonda denenmedi.**
