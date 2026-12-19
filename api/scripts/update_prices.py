@@ -8,7 +8,8 @@ Akış (her kaynak için):
   4. Eşleşen fiyatlar YENİ satır olarak eklenir; eski fiyatlar silinmez (fiyat geçmişi).
   5. Tur sonucu `source_runs` ve `stores.last_*` sütunlarına yazılır. Hata olursa eski fiyatlar yerinde kalır ve
      `current_offers.is_stale` onları "güncel olmayabilir" olarak işaretler.
-  6. Fiyat değiştiyse F/P puanları yeniden hesaplanır (scripts.score_products).
+  6. Fiyat değiştiyse F/P puanları yeniden hesaplanır (scripts.score_products) ve fiyat alarmları
+     kontrol edilir (scripts.check_alerts, Faz 9).
 
 Kullanıcı isteği sırasında ÇALIŞMAZ. Zamanlama: README → "Fiyat güncelleme".
 
@@ -324,6 +325,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="en kısa aralığı bekleme (dikkat: istek sınırı)")
     parser.add_argument("--dry-run", action="store_true", help="veritabanına yazma")
     parser.add_argument("--no-score", action="store_true", help="sonra F/P puanlarını yeniden hesaplama")
+    parser.add_argument("--no-alerts", action="store_true", help="sonra fiyat alarmlarını kontrol etme")
     args = parser.parse_args(argv)
 
     settings = get_settings()
@@ -361,6 +363,12 @@ def main(argv: list[str] | None = None) -> int:
 
         log.info("Fiyatlar değişti → F/P puanları yeniden hesaplanıyor")
         score_products.main([])
+    if wrote and not args.dry_run and not args.no_alerts:
+        # Faz 9: yeni fiyatlar hedefin altına düştüyse alarm sahiplerine bildirim gönder
+        from scripts import check_alerts
+
+        log.info("Fiyatlar değişti → fiyat alarmları kontrol ediliyor")
+        check_alerts.main([])
     return worst
 
 

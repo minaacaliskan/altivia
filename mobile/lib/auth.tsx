@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { unregisterPush } from '@/lib/notifications';
 import { friendlyError, isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useTheme, type ThemeMode } from '@/theme/ThemeProvider';
 
@@ -171,8 +172,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Önce bu cihazın push token'ını hesaptan sil: çıkış yapan hesabın bildirimleri bu telefona gelmesin.
+    if (userId) await unregisterPush(userId);
     await supabase?.auth.signOut();
-  }, []);
+  }, [userId]);
 
   /** Auth kullanıcısını silmek service_role ister → mobilde değil, "delete-account" Edge Function'ında yapılır. */
   const deleteAccount = useCallback<AuthValue['deleteAccount']>(async () => {

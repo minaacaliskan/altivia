@@ -61,6 +61,22 @@ schtasks /Create /SC HOURLY /MO 6 /TN "ALTIVIA fiyat guncelleme" /TR "cmd /c cd 
 ```
 Linux/macOS: `crontab -e` → `0 */6 * * * cd /yol/altivia/api && .venv/bin/python -m scripts.update_prices >> fiyat.log 2>&1`
 
+## Fiyat alarmı bildirimleri (arka plan işi, Faz 9)
+Fiyatı hedefin altına düşen alarmlar için telefona **Expo Push** bildirimi gönderir. Kontrol tek SQL sorgusuyla toplu yapılır;
+aynı ürün için 24 saatte en fazla 1 bildirim; eski ("güncel olmayabilir") fiyat bildirim tetiklemez.
+Sunucu kullanıcı tablolarını doğrudan okuyamaz, yalnızca migration `20261221100000`'deki dar fonksiyonları çağırır.
+```bash
+python -m scripts.check_alerts             # bildirimleri gönder
+python -m scripts.check_alerts --dry-run   # yalnızca ayarları kontrol et
+```
+- `update_prices` fiyat yazınca bunu kendisi çalıştırır (`--no-alerts` ile kapatılır). Yine de saatte bir ayrıca çalıştırmak iyi olur:
+  ```powershell
+  schtasks /Create /SC HOURLY /MO 1 /TN "ALTIVIA fiyat alarmi" /TR "cmd /c cd /d C:\yol\altivia\api && .venv\Scripts\python -m scripts.check_alerts >> alarm.log 2>&1"
+  ```
+  Linux/macOS: `15 * * * * cd /yol/altivia/api && .venv/bin/python -m scripts.check_alerts >> alarm.log 2>&1`
+- Expo hesabında "Enhanced push security" açıksa `.env`'e `EXPO_ACCESS_TOKEN` yaz.
+- Telefon tarafı: Android'de Expo Go uzaktan bildirimi desteklemez; geliştirme derlemesi gerekir (bkz. `docs/roadmap/faz-9.md`).
+
 ## Test
 ```bash
 python -m pytest -q
@@ -68,6 +84,7 @@ python -m pytest -q
 - `tests/test_accuracy.py`: 30 Türkçe cümle, kurallı analiz doğruluğu ≥ %90 kapısı
 - `tests/test_llm.py`: şema doğrulama, tekrar deneme, zaman aşımı, prompt enjeksiyonu
 - `tests/test_api.py`: JWT, hız sınırı (dakikada 10), önbellek, hata biçimi
+- `tests/test_alerts.py`: bildirim metni, 100'erli gönderim, ağ hatasında geri alma, geçersiz cihaz token'ı
 
 ## Yapı
 | Dosya | Görevi |
@@ -89,4 +106,5 @@ python -m pytest -q
 | `sources/matching.py` | GTIN / model kodu + marka + varyant eşleştirmesi (emin değilse eşleştirmez) |
 | `sources/feed.py`, `sources/demo.py` | İzinli ürün akışı (CSV/JSON) ve demo adaptörü |
 | `scripts/update_prices.py` | Fiyat güncelleme işi → `offers`, `source_runs`, `stores.last_*` |
+| `scripts/check_alerts.py` | Fiyat alarmı kontrolü → Expo Push (Faz 9) |
 | `scripts/embed_products.py` | Ürün embedding'leri (multilingual-e5-small) → `products.embedding` |

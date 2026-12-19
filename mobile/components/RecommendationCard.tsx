@@ -16,6 +16,10 @@ type Props = {
   referenceLabel?: string | null;
   /** Ürün katalogda (uygulamada) açılabiliyorsa verilir. */
   onOpen?: () => void;
+  /** İncelenen ürünün yerine bu alternatifi seçer (Faz 9 · tasarruf raporu). */
+  onChoose?: () => void;
+  /** Bu alternatif zaten seçildi */
+  chosen?: boolean;
 };
 
 /** F/P 0–100 gelir; uygulamanın geri kalanıyla aynı olsun diye 10 üzerinden gösterilir. */
@@ -32,6 +36,8 @@ export const RecommendationCard = memo(function RecommendationCard({
   item,
   referenceLabel,
   onOpen,
+  onChoose,
+  chosen,
 }: Props) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(item.isBest);
@@ -180,6 +186,19 @@ export const RecommendationCard = memo(function RecommendationCard({
         </View>
       ) : null}
 
+      {onChoose ? (
+        <Button
+          label={chosen ? '✓ Seçildi' : 'Bunu seç'}
+          variant={chosen ? 'ghost' : 'primary'}
+          disabled={chosen}
+          onPress={onChoose}
+          accessibilityHint={
+            referenceLabel
+              ? `${referenceLabel} yerine bunu seçer, favorilere ekler ve tasarruf raporuna yazar`
+              : 'Favorilere ekler ve tasarruf raporuna yazar'
+          }
+        />
+      ) : null}
       {onOpen ? <Button label="Ürünü incele" variant="ghost" onPress={onOpen} /> : null}
     </View>
   );
