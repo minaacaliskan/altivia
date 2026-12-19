@@ -81,4 +81,7 @@
   puanları değil, formülle hesaplanan genel F/P puanını gösteriyor (katalog, ürün detayı, karşılaştırma, sonuçlar, arama sıralaması).
   Puan `api/scripts/score_products.py` ile sunucuda hesaplanıp `products.fp_score`'a yazılır (migration `20261219100100_fp_puani.sql`
   demo değerleri içerir). Küçük ev aletlerinde puan yok ("Puan yok" yazar); kulaklıkta "kısmi". Sayılar prototipten düşük çıkar
-  (ör. Lumen Air 14: 8,7 → 5,9) çünkü ölçek mutlak. **Telefonda denenmeli.**
+  (ör. Lumen Air 14: 8,7 → 5,9) çünkü ölçek mutlak. Telefonda denendi ✓ (F/P sıralaması, ürün puanı, "Puan yok").
+- **19 Aralık – mobil uygulama Supabase'e bağlandı:** `mobile/.env`'de Supabase adresi ve publishable anahtar yoktu; uygulama arama ve
+  katalogda telefondaki demo veriyle çalışıyordu. Artık gerçek veritabanından okuyor (yalnızca publishable anahtar; gizli anahtar mobile
+  girmez). Görülen küçük hata: aramada "Lima Lima X5" (marka iki kez) → düzeltildi.

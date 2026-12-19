@@ -51,7 +51,7 @@
   - [ ] Yönlendirme: Redirect URLs'teki `exp://**` Expo Go adresiyle (ör. `exp://172.20.10.2:8081/--/sifre-yenile`) eşleşmedi, mail `localhost:3000`'e gitti. Adresi birebir ekleyip dene; ekranda geliştirici notu olarak görünür (`__DEV__`).
   - [ ] Özel SMTP (ör. Resend): saatte birkaç mail sınırı ve "yalnızca proje ekibine" kısıtı için; yayından önce şart
   - [ ] Yayından önce (Faz 10) "Confirm email" aç
-  - [x] Çevrimdışı algılama (`@react-native-community/netinfo` 12.0.1, kullanıcı onayıyla, 19 Aralık 2026): üstte "Çevrimdışısın" şeridi; asistan istek atmadan haber veriyor; arama hata ekranı çevrimdışıyken farklı mesaj gösteriyor. **Telefonda uçak moduyla denenmeli.**
+  - [x] Çevrimdışı algılama (`@react-native-community/netinfo` 12.0.1, kullanıcı onayıyla, 19 Aralık 2026): üstte "Çevrimdışısın" şeridi; asistan istek atmadan haber veriyor; arama hata ekranı çevrimdışıyken farklı mesaj gösteriyor. Telefonda uçak moduyla denendi ✓ (19 Aralık).
   - [ ] Süre ölçümleri (açılış, katalog yükleme) saniye olarak – Faz 10 test planına
 
 ## Teslim çıktısı
