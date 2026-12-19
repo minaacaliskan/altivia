@@ -158,3 +158,30 @@ def similarity(ref: Scored, other: Scored) -> float:
     if vec is not None:
         sim = SIM_VECTOR_WEIGHT * max(0.0, min(1.0, vec)) + (1 - SIM_VECTOR_WEIGHT) * sim
     return round(max(0.0, min(1.0, sim)), 2)
+
+
+def catalog_scores(candidates: list[Candidate]) -> dict[str, tuple[float | None, bool]]:
+    """Katalog/arama için genel F/P puanı (0–10, tek ondalık) ve "kısmi veri" işareti.
+
+    Kullanıcı amacı bilinmediği için tüm ölçülebilir özellikler eşit ağırlıktadır (öneri ekranındaki
+    kişiye özel puandan farklıdır). Aynı kategori içinde hesaplanır; farklı kategoriler karşılaştırılmaz.
+    - Özellik puanı hiç yoksa (ör. küçük ev aletleri) F/P verilmez (None): farklı türdeki ürünleri
+      (süpürge / kahve makinesi) yalnızca fiyatla kıyaslamak yanıltıcı olur.
+    - Kategorinin özelliklerinin yarısından azı katalogda ölçülebiliyorsa puan "kısmi" sayılır
+      (ör. kulaklıkta yalnızca pil ve gürültü engelleme var; ses kalitesi yok).
+    """
+    out: dict[str, tuple[float | None, bool]] = {}
+    by_category: dict[str, list[Candidate]] = {}
+    for c in candidates:
+        by_category.setdefault(c.category_id, []).append(c)
+    for category, items in by_category.items():
+        all_features = CATEGORY_FEATURES.get(category, [])
+        measurable = [f for f in all_features if f in SPEC_KEYS.get(category, {})]
+        thin = len(measurable) * 2 < len(all_features)
+        weights = {f: 1.0 for f in measurable}
+        for s in score_candidates(items, weights):
+            if s.suitability is None:
+                out[s.candidate.id] = (None, True)
+            else:
+                out[s.candidate.id] = (round(s.fp / 10, 1), s.partial or thin)
+    return out

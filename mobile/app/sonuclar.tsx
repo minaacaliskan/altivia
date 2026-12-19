@@ -10,7 +10,7 @@ import { Screen } from '@/components/Screen';
 import { Skeleton } from '@/components/Skeleton';
 import { Text } from '@/components/Text';
 import { useAppState } from '@/lib/AppState';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, fpText } from '@/lib/format';
 import { filterProducts, getCategory, lowestOffer } from '@/lib/products';
 import type { CategoryId, Product } from '@/mocks/products';
 import { spacing } from '@/theme/theme';
@@ -52,11 +52,14 @@ export default function ResultsScreen() {
     (product: Product, index: number): string => {
       const best = lowestOffer(product).price;
       const parts: string[] = [];
-      if (index === 0)
-        parts.push(`Listenin en iyi fiyat/performansı (${product.score.toFixed(1)}).`);
+      const fp = fpText(product.score, product.scorePartial);
+      if (index === 0 && fp) parts.push(`Listenin en iyi fiyat/performansı (${fp}).`);
       if (maxBudget && best <= maxBudget)
         parts.push(`Bütçenin ${formatPrice(maxBudget - best)} altında.`);
-      if (parts.length === 0) parts.push(`Fiyat/performans puanı ${product.score.toFixed(1)}.`);
+      if (parts.length === 0)
+        parts.push(
+          fp ? `Fiyat/performans puanı ${fp}.` : 'F/P puanı için özellik bilgisi yetersiz.',
+        );
       return parts.join(' ');
     },
     [maxBudget],

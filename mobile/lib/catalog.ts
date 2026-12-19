@@ -1,6 +1,5 @@
 import {
   categories as mockCategories,
-  products as mockProducts,
   type Category,
   type CategoryId,
   type Offer,
@@ -20,6 +19,8 @@ type ProductRow = {
   summary: string | null;
   specs: Record<string, string> | null;
   is_demo: boolean;
+  fp_score: number | string | null;
+  fp_partial: boolean | null;
 };
 type OfferRow = {
   product_id: string;
@@ -47,9 +48,6 @@ function withTimeout<T>(promise: PromiseLike<T>): Promise<T> {
   });
 }
 
-/** Veritabanında F/P puanı henüz yok (Faz 7); o zamana kadar aynı adlı demo ürünün puanı kullanılır. */
-const mockScoreByName = new Map(mockProducts.map((p) => [p.name, p.score]));
-
 /**
  * Katalogu Supabase'ten çeker: yalnızca gereken sütunlar, 20'şer sayfa.
  * Ürün + fiyatlar 2 sorguda gelir (ürün başına ayrı sorgu yok).
@@ -72,7 +70,7 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
     const res = await withTimeout(
       db
         .from('products')
-        .select('id,category_id,brand,model_name,variant,summary,specs,is_demo')
+        .select('id,category_id,brand,model_name,variant,summary,specs,is_demo,fp_score,fp_partial')
         .order('model_name')
         .order('id')
         .range(from, from + PAGE_SIZE - 1),
@@ -111,7 +109,9 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
       categoryId: r.category_id as CategoryId,
       summary: r.summary ?? '',
       specs: r.specs ?? {},
-      score: mockScoreByName.get(r.model_name) ?? 0,
+      // Puan sunucuda formülle hesaplanır (api/scripts/score_products.py); yoksa gösterilmez.
+      score: r.fp_score === null || r.fp_score === undefined ? null : Number(r.fp_score),
+      scorePartial: r.fp_partial === true,
       offers: offersByProduct.get(r.id) as Offer[],
       isDemo: r.is_demo,
     }));

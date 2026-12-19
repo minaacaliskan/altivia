@@ -7,12 +7,13 @@ const TIMEOUT_MS = 5000;
 /** Arama kutusuna en fazla bu kadar karakter yazılır (güvenlik kuralı: girdi sınırlı). */
 export const MAX_QUERY_LENGTH = 100;
 
-export type SortKey = 'price_asc' | 'price_desc' | 'name';
+export type SortKey = 'price_asc' | 'price_desc' | 'name' | 'fp';
 
 export const sortLabels: Record<SortKey, string> = {
   price_asc: 'Fiyat: düşükten yükseğe',
   price_desc: 'Fiyat: yüksekten düşüğe',
   name: 'Ada göre (A–Z)',
+  fp: 'F/P: en iyiden başla',
 };
 
 export type SearchParams = {
@@ -149,6 +150,10 @@ function searchDemo(params: SearchParams, page: number): SearchPage {
       return words.every((w) => haystack.includes(w));
     })
     .sort((a, b) => {
+      if (params.sort === 'fp') {
+        const d = (b.score ?? -1) - (a.score ?? -1);
+        return d !== 0 ? d : lowestOffer(a).price - lowestOffer(b).price;
+      }
       if (params.sort === 'name') return a.name.localeCompare(b.name, 'tr-TR');
       const diff = lowestOffer(a).price - lowestOffer(b).price;
       return params.sort === 'price_desc' ? -diff : diff;

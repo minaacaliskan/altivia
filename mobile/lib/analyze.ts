@@ -2,6 +2,7 @@ import { demoAnalyze, MAX_MESSAGE_LENGTH } from '@/lib/demoAnalyze';
 import { formatPrice } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { CategoryId } from '@/mocks/products';
+import { isOffline } from '@/lib/network';
 
 export { MAX_MESSAGE_LENGTH };
 
@@ -166,6 +167,11 @@ export async function postApi(
   payload: unknown,
 ): Promise<{ body: Record<string, unknown> } | AnalyzeFailure> {
   if (!API_URL) return { kind: 'server', message: 'Sunucu adresi tanımlı değil.' };
+  if (await isOffline())
+    return {
+      kind: 'offline',
+      message: 'İnternete bağlı değilsin. Bağlantın gelince tekrar dene.',
+    };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {

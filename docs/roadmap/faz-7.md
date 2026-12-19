@@ -77,3 +77,8 @@
   `pip install` başarısız oldu). Seçenekler: onnxruntime 3.14 desteği çıkınca aynı komutu çalıştırmak ya da yalnızca bu iş için ayrı bir
   Python 3.13 ortamı kurmak. O zamana kadar benzerlik özellik + fiyattan hesaplanır; uygulama etkilenmez.
 - **Güvenlik notu:** kurulum sırasında bir Supabase secret key ekran görüntüsünde göründü; anahtar Supabase'te silinip yenisi oluşturuldu.
+- **19 Aralık – kapanış işleri:** Faz 5'ten devredilen F/P sıralaması yapıldı. Mobil uygulama artık prototipteki elle yazılmış
+  puanları değil, formülle hesaplanan genel F/P puanını gösteriyor (katalog, ürün detayı, karşılaştırma, sonuçlar, arama sıralaması).
+  Puan `api/scripts/score_products.py` ile sunucuda hesaplanıp `products.fp_score`'a yazılır (migration `20261219100100_fp_puani.sql`
+  demo değerleri içerir). Küçük ev aletlerinde puan yok ("Puan yok" yazar); kulaklıkta "kısmi". Sayılar prototipten düşük çıkar
+  (ör. Lumen Air 14: 8,7 → 5,9) çünkü ölçek mutlak. **Telefonda denenmeli.**

@@ -10,7 +10,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useAppState } from '@/lib/AppState';
 import { buildRows, prosAndCons } from '@/lib/compare';
-import { formatAge, formatPrice } from '@/lib/format';
+import { formatAge, formatPrice, fpText } from '@/lib/format';
 import { getCategory, getProduct, lowestOffer } from '@/lib/products';
 import type { Product } from '@/mocks/products';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -73,7 +73,10 @@ export default function CompareScreen() {
   }
 
   const cheapest = items.reduce((a, b) => (lowestOffer(a).price <= lowestOffer(b).price ? a : b));
-  const topScore = items.reduce((a, b) => (a.score >= b.score ? a : b));
+  const scored = items.filter((p) => p.score !== null);
+  const topScore = scored.length
+    ? scored.reduce((a, b) => ((a.score ?? 0) >= (b.score ?? 0) ? a : b))
+    : null;
 
   return (
     <Screen title="Karşılaştır" hasTabBar>
@@ -164,13 +167,20 @@ export default function CompareScreen() {
           </Text>
           <DemoBadge />
         </View>
-        <Text>
-          En iyi fiyat/performans <Text style={{ fontWeight: '700' }}>{topScore.name}</Text> (
-          {topScore.score.toFixed(1)}).
-          {cheapest.id !== topScore.id
-            ? ` ${cheapest.name}, ${formatPrice(lowestOffer(topScore).price - lowestOffer(cheapest).price)} daha ucuz ama puanı daha düşük.`
-            : ' Aynı zamanda en ucuz seçenek.'}
-        </Text>
+        {topScore ? (
+          <Text>
+            En iyi fiyat/performans <Text style={{ fontWeight: '700' }}>{topScore.name}</Text> (
+            {fpText(topScore.score, topScore.scorePartial)}).
+            {cheapest.id !== topScore.id
+              ? ` ${cheapest.name}, ${formatPrice(lowestOffer(topScore).price - lowestOffer(cheapest).price)} daha ucuz ama puanı daha düşük.`
+              : ' Aynı zamanda en ucuz seçenek.'}
+          </Text>
+        ) : (
+          <Text>
+            Bu ürünlerin F/P puanı yok (özellik bilgisi yetersiz). En ucuz seçenek{' '}
+            <Text style={{ fontWeight: '700' }}>{cheapest.name}</Text>.
+          </Text>
+        )}
       </Card>
     </Screen>
   );
