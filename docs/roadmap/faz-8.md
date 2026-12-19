@@ -60,4 +60,4 @@ Karar: uygulama yalnızca elektronik değil; makyaj/kozmetik, giyim ve diğer ka
 - **19 Aralık – çok kategorili genişleme:** `pytest` → **236 test** (52 yeni `tests/test_categories.py`); `tsc` ve `expo lint` hatasız.
   Senaryolar (demo katalog): "yağlı cildim için 600 TL SPF 50 güneş kremi" → Güneşli SPF 50 Krem; "hassas cildim, parfümsüz nemlendirici" → Kadife Bariyer
   Krem var, parfümlü tonik yok; "42 numara koşu ayakkabısı 3500 TL altı" → Hızlı Koşu R1 ve Esinti ilk iki, klasik deri ayakkabı yok; "su geçirmez bot kış için"
-  → yalnızca su geçirmez iki ayakkabı. Migration yerel PostgreSQL 16'da iki kez çalıştırıldı (fiyatlar çoğalmadı). **Supabase'e uygulanmadı, telefonda denenmedi.**
+  → yalnızca su geçirmez iki ayakkabı. Migration yerel PostgreSQL 16'da iki kez çalıştırıldı (fiyatlar çoğalmadı). Aynı gün Supabase SQL Editor'den uygulandı ✓ ve telefonda (Expo Go, gerçek Supabase) yeni kategoriler ve örnek istekler kullanıcı tarafından denendi ✓.
