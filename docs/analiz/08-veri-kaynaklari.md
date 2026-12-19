@@ -82,4 +82,30 @@ kod değişmeden takılabilecek altyapı hazırlanır (`api/sources/`).
 - [Teknosa Paylaş Kazan](https://www.teknosa.com/paylas-kazan)
 - [MediaMarkt Türkiye site özeti (llms.txt)](https://mediamarkt.com.tr/llms.txt)
 
+## 5. Ek: Hangi kaynak hangi kategoride veri veriyor? (çok kategorili karar için)
+
+Karar: ALTIVIA yalnızca elektronik için değil; kozmetik/makyaj, giyim ve diğer kategoriler için de çalışacak.
+Bu yüzden her kaynağın **hangi kategorilerde** veri verdiğine ayrıca bakıldı (19 Aralık 2026).
+
+| Kaynak | Veri veriyor mu? | Kapsadığı kategoriler | Not |
+|---|---|---|---|
+| **Amazon TR – Creators API** | ⏳ Erişim şartlı (bkz. §2) | 13 arama kategorisi: Tüm Kategoriler, Bebek, Kitaplar, Bilgisayarlar, Elektronik, Diğer Her Şey, **Moda**, Ev ve Mutfak, Ofis Ürünleri, Spor, Yapı Market, Oyuncaklar ve Oyunlar, PC ve Video Oyunları | Türkiye listesinde ayrı bir **"Güzellik/Kozmetik" kategorisi yok**; kozmetik ürünleri ancak "Tüm Kategoriler" ya da "Diğer Her Şey" araması ile gelir. Yanıtta fiyat (`offersV2`) ve küresel ürün kimlikleri (`externalIds`, barkod için) var. |
+| **Satış ortaklığı ağları (ör. Admitad)** | ✅ Ağ ve mağaza kabul ederse | Ağdaki **mağazanın** sattığı her şey (moda, kozmetik, elektronik…) | Mağaza ürün akışı yüklediyse yayıncı (ALTIVIA) indirebilir: YML/XML, Google Merchant veya CSV; fiyat, link, kategori zorunlu, barkod isteğe bağlı; ağda 6 saatte bir güncellenir. Hangi Türk mağazalarının akış verdiği ancak ağa üye olunca görülür. **En gerçekçi çok kategorili yol bu.** |
+| **Boyner** | ❓ | Moda | Bir ağda Türkiye için tıklama başı kampanya listelenmiş; ürün akışından söz edilmiyor, durumu belirsiz. |
+| **Watsons, Gratis (kozmetik)** | ❌ Bulunamadı | Kozmetik | Bulunan Watsons programları Malezya/Endonezya/Hong Kong için; Türkiye programı ve ürün akışı bulunamadı. |
+| Trendyol, Hepsiburada, n11, Teknosa | ❌ (bkz. §1) | Her kategori satıyorlar | Ama üçüncü tarafa veri vermiyorlar; programlar yalnızca link. |
+| MediaMarkt | ❌ | Elektronik | — |
+
+**Çıkan sonuç:**
+1. Kategori seçimi bir kaynağa bağlı kalmamalı: veri altyapısı baştan **çok kategorili** kurulur (kategori + kategoriye özel özellik şeması).
+2. Canlı veri gelirse en olası yollar: (a) bir satış ortaklığı ağındaki mağazaların ürün akışı — kategori mağazaya bağlı; (b) Amazon TR — moda ve elektronik iyi, kozmetik zayıf.
+3. Kozmetik ve giyimde **barkod** önemli: giyimde aynı modelin her beden/renk varyantının ayrı barkodu olur; eşleştirme bu yüzden varyant (beden, renk, hacim/ml) düzeyinde yapılmalı.
+
+Ek kaynaklar:
+- [Amazon Creators API – Türkiye yerel ayarı (kategori listesi)](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/locale-reference/turkey)
+- [Amazon Creators API – SearchItems](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/api-reference/operations/search-items)
+- [Admitad – ürün akışı nedir, nasıl yüklenir](https://support.mitgo.com/hc/en-us/articles/4405920538897)
+- [Boyner satış ortaklığı kampanyası (Cuelinks)](https://www.cuelinks.com/campaigns/boyner-affiliate-program)
+- [Watsons satış ortaklığı programları (Cuelinks)](https://www.cuelinks.com/campaigns/watsons-affiliate-program)
+
 > Not: şartlar değişebilir. Bir kaynağı açmadan önce o günkü kullanım şartlarını tekrar oku ve tarihini `api/sources.json`'a yaz.
