@@ -2,12 +2,12 @@
 
 **Amaç:** İhtiyaca uygun ürünleri ve daha uygun fiyatlı alternatifleri açıklanabilir bir puanla bulup gerekçeleriyle sunmak
 (Özellikler 5.2, 5.4; öneri metni 7. bölüm adım 3–5).
-**Süre:** 1.5 hafta · **Durum:** 🟡 Kod tamam · Supabase'e uygulama, embedding çalıştırma ve telefon denemesi bekliyor
+**Süre:** 1.5 hafta · **Durum:** ✅ Tamam (19 Aralık 2026) · tek açık iş: embedding'leri üretmek (Python 3.14 uyumu bekleniyor, notlara bak)
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/01-guvenlik.mdc` + `03-kullanici-deneyimi.mdc`
 
 ## TODO – Ürün eşleştirme (adım 3)
 - [x] Faz 6 ölçütlerine göre filtre: kategori + bütçe + zorunlu özellikler
-- [x] Ürün metinlerinden embedding üret (`multilingual-e5-small`, 384 boyut) → `products.embedding` — `api/scripts/embed_products.py` (fastembed); **Supabase'te henüz çalıştırılmadı**
+- [ ] Ürün metinlerinden embedding üret (`multilingual-e5-small`, 384 boyut) → `products.embedding` — betik hazır (`api/scripts/embed_products.py`, fastembed), **çalıştırılamadı:** `onnxruntime` henüz Python 3.14 için yok
 - [x] pgvector HNSW indeksi; "iPhone 15'e benzer" gibi isteklerde vektör benzerliğiyle aday bul (RPC hazır; embedding yokken özellik + fiyat benzerliği kullanılır)
 - [x] Ad benzerliği tek başına yeterli sayılmaz: kategori + özellik + fiyat birlikte değerlendirilir
 
@@ -35,8 +35,8 @@
 ## 4 İlke Kontrolü
 - [x] **Güvenlik:** Açıklamadaki ürün/fiyat bilgileri veritabanıyla eşleşiyor (uydurma kontrolü testi) — sahte LLM ile test edildi; **gerçek Claude ile denenmedi**
 - [ ] **Performans:** Öneri < 6 sn; vektör araması indeksli — kurallı yol ≈ 2–5 ms ✓, RPC HNSW'li ✓; **LLM'li yol ve gerçek Supabase üzerinden süre ölçülmedi**
-- [x] **UX:** Her öneri gerekçeli; puanın nasıl hesaplandığı "?" ile açıklanıyor (telefonda henüz görülmedi)
-- [ ] **Tasarım:** Öneri kartları ve rozetler tutarlı; en iyi seçim görsel olarak belirgin — ortak `Badge`/`theme.ts` ile yazıldı; **telefonda, açık/koyu temada denenmedi**
+- [x] **UX:** Her öneri gerekçeli; puanın nasıl hesaplandığı "?" ile açıklanıyor (telefonda denendi ✓)
+- [x] **Tasarım:** Öneri kartları ve rozetler tutarlı; en iyi seçim görsel olarak belirgin — ortak `Badge`/`theme.ts`; telefonda koyu temada denendi (açık tema ayrıca bakılmadı)
 
 ## Ölçümler ve notlar (gerçek değerler)
 - **Test:** `api/` içinde `python -m pytest -q` → 140 test geçti (102 eski + 38 yeni; Python 3.13 ile koşuldu). Mobil: `tsc --noEmit` ve `expo lint` hatasız.
@@ -68,3 +68,12 @@
   (`permission denied for view current_offers`). `20261219100000_servis_rolu_izinleri.sql` yalnızca katalog tablolarına okuma ve
   `products.embedding` sütununa yazma izni verir; kullanıcı tablolarına izin vermez. Yerel PostgreSQL'de hata önce tekrar üretildi,
   sonra izinle düzeldiği doğrulandı.
+- **19 Aralık – telefonda deneme (iPhone, Expo Go, gerçek Supabase):** ders laptopu senaryosunda öneri kartları ve "En mantıklı seçim" geldi;
+  "?" açıklaması, "Neden bu ürün?", "Kamera önemli 📸" ve "Daha ucuz olsun" düğmeleri kullanıcı tarafından denendi ve çalıştı.
+  Yol boyunca bulunan ve düzeltilen hatalar: virgülsüz cümlede olumsuzluğun tüm amaçlara yayılması, yeni `sb_secret` anahtarlarının
+  Bearer olarak gönderilmesi, service_role okuma izni eksikliği. Migration'lar SQL Editor'den elle uygulandı (`create or replace` ile
+  tekrar çalıştırılabilir).
+- **Embedding açık iş:** `fastembed`'in bağımlılığı `onnxruntime` Python 3.14 için paket yayımlamamış (kullanıcının bilgisayarında
+  `pip install` başarısız oldu). Seçenekler: onnxruntime 3.14 desteği çıkınca aynı komutu çalıştırmak ya da yalnızca bu iş için ayrı bir
+  Python 3.13 ortamı kurmak. O zamana kadar benzerlik özellik + fiyattan hesaplanır; uygulama etkilenmez.
+- **Güvenlik notu:** kurulum sırasında bir Supabase secret key ekran görüntüsünde göründü; anahtar Supabase'te silinip yenisi oluşturuldu.

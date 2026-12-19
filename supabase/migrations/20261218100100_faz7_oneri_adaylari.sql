@@ -7,7 +7,7 @@
 
 -- Vektör araması için: benzerlik sorgusunda HNSW indeksi kullanılsın diye en yakın adaylar
 -- ayrı bir CTE'de "order by mesafe limit" kalıbıyla seçilir.
-create function public.recommend_candidates(
+create or replace function public.recommend_candidates(
   p_category  text    default null,
   p_min_price numeric default null,
   p_max_price numeric default null,
