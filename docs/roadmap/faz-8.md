@@ -4,6 +4,17 @@
 **Süre:** 1.5 hafta · **Durum:** ⬜ Yapılacak
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/01-guvenlik.mdc` + `02-performans-hiz.mdc`
 
+## Faz 7'den devralınan kararlar (19 Aralık 2026, kullanıcıyla konuşuldu)
+- **Kategori genişletme bu fazla birlikte planlanır.** Kullanıcı uygulamanın yalnızca elektronik değil, **makyaj/kozmetik, kıyafet ve
+  "her şey"** için çalışmasını istiyor. Karar: önce Faz 8 kaynak araştırması (hangi izinli kaynak hangi kategoride veri veriyor),
+  sonra rapora bakıp başlangıç kategorileri birlikte seçilir, veri altyapısı baştan **çok kategorili** kurulur, en son seçilen
+  kategoriler için puan kuralları ve asistanın anlayacağı kelimeler eklenir.
+- Kategori fikirleri (karar verilmedi): makyaj/kozmetik (cilt tipi, ton, içerik — parfümsüz/vegan, ml/gram başına fiyat, "muadil"),
+  kıyafet (beden, kumaş, kalıp, mevsim). Ayakkabı, ev, spor, kitap sonra.
+- Şu anki kategoriler koda gömülü (`api/app/analyze/weights.py`, `rules.py`, `recommend/features.py`, mobil `mocks/products.ts`);
+  yeni kategori eklemeyi kolaylaştırmak için veritabanından okunur hâle getirmek gündemde.
+- Kaynak tablosuna her site için **kategori kapsamı** sütunu eklenir.
+
 ## TODO – Kaynak araştırması
 - [ ] Trendyol, Hepsiburada, Amazon Türkiye, n11, MediaMarkt, Teknosa için tablo: resmî API / satış ortaklığı programı / ürün veri akışı var mı, şartlar, ücret, istek sınırı
 - [ ] Kullanım şartlarını oku; **izin verilmeyen kazıma (scraping) yapılmaz**
