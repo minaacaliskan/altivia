@@ -64,3 +64,7 @@
 - **Bilinen sınırlar:** zorunlu özellik süzgeci yalnızca tanıdığı ifadelerde çalışır (kablosuz, bluetooth, gürültü engelleme, 5G, OLED,
   AMOLED, 4K, SSD); tanımadığı istekte ürün elenmez. Kulaklık ve TV'de katalogda az özellik olduğu için puanlar çoğunlukla "kısmi".
   Demo satıcı bağlantıları gerçek olmadığı için kartta "satıcıya git" düğmesi yok; "Ürünü incele" yalnızca ürün uygulamada varsa çıkar.
+- **19 Aralık – Supabase'te bulunan sorun:** sunucu anahtarı (service_role) katalog görünümünü okuyamıyordu
+  (`permission denied for view current_offers`). `20261219100000_servis_rolu_izinleri.sql` yalnızca katalog tablolarına okuma ve
+  `products.embedding` sütununa yazma izni verir; kullanıcı tablolarına izin vermez. Yerel PostgreSQL'de hata önce tekrar üretildi,
+  sonra izinle düzeldiği doğrulandı.
