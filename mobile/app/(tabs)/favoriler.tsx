@@ -3,10 +3,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { AlarmSheet } from '@/components/AlarmSheet';
-import { PriceStatusBadge } from '@/components/Badge';
+import { Badge, PriceStatusBadge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
+import { PriceChange } from '@/components/PriceChange';
+import { useAlarmNotice } from '@/components/PushPermissionSheet';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
@@ -18,14 +20,17 @@ import { spacing } from '@/theme/theme';
 
 export default function FavoritesScreen() {
   const router = useRouter();
-  const { favoriteIds, alarms, setAlarm, toggleFavorite } = useAppState();
+  const { favoriteIds, favorites, alarms, setAlarm, toggleFavorite, pendingCount } = useAppState();
   const { showToast } = useToast();
+  const { afterAlarmSaved, sheet } = useAlarmNotice();
   const [alarmFor, setAlarmFor] = useState<Product | null>(null);
 
-  const favorites = useMemo(
+  const products = useMemo(
     () => favoriteIds.map((id) => getProduct(id)).filter((p): p is Product => !!p),
     [favoriteIds],
   );
+  // Katalogdan kaldırılmış ürünler sessizce kaybolmasın: sayısını söyleriz.
+  const missing = favoriteIds.length - products.length;
 
   const remove = useCallback(
     (p: Product) => {
@@ -40,10 +45,15 @@ export default function FavoritesScreen() {
       const best = lowestOffer(item);
       const target = alarms[item.id];
       const stale = offerIsStale(best);
+      const meta = favorites[item.id];
+      const reached = target !== undefined && best.price <= target && !stale;
+      const reference = meta?.referenceId ? getProduct(meta.referenceId) : undefined;
       return (
         <Card
           onPress={() => router.push({ pathname: '/urun/[id]', params: { id: item.id } })}
-          accessibilityLabel={`${item.name}, ${formatPrice(best.price)}`}
+          accessibilityLabel={`${item.name}, en düşük fiyat ${formatPrice(best.price)}${
+            reached ? ', hedef fiyatının altında' : ''
+          }`}
           accessibilityHint="Ürün detayını açar"
         >
           <View style={styles.between}>
@@ -56,9 +66,26 @@ export default function FavoritesScreen() {
             {formatPrice(best.price)}
           </Text>
           <Text variant="caption" color={stale ? 'warning' : 'textMuted'}>
-            {best.store} · {formatAge(best.checkedHoursAgo)}
+            En düşük: {best.store} · {formatAge(best.checkedHoursAgo)}
             {stale ? ' · eski fiyat' : ''}
           </Text>
+          <PriceChange
+            before={meta?.priceAtSave}
+            now={best.price}
+            since="Favoriye eklediğinden beri"
+          />
+          {reference ? (
+            <Text variant="caption" color="textMuted">
+              {reference.name} yerine seçtin
+            </Text>
+          ) : null}
+          {reached ? (
+            <Badge
+              label="✓ Hedef fiyatının altında"
+              tone="saving"
+              spokenLabel="Hedef fiyatının altında"
+            />
+          ) : null}
           <Text variant="bodySmall" color="textMuted">
             {target ? `Alarm: ${formatPrice(target)} altına inince haber ver` : 'Alarm yok'}
           </Text>
@@ -78,22 +105,40 @@ export default function FavoritesScreen() {
         </Card>
       );
     },
-    [alarms, remove, router],
+    [alarms, favorites, remove, router],
   );
 
   return (
     <Screen title="Favoriler" scroll={false} hasTabBar>
       <FlatList
-        data={favorites}
+        data={products}
         keyExtractor={(p) => p.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}
+        initialNumToRender={8}
+        windowSize={7}
+        ListHeaderComponent={
+          pendingCount || missing > 0 ? (
+            <View style={styles.header}>
+              {pendingCount ? (
+                <Text variant="caption" color="warning" accessibilityLiveRegion="polite">
+                  ≈ {pendingCount} değişiklik bu cihazda bekliyor; internet gelince kaydedilecek.
+                </Text>
+              ) : null}
+              {missing > 0 ? (
+                <Text variant="caption" color="textMuted">
+                  {missing} favori ürün artık katalogda yok, listede gösterilmiyor.
+                </Text>
+              ) : null}
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <EmptyState
             icon="heart"
             title="Henüz favorin yok"
-            message="Beğendiğin ürünün kalp simgesine dokun, fiyatı düşünce haber verelim."
+            message="Beğendiğin ürünün kalp simgesine dokun; fiyatını takip edelim, düşünce haber verelim."
             actionLabel="Asistana sor"
             onAction={() => router.push('/asistan')}
           />
@@ -108,11 +153,12 @@ export default function FavoritesScreen() {
           onClose={() => setAlarmFor(null)}
           onSave={(target) => {
             setAlarm(alarmFor.id, target);
-            showToast(target ? `Alarm kuruldu: ${formatPrice(target)} altı` : 'Alarm kaldırıldı');
             setAlarmFor(null);
+            void afterAlarmSaved(target);
           }}
         />
       ) : null}
+      {sheet}
     </Screen>
   );
 }
@@ -125,6 +171,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: spacing.lg, flexGrow: 1 },
   separator: { height: spacing.md },
+  header: { gap: spacing.xs, marginBottom: spacing.md },
   between: {
     flexDirection: 'row',
     justifyContent: 'space-between',

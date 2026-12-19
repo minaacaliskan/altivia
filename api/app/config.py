@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     catalog_timeout_seconds: float = 1.5
     # Faz 8: izinli canlı veri kaynaklarının yapılandırması (repoya girmez; örnek: sources.example.json)
     sources_file: str = "sources.json"
+    # Faz 9: Expo Push erişim belirteci (isteğe bağlı; Expo hesabında "push güvenliği" açıksa gerekir)
+    expo_access_token: str | None = None
 
 
 @lru_cache

@@ -8,6 +8,7 @@ import { ToastProvider } from '@/components/Toast';
 import { AppStateProvider } from '@/lib/AppState';
 import { AuthProvider } from '@/lib/auth';
 import { CatalogGate } from '@/lib/CatalogGate';
+import { PushRegistrar } from '@/lib/PushRegistrar';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 function RootStack() {
@@ -17,6 +18,7 @@ function RootStack() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       <OfflineBanner />
+      <PushRegistrar />
     </>
   );
 }

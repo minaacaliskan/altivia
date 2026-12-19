@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -10,7 +10,11 @@ import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
+import { useAppState } from '@/lib/AppState';
 import { useAuth } from '@/lib/auth';
+import { formatPrice } from '@/lib/format';
+import { clearSnapshot } from '@/lib/localStore';
+import { computeSavings } from '@/lib/savings';
 import { getCategories } from '@/lib/products';
 import { useTheme, type ThemeMode } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/theme';
@@ -28,6 +32,8 @@ export default function ProfileScreen() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { user, profile, configured, signOut, deleteAccount, updateProfile } = useAuth();
+  const { favorites } = useAppState();
+  const savings = useMemo(() => computeSavings(favorites), [favorites]);
   // null: kullanıcı henüz yazmadı → profildeki kayıtlı bütçe gösterilir.
   const [budgetEdit, setBudgetEdit] = useState<string | null>(null);
   const [budgetError, setBudgetError] = useState<string | undefined>();
@@ -72,7 +78,10 @@ export default function ProfileScreen() {
 
   const confirmDelete = async () => {
     setDeleting(true);
+    const deletedId = user?.id;
     const res = await deleteAccount();
+    // KVKK: hesap silinince bu cihazdaki favori/alarm önbelleği de silinir.
+    if (res.ok && deletedId) await clearSnapshot(deletedId);
     setDeleting(false);
     setDeleteOpen(false);
     showToast(res.ok ? 'Hesabın ve tüm verilerin silindi' : res.error);
@@ -140,11 +149,32 @@ export default function ProfileScreen() {
         </Card>
       ) : null}
 
-      <Card onPress={() => router.push('/rapor')} accessibilityLabel="Tasarruf raporunu aç">
+      <Card
+        onPress={() => router.push('/rapor')}
+        accessibilityLabel={
+          savings.entries.length
+            ? `Tasarruf raporu. Toplam olası tasarruf ${formatPrice(savings.total)}`
+            : 'Tasarruf raporunu aç'
+        }
+        accessibilityHint="Seçtiğin alternatiflerle olası tasarrufunu gösterir"
+      >
         <Text variant="title">Tasarruf raporu</Text>
-        <Text variant="bodySmall" color="textMuted">
-          Fiyat takibiyle ne kadar tasarruf ettiğini gör.
-        </Text>
+        {savings.entries.length ? (
+          <>
+            <Text variant="headline" color="saving">
+              {formatPrice(savings.total)}
+            </Text>
+            <Text variant="bodySmall" color="textMuted">
+              {savings.entries.length} seçimden toplam olası tasarruf
+              {savings.anyDemo ? ' · demo veri' : ''}. Ürünler benzer ihtiyacı karşılıyorsa ve
+              fiyatlar güncelse geçerlidir.
+            </Text>
+          </>
+        ) : (
+          <Text variant="bodySmall" color="textMuted">
+            Asistanın önerdiği bir alternatifi seçince olası tasarrufun burada görünür.
+          </Text>
+        )}
       </Card>
 
       <Card

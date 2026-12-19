@@ -47,7 +47,8 @@ function AlarmForm({ productName, currentPrice, currentTarget, onClose, onSave }
   return (
     <>
       <Text variant="bodySmall" color="textMuted">
-        {productName} fiyatı bu tutarın altına inince haber veririz. Bildirim izni bir kez sorulur.
+        {productName} fiyatı bu tutarın altına inince haber veririz (günde en fazla 1 bildirim).
+        Ürün favorilerine de eklenir; bildirim izni yalnızca bir kez sorulur.
       </Text>
       <Input
         label="Hedef fiyat (TL)"

@@ -17,8 +17,11 @@ import { Icon } from '@/components/Icon';
 import { RecommendationCard } from '@/components/RecommendationCard';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { useToast } from '@/components/Toast';
 import { TypingIndicator } from '@/components/TypingIndicator';
+import { useAppState } from '@/lib/AppState';
 import { isFailure, MAX_MESSAGE_LENGTH, type AnalyzeFailure, type Parsed } from '@/lib/analyze';
+import { formatPrice } from '@/lib/format';
 import { filterProducts, getProduct } from '@/lib/products';
 import { recommendParsed, recommendText, type RecommendResult } from '@/lib/recommend';
 import { greetingFor } from '@/lib/suggestions';
@@ -334,6 +337,8 @@ function Recommendations({
   refreshError?: string;
   onOpen: (productId: string) => void;
 }) {
+  const { favorites, chooseAlternative } = useAppState();
+  const { showToast } = useToast();
   if (refreshing) {
     return (
       <View style={styles.recs} accessibilityLiveRegion="polite">
@@ -374,6 +379,24 @@ function Recommendations({
       </Text>
     );
   }
+  // "Bunu seç": incelenen ürünün yerine bu alternatifi seçer → favorilere girer, tasarruf raporunda sayılır.
+  // Yalnızca incelenen ürün varsa ve önerilen ürün katalogda (uygulamada) açılabiliyorsa gösterilir.
+  const reference = result.reference;
+  const chooseProps = (r: RecommendResult['recommendations'][number]) => {
+    if (!reference || r.product.id === reference.productId || !getProduct(r.product.id)) return {};
+    return {
+      chosen: favorites[r.product.id]?.referenceId === reference.productId,
+      onChoose: () => {
+        chooseAlternative(r.product.id, reference.productId);
+        const diff = reference.price - r.offer.price;
+        showToast(
+          diff >= 1
+            ? `Seçildi: ${formatPrice(diff)} olası tasarruf raporuna eklendi`
+            : 'Seçildi ve favorilere eklendi',
+        );
+      },
+    };
+  };
   return (
     <View style={styles.recs}>
       <Text variant="bodySmall" accessibilityRole="header" style={styles.recsTitle}>
@@ -392,6 +415,7 @@ function Recommendations({
           item={r}
           referenceLabel={result.reference?.label}
           onOpen={getProduct(r.product.id) ? () => onOpen(r.product.id) : undefined}
+          {...chooseProps(r)}
         />
       ))}
     </View>
