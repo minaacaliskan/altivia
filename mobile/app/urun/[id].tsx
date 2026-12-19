@@ -15,7 +15,7 @@ import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
 import { MAX_COMPARE, useAppState } from '@/lib/AppState';
 import { openStoreLink } from '@/lib/links';
-import { formatPrice, isStale } from '@/lib/format';
+import { formatPrice, offerIsStale } from '@/lib/format';
 import { filterProducts, getCategory, getProduct, lowestOffer } from '@/lib/products';
 import { spacing } from '@/theme/theme';
 
@@ -151,13 +151,16 @@ export default function ProductDetailScreen() {
             price={o.price}
             currency={o.currency}
             checkedHoursAgo={o.checkedHoursAgo}
+            isDemo={product.isDemo || o.isDemo !== false}
+            isStale={o.isStale}
             isBest={index === 0}
             onOpen={o.url ? () => onOpenStore(o.url, o.store) : undefined}
           />
         ))}
-        {offers.some((o) => isStale(o.checkedHoursAgo)) ? (
+        {offers.some((o) => offerIsStale(o)) ? (
           <Text variant="caption" color="warning">
-            7 günden eski fiyatlar gri gösterilir; satıcıda değişmiş olabilir.
+            Eski fiyatlar gri gösterilir: kaynak bir süredir güncellenemedi, satıcıda değişmiş
+            olabilir.
           </Text>
         ) : null}
         <Text variant="caption" color="textMuted">

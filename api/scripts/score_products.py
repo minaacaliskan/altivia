@@ -5,7 +5,7 @@ seçeneği vardır. Puan, öneri motorundaki formülün aynısıyla (app/recomme
 sunucuda hesaplanır; mobil uygulama puan uydurmaz, veritabanındaki değeri gösterir.
 
 Fiyatlar değişince puan da değişir (fiyat verimliliği). Bu yüzden fiyat güncellemesinden sonra çalıştırılır
-(Faz 8'de zamanlanmış işe bağlanacak). Kullanıcı isteği sırasında ÇALIŞMAZ.
+(Faz 8: scripts.update_prices fiyat yazınca bunu otomatik çalıştırır). Kullanıcı isteği sırasında ÇALIŞMAZ.
 
 Çalıştırma (api/):  python -m scripts.score_products          # veritabanına yazar
                     python -m scripts.score_products --sql    # yazmaz; SQL Editor'e yapıştırılacak SQL üretir

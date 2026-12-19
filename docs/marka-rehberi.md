@@ -34,9 +34,9 @@ Tek kaynak `mobile/theme/theme.ts` olacak (Faz 3). Bileşenlerde sabit renk yaz�
 | `text` | `#E8ECFF` | `#0B1020` | Ana metin |
 | `textMuted` | `#8F9AC4` | `#4A5578` | İkincil metin |
 | `primary` | `#6C5CE7` | `#5B4BD5` | Birincil buton, vurgu |
-| `accent` | `#22D3EE` | `#0E7490` | İkincil vurgu, odak halkası |
-| `saving` | `#34D399` | `#047857` | Fiyat düşüşü, tasarruf |
-| `warning` | `#FBBF24` | `#92400E` | Demo veri, eski fiyat |
+| `accent` | `#22D3EE` | `#0E7490` | İkincil vurgu, odak halkası, "Demo veri" rozeti |
+| `saving` | `#34D399` | `#047857` | Fiyat düşüşü, tasarruf, "Güncel" fiyat rozeti |
+| `warning` | `#FBBF24` | `#92400E` | Eski fiyat (güncel olmayabilir) |
 | `danger` | `#F87171` | `#B91C1C` | Hata, fiyat artışı |
 
 Not: Açık temada `accent`, `saving` ve `warning` koyu tema değerlerinden **bilerek daha koyu** seçildi; açık zeminde 4.5:1 kontrastı ancak böyle sağlanıyor.
@@ -94,6 +94,8 @@ Sistem yazı tipi (Android: Roboto, iOS: SF); ek yazı tipi yüklenmez (açılı
 - Teknik terimler (RAM, F/P) bir cümleyle açıklanır.
 - Asistan emin değilse tahmin etmez, tek bir netleştirme sorusu sorar.
 - Demo veri her zaman "Demo veri" rozetiyle belirtilir; güncel fiyat izlenimi verilmez.
+- Fiyat durumu üç rozetle ayrılır (Faz 8): **Güncel** (`saving`) · **Eski fiyat** (`warning`, fiyat gri) · **Demo veri** (`accent`).
+  Rozet zemini rengin %16'sı (koyu tema), %10'u (açık tema; küçük yazı beyaz kartta ≥ 4,5:1 kalsın diye).
 
 ## 6. Görseller ve animasyon (performans sınırları)
 - Ürün görselleri: en fazla **800 px** genişlik, **100 KB**, WebP/JPEG. Listede küçük resim (en fazla 200 px) kullanılır, `expo-image` ile önbelleğe alınır ve ekrana yaklaşınca yüklenir.

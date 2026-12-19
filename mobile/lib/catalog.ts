@@ -30,6 +30,8 @@ type OfferRow = {
   url: string;
   checked_at: string;
   source: string;
+  is_demo: boolean;
+  is_stale: boolean;
 };
 
 function withTimeout<T>(promise: PromiseLike<T>): Promise<T> {
@@ -81,7 +83,9 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
   }
 
   const offerRes = await withTimeout(
-    db.from('current_offers').select('product_id,store_name,price,currency,url,checked_at,source'),
+    db
+      .from('current_offers')
+      .select('product_id,store_name,price,currency,url,checked_at,source,is_demo,is_stale'),
   );
   if (offerRes.error) throw offerRes.error;
   const offersByProduct = new Map<string, Offer[]>();
@@ -95,6 +99,8 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
       url: o.url,
       currency: o.currency,
       source: o.source,
+      isDemo: o.is_demo,
+      isStale: o.is_stale,
     });
     offersByProduct.set(o.product_id, list);
   }

@@ -29,6 +29,11 @@ export function getCategory(id: CategoryId) {
   return catalog.categories.find((c) => c.id === id);
 }
 
+/** Yüklü katalogdaki tüm ürünler (ör. veri kaynakları özetinde). */
+export function getProducts(): Product[] {
+  return catalog.products;
+}
+
 export function getProduct(id: string): Product | undefined {
   return catalog.products.find((p) => p.id === id);
 }

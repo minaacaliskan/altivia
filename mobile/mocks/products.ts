@@ -18,6 +18,10 @@ export type Offer = {
   currency?: string;
   /** Verinin kaynağı (örn. izinli veri akışı adı) */
   source?: string;
+  /** Demo (uydurma) fiyat mı? Bilinmiyorsa demo sayılır. */
+  isDemo?: boolean;
+  /** Veritabanının "güncel olmayabilir" işareti (kaynağa göre). Yoksa 7 gün kuralı. */
+  isStale?: boolean;
 };
 
 export type Product = {
@@ -67,6 +71,7 @@ const o = (store: string, price: number, checkedHoursAgo: number): Offer => ({
   store,
   price,
   checkedHoursAgo,
+  isDemo: true,
 });
 
 export const products: Product[] = [

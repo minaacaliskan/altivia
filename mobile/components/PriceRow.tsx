@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Badge } from './Badge';
+import { Badge, PriceStatusBadge } from './Badge';
 import { Button } from './Button';
 import { Text } from './Text';
-import { formatAge, formatPrice, isStale } from '@/lib/format';
+import { formatAge, formatPrice, offerIsStale, priceStatus } from '@/lib/format';
 import { spacing } from '@/theme/theme';
 
 type Props = {
@@ -12,16 +12,30 @@ type Props = {
   checkedHoursAgo: number;
   isBest?: boolean;
   currency?: string;
+  /** Demo (uydurma) fiyat mı? Bilinmiyorsa demo sayılır. */
+  isDemo?: boolean;
+  /** Veritabanının "güncel olmayabilir" işareti; yoksa 7 gün kuralı */
+  isStale?: boolean;
   /** Verilirse "Ürüne git" düğmesi çıkar (satıcı sayfasını açar). */
   onOpen?: () => void;
 };
 
 /**
  * Bir satıcının fiyatı: satıcı adı + fiyat + son kontrol zamanı.
- * 7 günden eski fiyat "Eski fiyat" rozetiyle işaretlenir, güncel gibi gösterilmez.
+ * Her fiyatta durum rozeti: Demo veri / Eski fiyat (güncel olmayabilir) / Güncel. Eski fiyat gri gösterilir.
  */
-export function PriceRow({ store, price, checkedHoursAgo, isBest, currency, onOpen }: Props) {
-  const stale = isStale(checkedHoursAgo);
+export function PriceRow({
+  store,
+  price,
+  checkedHoursAgo,
+  isBest,
+  currency,
+  isDemo,
+  isStale,
+  onOpen,
+}: Props) {
+  const stale = offerIsStale({ isStale, checkedHoursAgo });
+  const status = priceStatus({ isDemo, isStale, checkedHoursAgo });
   const age = formatAge(checkedHoursAgo);
 
   return (
@@ -29,7 +43,7 @@ export function PriceRow({ store, price, checkedHoursAgo, isBest, currency, onOp
       <View
         style={styles.row}
         accessible
-        accessibilityLabel={`${store}, ${formatPrice(price, currency)}, ${age}${stale ? ', eski fiyat, güncel olmayabilir' : ''}${isBest ? ', en düşük fiyat' : ''}`}
+        accessibilityLabel={`${store}, ${formatPrice(price, currency)}, ${age}${status === 'demo' ? ', demo veri' : ''}${stale ? ', eski fiyat, güncel olmayabilir' : status === 'live' ? ', güncel' : ''}${isBest ? ', en düşük fiyat' : ''}`}
       >
         <View style={styles.left}>
           <Text variant="body" style={{ fontWeight: '600' }}>
@@ -38,7 +52,10 @@ export function PriceRow({ store, price, checkedHoursAgo, isBest, currency, onOp
           <Text variant="caption" color={stale ? 'warning' : 'textMuted'}>
             {age}
           </Text>
-          {stale ? <Badge label="Eski fiyat · güncel olmayabilir" tone="old" /> : null}
+          <View style={styles.badges}>
+            <PriceStatusBadge status={status} />
+            {status === 'demo' && stale ? <PriceStatusBadge status="old" short /> : null}
+          </View>
         </View>
         <View style={styles.right}>
           <Text variant="title" color={stale ? 'textMuted' : isBest ? 'saving' : 'text'}>
@@ -68,5 +85,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   left: { flex: 1, gap: spacing.xs },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   right: { alignItems: 'flex-end', gap: spacing.xs },
 });

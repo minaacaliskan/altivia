@@ -20,3 +20,8 @@ Thumbs.db
 
 # Embedding modeli önbelleği (api/scripts/embed_products.py indirir)
 api/.model-cache/
+
+# Faz 8: canlı veri kaynağı yapılandırması (akış adresleri/anahtarları içerebilir); örnek: api/sources.example.json
+api/sources.json
+api/feeds/
+api/fiyat.log
