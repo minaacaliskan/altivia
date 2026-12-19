@@ -28,7 +28,11 @@ type Props = {
 function SearchResultCardBase({ item, onPress, inCompare, onToggleCompare }: Props) {
   const { colors } = useTheme();
   const stale = isStale(item.checkedHoursAgo);
-  const title = [item.brand, item.name].filter(Boolean).join(' ');
+  // Model adı markayı zaten içeriyorsa ("Lima X5") marka tekrar yazılmaz ("Lima Lima X5" olmasın).
+  const brandInName =
+    item.brand &&
+    item.name.toLocaleLowerCase('tr-TR').startsWith(item.brand.toLocaleLowerCase('tr-TR'));
+  const title = [brandInName ? null : item.brand, item.name].filter(Boolean).join(' ');
   const age = formatAge(item.checkedHoursAgo);
 
   return (
