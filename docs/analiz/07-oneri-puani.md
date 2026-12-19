@@ -95,3 +95,14 @@ Lumen Air 14 (8,7) > Kora Slim 15 (8,2) > Vexa Pro 15 (7,9). Python formülüyle
 İlk 3 ürün ve 1. sıra aynı; 2. ve 3. yer değişti. Neden: "yazılım" amacı işlemciye ×2 ağırlık veriyor ve Vexa'nın
 Ryzen 7 işlemcisi ile 1 TB depolaması, Kora'nın 2.751 TL daha düşük fiyatından daha ağır basıyor. Prototip puanları formülsüzdü;
 bu fark bilerek bırakıldı. Puanların genel olarak daha düşük olmasının nedeni ölçeğin mutlak olması (100 = en üst seviye donanım).
+
+## 7. Genel (katalog) F/P puanı
+
+Asistan dışındaki ekranlar (katalog, arama, ürün detayı, karşılaştırma) kullanıcının amacını bilmez. Orada gösterilen
+puan, aynı formülün **eşit ağırlıklı** hâlidir (`scoring.catalog_scores`):
+
+- Ağırlıklar: kategorinin katalogda ölçülebilen tüm özellikleri eşit. Fiyat verimliliği aynı kategorideki ürünlerle kıyaslanır.
+- 0–10 ölçeğinde, tek ondalık (`products.fp_score`). Sunucuda `api/scripts/score_products.py` hesaplar; fiyatlar değişince yeniden çalışır.
+- **Özellik puanı hiç yoksa puan verilmez** (ör. küçük ev aletleri): süpürge ile kahve makinesini yalnızca fiyatla kıyaslamak yanıltır.
+- Kategorinin özelliklerinin yarısından azı ölçülebiliyorsa puan **"kısmi"** sayılır (ör. kulaklık: yalnızca pil ve gürültü engelleme).
+- Asistandaki öneri puanı bundan farklı olabilir: orada ağırlıklar senin amacına göre değişir ("yazılım" → işlemci ×2).

@@ -91,10 +91,12 @@ export default function ProductDetailScreen() {
       <Text color="textMuted">{product.summary}</Text>
 
       <Card>
-        <ScoreBar score={product.score} />
+        <ScoreBar score={product.score} partial={product.scorePartial} />
         <Text variant="caption" color="textMuted">
-          F/P = fiyat/performans: ürünün özelliklerinin fiyatına göre ne kadar iyi olduğunu
-          gösterir. Bu puan demo veridir.
+          F/P = fiyat/performans: ürünün özelliklerinin (işlemci, RAM, pil…) aynı kategorideki
+          ürünlere göre fiyatına oranla ne kadar iyi olduğunu gösterir. Formülle hesaplanır;
+          asistandaki öneri puanı ise senin amacına göre ayrıca hesaplanır.
+          {product.scorePartial ? ' "Kısmi": bazı özellik bilgileri eksik.' : ''}
         </Text>
       </Card>
 

@@ -14,6 +14,7 @@ Teknolojiler proje önerisindeki **"9. Planlanan Teknik Altyapı"** bölümüne 
 | Expo Router | SDK 58 ile uyumlu sürüm | Ekranlar arası gezinme (dosya tabanlı) |
 | @supabase/supabase-js | **2.x** | Mobilde giriş, favoriler, alarmlar |
 | expo-secure-store | SDK 58 sürümü | Oturum belirtecini şifreli saklama |
+| @react-native-community/netinfo | 12.0.1 (SDK 58 ile gelen sürüm; Expo Go'da hazır) | Çevrimdışı algılama: üstte "Çevrimdışısın" şeridi, istek öncesi kontrol (19 Aralık 2026, kullanıcı onayıyla) |
 | expo-image | SDK 58 sürümü | Önbellekli, hızlı ürün görselleri |
 | expo-web-browser | ~58.1.0 | Satıcı sayfasını uygulama içi tarayıcıda açar (Faz 5) |
 | expo-notifications | SDK 58 sürümü | Fiyat alarmı bildirimleri (Expo Push Service) |

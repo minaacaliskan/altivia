@@ -36,7 +36,7 @@ yapılandırılmış arama ölçütlerine dönüştürmek (Özellik 5.1; öneri 
 - [ ] **Güvenlik:** API anahtarı sadece sunucuda ✓; LLM çıktısı doğrulanıyor ✓ (testlerde); prompt enjeksiyonu kurallı yolda ve sahte LLM ile test edildi, **gerçek Claude ile denenmedi**
 - [ ] **Performans:** Kurallı yol ≈ 3 ms ✓; 10 sn zaman aşımı → yedek ✓ (testte); **LLM yolunun < 3 sn ölçümü bekliyor**
 - [x] **UX:** Sistem ne anladığını gösteriyor ve kullanıcı düzeltebiliyor (telefonda denendi)
-- [ ] **Tasarım:** Kart, balonlar ve "yazıyor…" ortak bileşenler + `theme.ts` ile yazıldı ✓; telefonda açık temada görüldü; **koyu tema denenmedi**
+- [x] **Tasarım:** Kart, balonlar ve "yazıyor…" ortak bileşenler + `theme.ts` ile yazıldı ✓; telefonda açık temada ve koyu temada görüldü ✓ (koyu tema: 18–19 Aralık ekran görüntüleri)
 
 ## Ölçümler ve notlar (gerçek değerler)
 - **Test:** `api/` içinde `python -m pytest -q` → 102 test geçti (Python 3.13 ile koşuldu; kodda 3.14'e özgü bir şey yok, kendi bilgisayarında 3.14 ile de çalıştır). Mobil: `tsc --noEmit` ve `expo lint` hatasız.

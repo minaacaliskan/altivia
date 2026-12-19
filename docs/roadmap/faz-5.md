@@ -1,13 +1,13 @@
 # Faz 5 – Ürün Arama, Listeleme ve Karşılaştırma
 
 **Amaç:** Kullanıcının ürün arayıp listeleyebilmesi, bir ürünün satıcı fiyatlarını görmesi ve ürünleri karşılaştırabilmesi.
-**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (F/P sıralaması Faz 7'de, 1000 ürünlük kaydırma testi Faz 8'de)
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (1000 ürünlük kaydırma testi Faz 8'de)
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/02-performans-hiz.mdc` + `03-kullanici-deneyimi.mdc`
 
 ## TODO – Arama ve listeleme
 - [x] Metin araması (ürün adı, marka) – PostgreSQL tam metin araması (ön ek eşleşmeli; `20261217100000_faz5_arama.sql`)
 - [x] Filtreler: kategori, fiyat aralığı, marka; sıralama: fiyat, ad
-  - [ ] F/P sıralaması: puan veritabanında Faz 7'de oluşacak; o zaman `search_products`'a eklenecek
+  - [x] F/P sıralaması (19 Aralık 2026): `products.fp_score` + `search_products(p_sort => 'fp')`; filtrede "F/P: en iyiden başla". Puanı olmayan ürünler en sonda.
 - [x] Yazarken arama (300 ms debounce), sonsuz kaydırma (20'şer)
 - [x] Sonuç kartı: görsel, ad, en düşük fiyat, satıcı, son kontrol zamanı, demo rozeti
 

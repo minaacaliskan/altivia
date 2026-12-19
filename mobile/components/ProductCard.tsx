@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Badge, DemoBadge } from './Badge';
 import { Card } from './Card';
 import { Text } from './Text';
-import { formatAge, formatPrice, isStale } from '@/lib/format';
+import { fpText, formatAge, formatPrice, isStale } from '@/lib/format';
 import { lowestOffer } from '@/lib/products';
 import type { Product } from '@/mocks/products';
 import { spacing } from '@/theme/theme';
@@ -20,11 +20,12 @@ type Props = {
 function ProductCardBase({ product, reason, onPress }: Props) {
   const best = lowestOffer(product);
   const stale = isStale(best.checkedHoursAgo);
+  const fp = fpText(product.score, product.scorePartial);
 
   return (
     <Card
       onPress={() => onPress(product.id)}
-      accessibilityLabel={`${product.name}, ${formatPrice(best.price)}, fiyat/performans ${product.score.toFixed(1)}`}
+      accessibilityLabel={`${product.name}, ${formatPrice(best.price)}${fp ? `, fiyat/performans ${fp}` : ''}`}
       accessibilityHint="Ürün detayını açar"
     >
       <View style={styles.top}>
@@ -40,7 +41,7 @@ function ProductCardBase({ product, reason, onPress }: Props) {
         <Text variant="headline" color="saving">
           {formatPrice(best.price)}
         </Text>
-        <Badge label={`F/P ${product.score.toFixed(1)}`} tone="score" />
+        {fp ? <Badge label={`F/P ${fp}`} tone="score" /> : null}
       </View>
       <Text variant="caption" color={stale ? 'warning' : 'textMuted'}>
         {best.store} · {formatAge(best.checkedHoursAgo)}

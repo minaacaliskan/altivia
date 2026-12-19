@@ -1,4 +1,10 @@
 /** Fiyatı tr-TR biçiminde yazar: 24999 → "24.999 TL". TRY dışındaki para birimi kodla gösterilir. */
+/** F/P puanı metni: "5.9", kısmi veriyle "5.9 · kısmi"; puan yoksa null. */
+export function fpText(score: number | null, partial = false): string | null {
+  if (score === null) return null;
+  return `${score.toFixed(1)}${partial ? ' · kısmi' : ''}`;
+}
+
 export function formatPrice(value: number, currency: string = 'TRY'): string {
   const unit = currency === 'TRY' ? 'TL' : currency;
   return `${Math.round(value).toLocaleString('tr-TR')} ${unit}`;

@@ -27,6 +27,7 @@ import { useDebounce } from '@/lib/useDebounce';
 import type { CategoryId } from '@/mocks/products';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing } from '@/theme/theme';
+import { useIsOnline } from '@/lib/network';
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -38,6 +39,7 @@ export default function SearchScreen() {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { compareIds, toggleCompare } = useAppState();
+  const isOnline = useIsOnline();
   const categories = getCategories();
 
   const [text, setText] = useState('');
@@ -200,9 +202,13 @@ export default function SearchScreen() {
     body = (
       <EmptyState
         icon="offline"
-        tone="danger"
-        title="Arama yapılamadı"
-        message="Sunucuya ulaşamadım. İnternet bağlantını kontrol edip tekrar dene."
+        tone={isOnline ? 'danger' : 'warning'}
+        title={isOnline ? 'Arama yapılamadı' : 'Çevrimdışısın'}
+        message={
+          isOnline
+            ? 'Sunucuya ulaşamadım. Biraz sonra tekrar dene.'
+            : 'İnternete bağlı değilsin. Bağlantın gelince "Tekrar dene"ye bas.'
+        }
         actionLabel="Tekrar dene"
         onAction={() => setAttempt((n) => n + 1)}
       />

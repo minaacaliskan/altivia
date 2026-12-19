@@ -1,3 +1,4 @@
+import { fpText } from '@/lib/format';
 import { lowestOffer } from '@/lib/products';
 import type { Product } from '@/mocks/products';
 
@@ -96,7 +97,7 @@ export function buildRows(
     key: 'score',
     label: 'F/P puanı',
     kind: 'score',
-    cells: items.map((p) => p.score.toFixed(1)),
+    cells: items.map((p) => fpText(p.score, p.scorePartial)),
     ...rank(
       items.map((p) => p.score),
       true,

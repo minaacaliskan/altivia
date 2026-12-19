@@ -43,5 +43,5 @@ export function filterProducts(params: { categoryId?: CategoryId; maxBudget?: nu
   return catalog.products
     .filter((p) => !params.categoryId || p.categoryId === params.categoryId)
     .filter((p) => !params.maxBudget || lowestOffer(p).price <= params.maxBudget)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 }
