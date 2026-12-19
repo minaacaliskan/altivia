@@ -168,6 +168,17 @@ Alan kuralları:
 - `recommendations` boşsa (`[]`): mobil "Bu bütçede ürün bulamadım" boş durumunu ve bütçeyi artırma önerisini gösterir.
 - `fallback_used: true` → LLM yetişmedi; gerekçeler şablonla yazıldı. Mobil küçük bir not gösterir: "Hızlı sonuç gösteriliyor".
 
+**Faz 7 eklemeleri (geriye uyumlu, 18 Aralık 2026):**
+- `recommendations[].is_best`: yalnızca 1. sırada `true` ("En mantıklı seçim" vurgusu).
+- `scores.suitability` (0–100 veya `null`) ve `scores.efficiency` (0–100): F/P'nin iki bileşeni (formül: `07-oneri-puani.md`).
+- `reason.missing`: puanı "kısmi veri" yapan, katalogda bilgisi olmayan özellik adları (ör. `["Pil"]`).
+- `reply`: `/analyze` ile aynı; selam/teşekkür gibi mesajlarda hazır cevap, `recommendations: []`.
+- `cheapest_in_category`: `recommendations` boşsa ve bütçe varsa kategorideki en düşük fiyat (`{price, currency}`), yoksa `null`.
+- `text` ile gelen istekte netleştirme sorusu (`clarification`) varsa önce o sorulur, `recommendations: []` döner.
+  `parsed` ile gelen istekte (kullanıcı ölçütleri düzeltti) yalnızca kategori eksikse soru döner.
+- Referans ürün varsa yalnızca **aynı kategoride ve ondan ucuz**, benzerliği ≥ 0,45 olan ürünler önerilir.
+- Veritabanına ulaşılamazsa `503 SERVIS_MESGUL` (uydurma sonuç dönmez).
+
 ## 4. `POST /v1/compare` – ürün karşılaştırma (FR-16, H7)
 
 **İstek**

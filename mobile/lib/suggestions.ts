@@ -14,7 +14,7 @@ const EXTRAS: Record<CategoryId, { key: string; label: string; send: string }[]>
     { key: 'hafif', label: 'Hafif olsun 🪶', send: 'hafif olsun' },
   ],
   telefon: [
-    { key: 'fotoğraf', label: 'Kamerası iyi olsun 📸', send: 'kamerası iyi olsun' },
+    { key: 'fotoğraf', label: 'Kamera önemli 📸', send: 'kamera önemli' },
     { key: 'oyun', label: 'Oyun için de olsun 🎮', send: 'oyun için de olsun' },
   ],
   kulaklik: [

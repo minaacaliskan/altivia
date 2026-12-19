@@ -29,3 +29,15 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def supabase_headers(key: str) -> dict[str, str]:
+    """Supabase'e sunucu anahtarıyla istek başlıkları.
+
+    Eski anahtarlar JWT'dir ("eyJ..."), `Authorization: Bearer` ile de gönderilir.
+    Yeni gizli anahtarlar ("sb_secret_...") JWT değildir; yalnızca `apikey` başlığında gider,
+    Bearer olarak gönderilirse Supabase isteği "geçersiz JWT" diye reddedebilir.
+    """
+    if key.count(".") == 2:
+        return {"apikey": key, "Authorization": f"Bearer {key}"}
+    return {"apikey": key}

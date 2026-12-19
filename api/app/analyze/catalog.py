@@ -10,7 +10,7 @@ from typing import Protocol
 
 import httpx
 
-from app.config import Settings
+from app.config import Settings, supabase_headers
 from app.schemas import ReferenceProduct
 
 log = logging.getLogger("altivia.api")
@@ -57,7 +57,7 @@ class SupabaseCatalog:
                 response = await client.get(
                     f"{(self._settings.supabase_url or '').rstrip('/')}/rest/v1/products",
                     params=params,
-                    headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                    headers=supabase_headers(key),
                 )
             response.raise_for_status()
             rows = response.json()

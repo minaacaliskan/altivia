@@ -100,3 +100,108 @@ class AnalyzeResponse(BaseModel):
     feature_weights: dict[str, float]
     source: Literal["llm", "rules"]
     cache_hit: bool
+
+
+# ------------------------------------------------------------------ /v1/recommend (Faz 7)
+
+
+class RecommendRequest(StrictModel):
+    """`text` (serbest metin, isteğe bağlı `context`) VEYA `parsed` (kullanıcının düzelttiği ölçütler)."""
+
+    text: str | None = Field(default=None, min_length=1, max_length=MAX_TEXT_LENGTH)
+    context: ParsedRequest | None = None
+    parsed: ParsedRequest | None = None
+    limit: int = Field(default=5, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def _one_of(self):
+        if (self.text is None) == (self.parsed is None):
+            raise ValueError("text veya parsed alanlarından tam olarak biri gönderilmeli")
+        if self.text is not None and not self.text.strip():
+            raise ValueError("boş mesaj")
+        if self.parsed is not None and self.context is not None:
+            raise ValueError("parsed ile context birlikte gönderilmez")
+        return self
+
+
+class Money(BaseModel):
+    price: float
+    currency: str
+
+
+class ReferenceInfo(BaseModel):
+    product_id: str
+    label: str
+    best_offer: Money
+
+
+class ProductOut(BaseModel):
+    id: str
+    category_id: str
+    brand: str
+    model_name: str
+    variant: str | None
+    image_url: str | None
+    is_demo: bool
+
+
+class OfferOut(BaseModel):
+    store_name: str
+    price: float
+    currency: str
+    url: str
+    checked_at: str
+    is_stale: bool
+    source: str
+    is_demo: bool
+
+
+class Scores(BaseModel):
+    fp: int = Field(ge=0, le=100)
+    fp_partial: bool
+    suitability: int | None = Field(default=None, ge=0, le=100)
+    efficiency: int = Field(ge=0, le=100)
+    similarity: float | None = Field(default=None, ge=0, le=1)
+
+
+class Savings(BaseModel):
+    amount: float
+    currency: str
+    vs_product_id: str
+
+
+class BudgetFit(BaseModel):
+    remaining: float
+
+
+class Reason(BaseModel):
+    summary: str
+    highlights: list[str]
+    weaknesses: list[str]
+    budget_fit: BudgetFit | None
+    # Puanı kısmi yapan, katalogda bilgisi olmayan özellikler ("Pil" → "Pil bilgisi yok").
+    missing: list[str] = Field(default_factory=list)
+
+
+class Recommendation(BaseModel):
+    rank: int
+    is_best: bool  # "En mantıklı seçim" vurgusu (yalnızca 1. sıradaki)
+    product: ProductOut
+    best_offer: OfferOut
+    scores: Scores
+    savings: Savings | None
+    reason: Reason
+
+
+class RecommendResponse(BaseModel):
+    parsed: ParsedRequest
+    chips: list[Chip]
+    clarification: Clarification | None
+    reply: str | None = None
+    reference: ReferenceInfo | None
+    recommendations: list[Recommendation]
+    # Bütçede ürün yoksa kategorideki en düşük fiyat (bütçeyi artırma önerisi için; katalogdan gelir).
+    cheapest_in_category: Money | None = None
+    source: Literal["llm", "rules"]
+    fallback_used: bool
+    generated_at: str
