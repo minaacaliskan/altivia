@@ -39,6 +39,9 @@ export type SearchResult = {
   bestStore: string;
   /** En düşük fiyatın kaç saat önce kontrol edildiği */
   checkedHoursAgo: number;
+  /** En düşük fiyat demo mu / güncel olmayabilir mi (veritabanından) */
+  bestIsDemo?: boolean;
+  bestIsStale?: boolean;
 };
 
 export type SearchPage = { items: SearchResult[]; hasMore: boolean };
@@ -55,6 +58,8 @@ type Row = {
   best_price: number | string;
   best_store: string;
   best_checked_at: string;
+  best_is_demo: boolean | null;
+  best_is_stale: boolean | null;
 };
 
 function withTimeout<T>(promise: PromiseLike<T>): Promise<T> {
@@ -129,6 +134,8 @@ async function searchRemote(params: SearchParams, page: number): Promise<SearchP
       bestPrice: Number(r.best_price),
       bestStore: r.best_store,
       checkedHoursAgo: Math.max(0, (now - Date.parse(r.best_checked_at)) / 3_600_000),
+      bestIsDemo: r.best_is_demo ?? undefined,
+      bestIsStale: r.best_is_stale ?? undefined,
     })),
     hasMore: rows.length === PAGE_SIZE,
   };
@@ -176,6 +183,8 @@ function searchDemo(params: SearchParams, page: number): SearchPage {
         bestPrice: best.price,
         bestStore: best.store,
         checkedHoursAgo: best.checkedHoursAgo,
+        bestIsDemo: best.isDemo ?? true,
+        bestIsStale: best.isStale,
       };
     }),
     hasMore: start + PAGE_SIZE < matches.length,

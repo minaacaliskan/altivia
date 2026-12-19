@@ -1,0 +1,31 @@
+{
+  "_aciklama": "Bu dosyayı 'sources.json' adıyla kopyala. sources.json repoya GİRMEZ. Bir kaynağı eklemeden önce kullanım şartlarını oku; terms_url ve terms_checked_on yazılmadan kaynak çalışmaz. Bkz. docs/analiz/08-veri-kaynaklari.md",
+  "sources": [
+    {
+      "type": "feed",
+      "name": "ornek-ag",
+      "enabled": false,
+      "permission": "affiliate",
+      "terms_url": "https://ornek-ag.example.com/kullanim-sartlari",
+      "terms_checked_on": "2026-12-19",
+      "store_domain": "www.ornek-magaza.com.tr",
+      "format": "csv",
+      "location_env": "FEED_ORNEK_AG_URL",
+      "feed_host": "feeds.ornek-ag.example.com",
+      "min_interval_hours": 6,
+      "default_currency": "TRY",
+      "columns": {
+        "gtin": "ean",
+        "model_code": "mpn",
+        "brand": "brand",
+        "title": "name",
+        "variant": "variant",
+        "price": "price",
+        "currency": "currency",
+        "url": "product_url",
+        "in_stock": "availability",
+        "updated_at": "last_update"
+      }
+    }
+  ]
+}

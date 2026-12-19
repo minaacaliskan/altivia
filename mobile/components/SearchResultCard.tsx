@@ -2,11 +2,11 @@ import { Image } from 'expo-image';
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { DemoBadge } from './Badge';
+import { PriceStatusBadge } from './Badge';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Text } from './Text';
-import { formatAge, formatPrice, isStale } from '@/lib/format';
+import { formatAge, formatPrice, offerIsStale, priceStatus } from '@/lib/format';
 import type { SearchResult } from '@/lib/search';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing } from '@/theme/theme';
@@ -27,14 +27,20 @@ type Props = {
  */
 function SearchResultCardBase({ item, onPress, inCompare, onToggleCompare }: Props) {
   const { colors } = useTheme();
-  const stale = isStale(item.checkedHoursAgo);
+  const priceInfo = {
+    isDemo: item.isDemo || item.bestIsDemo !== false,
+    isStale: item.bestIsStale,
+    checkedHoursAgo: item.checkedHoursAgo,
+  };
+  const stale = offerIsStale(priceInfo);
+  const status = priceStatus(priceInfo);
   const title = [item.brand, item.name].filter(Boolean).join(' ');
   const age = formatAge(item.checkedHoursAgo);
 
   return (
     <Card
       onPress={() => onPress(item.id)}
-      accessibilityLabel={`${title}, en düşük fiyat ${formatPrice(item.bestPrice)}, ${item.bestStore}, ${age}${stale ? ', eski fiyat' : ''}${item.isDemo ? ', demo veri' : ''}`}
+      accessibilityLabel={`${title}, en düşük fiyat ${formatPrice(item.bestPrice)}, ${item.bestStore}, ${age}${stale ? ', eski fiyat' : ''}${status === 'demo' ? ', demo veri' : status === 'live' ? ', güncel fiyat' : ''}`}
       accessibilityHint="Ürün detayını açar"
     >
       <View style={styles.row}>
@@ -70,7 +76,7 @@ function SearchResultCardBase({ item, onPress, inCompare, onToggleCompare }: Pro
             {item.bestStore} · {age}
             {stale ? ' · eski fiyat, güncel olmayabilir' : ''}
           </Text>
-          {item.isDemo ? <DemoBadge /> : null}
+          <PriceStatusBadge status={status} short />
         </View>
       </View>
       {onToggleCompare ? (

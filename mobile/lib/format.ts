@@ -17,6 +17,24 @@ export function isStale(hoursAgo: number): boolean {
   return hoursAgo >= STALE_AFTER_HOURS;
 }
 
+/**
+ * Bir fiyatın durumu. Veritabanı `current_offers.is_stale`'i kaynağa göre hesaplar (canlı 24 saat, demo 7 gün,
+ * son güncelleme turu hatalıysa da eski); gelmezse (çevrimdışı demo katalog) 7 gün kuralı kullanılır.
+ * Demo veri hiçbir zaman "güncel" sayılmaz.
+ */
+export function offerIsStale(offer: { isStale?: boolean; checkedHoursAgo: number }): boolean {
+  return offer.isStale ?? isStale(offer.checkedHoursAgo);
+}
+
+export function priceStatus(offer: {
+  isDemo?: boolean;
+  isStale?: boolean;
+  checkedHoursAgo: number;
+}): 'demo' | 'old' | 'live' {
+  if (offer.isDemo !== false) return 'demo'; // bilinmiyorsa demo say: güncel gibi sunmaktan iyidir
+  return offerIsStale(offer) ? 'old' : 'live';
+}
+
 /** "3 saat önce", "1 gün önce" gibi güncellik metni üretir. */
 export function formatAge(hoursAgo: number): string {
   if (hoursAgo < 1) return 'Az önce kontrol edildi';

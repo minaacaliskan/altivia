@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { AlarmSheet } from '@/components/AlarmSheet';
-import { DemoBadge } from '@/components/Badge';
+import { PriceStatusBadge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -11,7 +11,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
 import { useAppState } from '@/lib/AppState';
-import { formatAge, formatPrice, isStale } from '@/lib/format';
+import { formatAge, formatPrice, offerIsStale, priceStatus } from '@/lib/format';
 import { getProduct, lowestOffer } from '@/lib/products';
 import type { Product } from '@/mocks/products';
 import { spacing } from '@/theme/theme';
@@ -39,7 +39,7 @@ export default function FavoritesScreen() {
     ({ item }: { item: Product }) => {
       const best = lowestOffer(item);
       const target = alarms[item.id];
-      const stale = isStale(best.checkedHoursAgo);
+      const stale = offerIsStale(best);
       return (
         <Card
           onPress={() => router.push({ pathname: '/urun/[id]', params: { id: item.id } })}
@@ -50,7 +50,7 @@ export default function FavoritesScreen() {
             <Text variant="title" style={styles.flex}>
               {item.name}
             </Text>
-            <DemoBadge />
+            <PriceStatusBadge status={item.isDemo ? 'demo' : priceStatus(best)} short />
           </View>
           <Text variant="headline" color="saving">
             {formatPrice(best.price)}

@@ -41,6 +41,26 @@ python -m scripts.embed_products --all     # hepsini yeniden üret
 ```
 İlk çalıştırmada model (~120 MB) indirilir (`api/.model-cache/`, repoya girmez). Ürün eklenince/değişince tekrar çalıştır.
 
+## Fiyat güncelleme (arka plan işi, Faz 8)
+İzinli kaynaklardan fiyatları alır, GTIN / model kodu ile eşleştirir ve `offers`'a **yeni satır** ekler (eski fiyat silinmez).
+Kullanıcı isteğinde çalışmaz. Kaynak araştırması: `docs/analiz/08-veri-kaynaklari.md` (şu an izinli canlı kaynak **yok**).
+```bash
+python -m scripts.update_prices                 # api/sources.json'daki canlı kaynaklar (dosya yoksa bir şey yapmaz)
+python -m scripts.update_prices --source demo   # demo mağazaların fiyatlarını yenile (altyapı denemesi, "Demo veri" kalır)
+python -m scripts.update_prices --dry-run       # hiçbir şey yazmadan ne yapacağını göster
+```
+- Fiyat yazıldıysa F/P puanları da yeniden hesaplanır (`--no-score` ile kapatılır).
+- Bir kaynağın en kısa aralığı (varsayılan 6 saat) dolmadan tekrar çalışmaz (`--force` yalnızca deneme için).
+- Hata olursa eski fiyatlar kalır, mağaza `last_status = error` olur ve uygulamada "güncel olmayabilir" görünür.
+- Yeni kaynak: `sources.example.json` → `sources.json` (repoya girmez). `terms_url` + `terms_checked_on` yazılmadan kaynak çalışmaz;
+  akış adresi token içeriyorsa `.env`'e yazılır (`location_env`). Mağaza önce `stores` tablosuna eklenmeli (alan adı = `store_domain`).
+
+**6 saatte bir zamanlama (Windows, Görev Zamanlayıcı)** — PowerShell'de bir kez:
+```powershell
+schtasks /Create /SC HOURLY /MO 6 /TN "ALTIVIA fiyat guncelleme" /TR "cmd /c cd /d C:\yol\altivia\api && .venv\Scripts\python -m scripts.update_prices >> fiyat.log 2>&1"
+```
+Linux/macOS: `crontab -e` → `0 */6 * * * cd /yol/altivia/api && .venv/bin/python -m scripts.update_prices >> fiyat.log 2>&1`
+
 ## Test
 ```bash
 python -m pytest -q
@@ -64,4 +84,8 @@ python -m pytest -q
 | `app/recommend/catalog.py` | Adaylar: `recommend_candidates` RPC (tek sorgu, service anahtarıyla) |
 | `app/recommend/explain.py` | Yapılandırılmış gerekçe, şablon cümle, LLM cümlesinin uydurma kontrolü |
 | `app/recommend/service.py` | `/v1/recommend` akışı (10 sn sınırı içinde) |
+| `sources/base.py` | Kaynak arayüzü (`fetch_offers`), kayıt kontrolü, fiyat okuma, istek aralığı |
+| `sources/matching.py` | GTIN / model kodu + marka + varyant eşleştirmesi (emin değilse eşleştirmez) |
+| `sources/feed.py`, `sources/demo.py` | İzinli ürün akışı (CSV/JSON) ve demo adaptörü |
+| `scripts/update_prices.py` | Fiyat güncelleme işi → `offers`, `source_runs`, `stores.last_*` |
 | `scripts/embed_products.py` | Ürün embedding'leri (multilingual-e5-small) → `products.embedding` |

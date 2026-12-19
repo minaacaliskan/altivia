@@ -147,6 +147,17 @@ export default function ProfileScreen() {
         </Text>
       </Card>
 
+      <Card
+        onPress={() => router.push('/kaynaklar')}
+        accessibilityLabel="Veri kaynaklarını aç"
+        accessibilityHint="Fiyatların nereden geldiğini ve son güncelleme zamanını gösterir"
+      >
+        <Text variant="title">Veri kaynakları</Text>
+        <Text variant="bodySmall" color="textMuted">
+          Fiyatlar nereden geliyor, en son ne zaman güncellendi?
+        </Text>
+      </Card>
+
       <Card>
         <Text variant="title" accessibilityRole="header">
           Görünüm

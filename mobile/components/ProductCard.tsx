@@ -1,10 +1,10 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Badge, DemoBadge } from './Badge';
+import { Badge, PriceStatusBadge } from './Badge';
 import { Card } from './Card';
 import { Text } from './Text';
-import { fpText, formatAge, formatPrice, isStale } from '@/lib/format';
+import { fpText, formatAge, formatPrice, offerIsStale, priceStatus } from '@/lib/format';
 import { lowestOffer } from '@/lib/products';
 import type { Product } from '@/mocks/products';
 import { spacing } from '@/theme/theme';
@@ -19,7 +19,7 @@ type Props = {
 /** Liste kartı. Listelerde çok sayıda çizildiği için React.memo ile sarılı. */
 function ProductCardBase({ product, reason, onPress }: Props) {
   const best = lowestOffer(product);
-  const stale = isStale(best.checkedHoursAgo);
+  const stale = offerIsStale(best);
   const fp = fpText(product.score, product.scorePartial);
 
   return (
@@ -32,7 +32,7 @@ function ProductCardBase({ product, reason, onPress }: Props) {
         <Text variant="title" style={styles.name}>
           {product.name}
         </Text>
-        <DemoBadge />
+        <PriceStatusBadge status={product.isDemo ? 'demo' : priceStatus(best)} short />
       </View>
       <Text variant="bodySmall" color="textMuted">
         {product.summary}

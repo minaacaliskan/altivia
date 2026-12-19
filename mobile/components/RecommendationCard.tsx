@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Badge, DemoBadge } from './Badge';
+import { Badge, DemoBadge, PriceStatusBadge } from './Badge';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -93,8 +93,12 @@ export const RecommendationCard = memo(function RecommendationCard({
         {scores.similarity !== null ? (
           <Badge label={`%${Math.round(scores.similarity * 100)} benzer`} tone="neutral" />
         ) : null}
-        {stale ? <Badge label="Eski fiyat" tone="old" /> : null}
         {product.isDemo || offer.isDemo ? <DemoBadge /> : null}
+        {stale ? (
+          <PriceStatusBadge status="old" short />
+        ) : product.isDemo || offer.isDemo ? null : (
+          <PriceStatusBadge status="live" />
+        )}
         <Pressable
           onPress={() => setShowHelp((v) => !v)}
           accessibilityRole="button"
