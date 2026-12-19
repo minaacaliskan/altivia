@@ -43,6 +43,10 @@ export const CATEGORY_LABELS: Record<CategoryId, string> = {
   kulaklik: 'Kulaklık',
   televizyon: 'Televizyon',
   'ev-aleti': 'Küçük ev aleti',
+  makyaj: 'Makyaj',
+  'cilt-bakimi': 'Cilt bakımı',
+  giyim: 'Giyim',
+  ayakkabi: 'Ayakkabı',
 };
 
 /** Etiketlerde kategori simgesi. Ekran okuyucu simgeyi okumaz (bkz. ChipLabel.spoken). */
@@ -52,6 +56,10 @@ export const CATEGORY_EMOJI: Record<CategoryId, string> = {
   kulaklik: '🎧',
   televizyon: '📺',
   'ev-aleti': '🏠',
+  makyaj: '💄',
+  'cilt-bakimi': '🧴',
+  giyim: '👕',
+  ayakkabi: '👟',
 };
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');

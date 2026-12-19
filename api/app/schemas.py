@@ -4,9 +4,11 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
+from app.categories import CATEGORY_IDS
 from app.config import MAX_TEXT_LENGTH
 
-CategoryId = Literal["laptop", "telefon", "kulaklik", "televizyon", "ev-aleti"]
+# Kategori listesi tek yerden gelir (app/categories.py); LLM başka bir kategori yazarsa şema reddeder.
+CategoryId = Literal[CATEGORY_IDS]  # type: ignore[valid-type]
 ClarifyField = Literal["category", "purposes", "budget_max"]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 MAX_BUDGET = 10_000_000

@@ -7,6 +7,7 @@ import json
 import logging
 
 from app.analyze.catalog import Catalog
+from app.categories import CATEGORIES, CATEGORY_LABELS, CATEGORY_OPTIONS
 from app.analyze.llm import LlmAnalyzer
 from app.analyze.rules import analyze_rules, detect_smalltalk
 from app.analyze.text import fold, money, normalize_space, tr_lower
@@ -23,29 +24,11 @@ from app.schemas import (
 
 log = logging.getLogger("altivia.api")
 
-CATEGORY_LABELS = {
-    "laptop": "Laptop",
-    "telefon": "Telefon",
-    "kulaklik": "Kulaklık",
-    "televizyon": "Televizyon",
-    "ev-aleti": "Küçük ev aleti",
-}
-CATEGORY_OPTIONS = ["Laptop", "Telefon", "Kulaklık", "Televizyon"]
-
+# Kategori adları, netleştirme soruları ve bütçe seçenekleri app/categories.py'den gelir (tek liste).
 PURPOSE_QUESTIONS: dict[str, tuple[str, list[str]]] = {
-    "laptop": ("Laptopu en çok ne için kullanacaksın?", ["Ders", "İş", "Oyun", "Tasarım"]),
-    "telefon": ("Telefonu en çok ne için kullanacaksın?", ["Günlük", "Fotoğraf", "Oyun", "İş"]),
-    "kulaklik": ("Kulaklığı en çok nerede kullanacaksın?", ["Spor", "Oyun", "Günlük", "Toplantı"]),
-    "televizyon": ("Televizyonda en çok ne yapacaksın?", ["Film", "Oyun", "Spor", "Günlük"]),
-    "ev-aleti": ("Bu ürünü ne için kullanacaksın?", ["Günlük", "Temizlik", "Mutfak"]),
+    c.id: (c.purpose_question, list(c.purpose_options)) for c in CATEGORIES
 }
-BUDGET_OPTIONS: dict[str, list[int]] = {
-    "laptop": [15_000, 25_000, 40_000, 60_000],
-    "telefon": [10_000, 20_000, 35_000, 60_000],
-    "kulaklik": [1_000, 3_000, 6_000, 12_000],
-    "televizyon": [15_000, 25_000, 40_000, 70_000],
-    "ev-aleti": [1_000, 3_000, 6_000, 12_000],
-}
+BUDGET_OPTIONS: dict[str, list[int]] = {c.id: list(c.budget_options) for c in CATEGORIES}
 
 
 # Sohbet cevapları sabit metindir (LLM üretmez → uydurma/enjeksiyon riski yok).
@@ -147,8 +130,10 @@ def build_clarification(parsed: ParsedRequest) -> Clarification | None:
     category = parsed.category
     if category is None:
         return None  # referans ürün var; kategorisi katalogdan bilinir
-    if not parsed.purposes and parsed.reference_product is None:
-        question, options = PURPOSE_QUESTIONS[category]
+    question, options = PURPOSE_QUESTIONS[category]
+    # Sorunun cevabı bazen amaç değil özelliktir (cilt bakımında "Yağlı cilt" → must_have): o zaman tekrar sorma.
+    answered = {tr_lower(o) for o in options} & {tr_lower(x) for x in parsed.must_have}
+    if not parsed.purposes and not answered and parsed.reference_product is None:
         return Clarification(field="purposes", question=question, options=options)
     if parsed.budget_max is None and parsed.budget_min is None and parsed.reference_product is None:
         return Clarification(
@@ -216,7 +201,9 @@ class AnalyzeService:
             chips=build_chips(parsed),
             clarification=clarification,
             reply=reply,
-            feature_weights=feature_weights(parsed.category, parsed.purposes, parsed.exclude),
+            feature_weights=feature_weights(
+                parsed.category, parsed.purposes, parsed.exclude, parsed.must_have
+            ),
             source=source,  # type: ignore[arg-type]
             cache_hit=False,
         )

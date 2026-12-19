@@ -26,6 +26,22 @@ const EXTRAS: Record<CategoryId, { key: string; label: string; send: string }[]>
     { key: 'oyun', label: 'Oyun için de olsun 🎮', send: 'oyun için de olsun' },
   ],
   'ev-aleti': [],
+  makyaj: [
+    { key: 'uzun süre kalıcı', label: 'Uzun süre kalıcı olsun ⏳', send: 'uzun süre kalıcı olsun' },
+    { key: 'vegan', label: 'Vegan olsun 🌱', send: 'vegan olsun' },
+  ],
+  'cilt-bakimi': [
+    { key: 'parfümsüz', label: 'Parfümsüz olsun 🌿', send: 'parfümsüz olsun' },
+    { key: 'SPF', label: 'SPF’li olsun ☀️', send: 'spf li olsun' },
+  ],
+  giyim: [
+    { key: 'pamuklu', label: 'Pamuklu olsun 🌾', send: 'pamuklu olsun' },
+    { key: 'kış', label: 'Kış için 🧣', send: 'kış için' },
+  ],
+  ayakkabi: [
+    { key: 'su geçirmez', label: 'Su geçirmez olsun 💧', send: 'su geçirmez olsun' },
+    { key: 'hafif', label: 'Hafif olsun 🪶', send: 'hafif olsun' },
+  ],
 };
 
 export function quickRepliesFor(p: Parsed): QuickReply[] {

@@ -106,3 +106,40 @@ puan, aynı formülün **eşit ağırlıklı** hâlidir (`scoring.catalog_scores
 - **Özellik puanı hiç yoksa puan verilmez** (ör. küçük ev aletleri): süpürge ile kahve makinesini yalnızca fiyatla kıyaslamak yanıltır.
 - Kategorinin özelliklerinin yarısından azı ölçülebiliyorsa puan **"kısmi"** sayılır (ör. kulaklık: yalnızca pil ve gürültü engelleme).
 - Asistandaki öneri puanı bundan farklı olabilir: orada ağırlıklar senin amacına göre değişir ("yazılım" → işlemci ×2).
+
+## 8. Güzellik ve moda kategorileri (Faz 8)
+
+Aynı formül (U, E, F/P) yeni kategorilerde de kullanılır; değişen yalnızca özellik listesi ve özellik → puan kuralları
+(`api/app/recommend/features.py`). Kural yine: okunamayan özellik puan almaz (tahmin yok).
+
+| Kategori | Özellik (katalogdaki adı) | 0–100 kuralı |
+|---|---|---|
+| Makyaj | Kalıcılık | 4 saat → 0, 24 saat → 100 (doğrusal) |
+| | Ton sayısı | 2 → 0, 40 → 100 (logaritmik: 2→4 ton farkı, 20→40 farkı kadar değerli) |
+| | Suya dayanıklı | Evet 100 · Hayır 0 |
+| Cilt bakımı | Etken madde | Bilinen etken sayısı: 0 → 20, 1 → 60, 2 → 80, 3+ → 100 (hyaluronik asit, niasinamid, seramid, retinol, C vitamini, salisilik asit…) |
+| | Hacim | 15 ml → 0, 200 ml → 100 (logaritmik) |
+| | SPF | Yok 0 · SPF 50 → 100 (doğrusal). Başlangıç ağırlığı 0,3: her ürünün işi değil; "yaz", "günlük" ya da "SPF" isteğiyle artar |
+| | Dermatolojik test | Evet 100 · Hayır 0 |
+| | Parfüm | Parfümsüz 100 · Parfümlü 30 |
+| Giyim | Kumaş | Doğal lif oranı: "%60 pamuk %40 polyester" → 60 (pamuk, keten, yün, ipek ×1; modal ×0,7; viskon ×0,6) |
+| | Gramaj | 120 g/m² → 0, 320 g/m² → 100 (kalınlık / dayanıklılık) |
+| | Yıkama | Makinede 100 · Elde 50 · Kuru temizleme 15 |
+| | Bedenler | Beden sayısı: 1 → 0, 8 → 100 |
+| Ayakkabı | Üst malzeme | Hakiki deri 90 · Süet/nubuk 80 · Tekstil/file/örgü 70 · Suni deri 40 |
+| | Taban | Kauçuk 85 · EVA 70 · Poliüretan 65 · Termo/PVC 45 |
+| | Yastıklama | Jel/köpük/air 90 · Standart/var 60 · Yok 10 |
+| | Su geçirmezlik | Var (Gore-Tex) 100 · Yok 0 |
+| | Ağırlık | Tek ayakkabı 200 g → 100, 700 g → 0 (hafif = iyi) |
+| | Numaralar | "36-45" → numara sayısı; 1 → 0, 8+ → 100 |
+
+**Aynı amaç, farklı kategori:** "koşu" kulaklıkta suya dayanıklılığı, ayakkabıda yastıklama (×3) ve hafifliği (×2) öne çıkarır;
+"kış" giyimde kumaş kalınlığını (×2,5), ayakkabıda su geçirmezliği (×3). Kategoriye özel çarpanlar `weights.CATEGORY_PURPOSE_MULTIPLIERS`'ta.
+
+**Zorunlu özellikler** (ürün elenir): cilt tipi (ürünün "Cilt tipi" alanı o tipi ya da "tüm ciltler"i içermeli), SPF / SPF 50,
+parfümsüz, vegan, mat, uzun süre kalıcı (≥ 12 saat), pamuklu / keten / yün, hakiki deri, su geçirmez, beden ("M", "38") ve
+numara ("42", ürünün numara aralığında). Ürünün o alanı hiç yoksa ürün elenmez (bilgi yoksa tahmin yok). "Hassas cilt" gibi
+istekler ayrıca ağırlığı da değiştirir (parfümsüzlük ×3, dermatolojik test ×2).
+
+**Bilinen sınır:** Makyajda türler (ruj, fondöten, maskara) aynı kategoride kıyaslanır; ruj ile fondöten fiyatı arasındaki fark
+F/P'nin "fiyat verimliliği" kısmını etkiler. Kalıcılık ve ton sayısı türler arasında karşılaştırılabildiği için şimdilik böyle bırakıldı.

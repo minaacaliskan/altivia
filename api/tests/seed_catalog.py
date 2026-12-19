@@ -93,3 +93,50 @@ def with_test_reference(rows: list[dict]) -> list[dict]:
         "vector_similarity": None,
     }
     return [*rows, ref]
+
+
+# ------------------------------------------------------------------ Faz 8: yeni kategoriler
+FAZ8 = Path(__file__).resolve().parents[2] / "supabase" / "migrations" / "20261220100100_faz8_yeni_kategoriler.sql"
+_S = r"((?:[^']|'')*)"
+_FAZ8_PRODUCT = re.compile(
+    rf"\('([0-9a-f-]{{36}})', '([a-z-]+)', '{_S}', '{_S}', '{_S}', '{_S}'::jsonb, true, ([\d.]+|null), (true|false)\)"
+)
+_FAZ8_OFFER = re.compile(r"\('([0-9a-f-]{36})', '([a-z.-]+)', ([\d.]+), '([a-z0-9-]+)', (\d+)\)")
+
+
+def faz8_rows() -> list[dict]:
+    """Makyaj, cilt bakımı, giyim, ayakkabı demo ürünleri (migration dosyasından, tek kopya)."""
+    text = FAZ8.read_text(encoding="utf-8")
+    un = lambda s: s.replace("''", "'")  # noqa: E731
+    products = {
+        m.group(1): {
+            "id": m.group(1),
+            "category_id": m.group(2),
+            "brand": un(m.group(3)),
+            "model_name": un(m.group(4)),
+            "variant": None,
+            "summary": un(m.group(5)),
+            "image_url": None,
+            "is_demo": True,
+            "specs": json.loads(un(m.group(6))),
+        }
+        for m in _FAZ8_PRODUCT.finditer(text)
+    }
+    best: dict[str, dict] = {}
+    for m in _FAZ8_OFFER.finditer(text):
+        pid, domain, price, slug, hours = m.groups()
+        offer = {
+            "best_price": float(price),
+            "best_currency": "TRY",
+            "best_store": _STORE_NAMES[domain],
+            "best_url": f"https://{domain}/urun/{slug}",
+            "best_checked_at": f"{hours} saat önce",
+            "best_is_demo": True,
+            "best_is_stale": int(hours) > 7 * 24,
+            "best_source": "demo-seed",
+        }
+        if pid not in best or offer["best_price"] < best[pid]["best_price"]:
+            best[pid] = offer
+    rows = [{**p, **best[pid], "vector_similarity": None} for pid, p in products.items() if pid in best]
+    assert len(rows) >= 20, "faz 8 migration okunamadı"
+    return rows

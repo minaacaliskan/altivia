@@ -8,6 +8,7 @@ Kurallar: ürün/fiyat yalnızca veritabanından; puanı LLM üretmez; doğrulan
 Toplam süre 10 sn sınırının altında tutulur (LLM'e kalan süre kadar izin verilir).
 """
 
+import re
 import logging
 import time
 from datetime import UTC, datetime
@@ -59,18 +60,101 @@ def _norm(text: str) -> str:
     return fold(tr_lower(text))
 
 
+# Faz 8: güzellik ve moda istekleri ürünün kendi özellik alanıyla doğrulanır.
+# (özellik adı, üründe aranan ifadeler). Ürünün o alanı yoksa doğrulanamaz → ürün elenmez (tahmin yok).
+_SKIN_TYPES = {
+    "yağlı cilt": ["yagli"],
+    "kuru cilt": ["kuru"],
+    "karma cilt": ["karma"],
+    "hassas cilt": ["hassas"],
+    "akneye eğilimli": ["akne", "yagli"],
+}
+_ALL_SKIN = ["tum cilt", "tum ciltler", "her cilt", "tum"]
+_SPEC_CONTAINS: dict[str, tuple[str, list[str]]] = {
+    "vegan": ("Vegan", ["evet"]),
+    "mat": ("Bitiş", ["mat"]),
+    "pamuklu": ("Kumaş", ["pamuk"]),
+    "keten": ("Kumaş", ["keten"]),
+    "yün": ("Kumaş", ["yun"]),
+}
+
+
+def _spec(c: Candidate, key: str) -> str | None:
+    value = c.specs.get(key)
+    return _norm(value) if isinstance(value, str) and value.strip() else None
+
+
+def _first_number(text: str) -> float | None:
+    m = re.search(r"\d+(?:[.,]\d+)?", text)
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def _size_ok(c: Candidate, kind: str, value: str) -> bool:
+    """beden: M / numara: 42 → ürünün beden/numara listesinde var mı? Liste yoksa doğrulanamaz (True)."""
+    raw = _spec(c, "Bedenler" if kind == "beden" else "Numaralar")
+    if raw is None:
+        return True
+    want = value.lower()
+    rng = re.search(r"(\d{2})\s*[-–]\s*(\d{2})", raw)
+    if rng and want.isdigit():
+        return int(rng.group(1)) <= int(want) <= int(rng.group(2))
+    tokens = {t for t in re.split(r"[,/;\s]+", raw) if t}
+    return want in tokens
+
+
+def _check(c: Candidate, item: str) -> bool | None:
+    """True/False = doğrulandı; None = bu istek için kural yok (elenmez)."""
+    key = tr_lower(item).strip()
+    if key == "gürültü engelleme":
+        # Pasif yalıtım "gürültü engelleme" sayılmaz; yalnızca "Aktif".
+        return "aktif" in _norm(c.specs.get("Gürültü engelleme", ""))
+    if key in _SKIN_TYPES:
+        raw = _spec(c, "Cilt tipi")
+        if raw is None:
+            return None
+        return any(w in raw for w in _SKIN_TYPES[key] + _ALL_SKIN)
+    if key in ("spf", "spf 50"):
+        raw = _spec(c, "SPF")
+        if raw is None:
+            return None
+        value = _first_number(raw)
+        return value is not None and value >= (50 if key == "spf 50" else 1)
+    if key == "parfümsüz":
+        raw = _spec(c, "Parfüm")
+        return None if raw is None else ("parfumsuz" in raw or "yok" in raw)
+    if key == "uzun süre kalıcı":
+        raw = _spec(c, "Kalıcılık")
+        value = _first_number(raw) if raw else None
+        return None if value is None else value >= 12
+    if key == "su geçirmez":
+        raw = _spec(c, "Su geçirmezlik") or _spec(c, "Suya dayanıklı")
+        return None if raw is None else bool(re.search(r"\b(var|evet|gore-?tex)\b", raw))
+    if key == "deri":
+        raw = _spec(c, "Üst malzeme")
+        if raw is None:
+            return None
+        return "deri" in raw and not any(w in raw for w in ("suni", "sentetik", "pu deri"))
+    if key in _SPEC_CONTAINS:
+        spec_key, words = _SPEC_CONTAINS[key]
+        raw = _spec(c, spec_key)
+        return None if raw is None else any(w in raw for w in words)
+    m = re.fullmatch(r"(beden|numara):\s*(\S+)", key)
+    if m:
+        return _size_ok(c, m.group(1), m.group(2))
+    return None
+
+
 def passes_must_have(c: Candidate, must_have: list[str]) -> bool:
     if not must_have:
         return True
     haystack = _norm(" ".join([c.model_name, c.summary or "", *(f"{k} {v}" for k, v in c.specs.items())]))
     for item in must_have:
-        key = tr_lower(item).strip()
-        if key == "gürültü engelleme":
-            # Pasif yalıtım "gürültü engelleme" sayılmaz; yalnızca "Aktif".
-            if "aktif" not in _norm(c.specs.get("Gürültü engelleme", "")):
+        checked = _check(c, item)
+        if checked is not None:
+            if not checked:
                 return False
             continue
-        patterns = MUST_HAVE_PATTERNS.get(key)
+        patterns = MUST_HAVE_PATTERNS.get(tr_lower(item).strip())
         if patterns is None:
             continue
         if not any(_norm(p) in haystack for p in patterns):
@@ -172,7 +256,7 @@ class RecommendService:
             ) from exc
 
         category = parsed.category or (ref_cand.category_id if ref_cand else None)
-        weights = feature_weights(category, parsed.purposes, parsed.exclude)
+        weights = feature_weights(category, parsed.purposes, parsed.exclude, parsed.must_have)
 
         if ref_cand is not None:
             # "Daha ucuz alternatif": referanstan pahalı (ya da eşit) ürünler listelenmez.
