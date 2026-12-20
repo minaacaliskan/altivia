@@ -244,3 +244,28 @@ async def test_reasons_use_real_spec_values():
     top = resp.recommendations[0]
     assert top.product.model_name == "Nehir Uzun Süreli Fondöten"
     assert any("24 saat" in h for h in top.reason.highlights)
+
+
+# Faz 9 · Tasarruf raporu "X yerine ne alabilirim?" ile çalışır: demo katalog markaları da incelenen ürün olarak tanınır.
+@pytest.mark.parametrize(
+    ("text", "reference", "category"),
+    [
+        ("Mira Ultra yerine daha ucuz ne alabilirim?", "mira ultra", "telefon"),
+        ("Lima X5 yerine ne önerirsin", "lima x5", "telefon"),
+        ("Bora Max'tan ucuz telefon", "bora max", "telefon"),
+        ("Nova Book 13 gibi bir laptop", "nova book 13", "laptop"),
+        ("iPhone 15 yerine ne alabilirim?", "iphone 15", "telefon"),
+    ],
+)
+def test_demo_brand_is_reference(text, reference, category):
+    out = analyze_rules(text)
+    assert out.reference_product == reference
+    assert out.category == category
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["sade bir telefon istiyorum", "Ege bölgesinde yaşıyorum, 15000 TL telefon", "oyun için laptop", "nova gibi parlak"],
+)
+def test_ordinary_words_are_not_reference(text):
+    assert analyze_rules(text).reference_product is None

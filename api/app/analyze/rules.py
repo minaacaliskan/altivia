@@ -56,10 +56,18 @@ REFERENCE_CATEGORY = {
     "vivobook": "laptop", "aspire": "laptop", "legion": "laptop", "xps": "laptop",
     "inspiron": "laptop", "pavilion": "laptop", "surface": "laptop",
     "airpods": "kulaklik", "buds": "kulaklik",
+    # Demo katalogdaki uydurma markalar (supabase/seed.sql). Yalnızca ayırt edici adlar; "Oyun X", "Mini 32" gibi
+    # sıradan kelimeler eklenmez (yoksa "oyun için" yanlışlıkla ürün sanılır). Gerçek mağaza verisi gelince silinebilir.
+    "mira": "telefon", "lima": "telefon", "tuna": "telefon", "bora": "telefon", "sade": "telefon", "ege": "telefon",
+    "vexa": "laptop", "lumen": "laptop", "kora": "laptop", "nova": "laptop", "orion": "laptop",
+    "vista": "televizyon",
 }  # fmt: skip
-_SERIES = "iphone|galaxy|macbook|airpods|pixel|redmi|poco|thinkpad|ideapad|zenbook|vivobook|aspire|legion|xps|inspiron|pavilion|surface|buds"
+_SERIES = (
+    "iphone|galaxy|macbook|airpods|pixel|redmi|poco|thinkpad|ideapad|zenbook|vivobook|aspire|legion|xps|inspiron|pavilion|surface|buds"
+    "|mira|lima|tuna|bora|sade|ege|vexa|lumen|kora|nova|orion|vista"  # demo katalog markaları
+)
 _MODEL_TOKEN = re.compile(
-    r"^(?:\d+[a-z]*|[a-z]\d+[a-z]*|pro|max|plus|ultra|air|mini|fe|se|lite|slim|gen\d?|note|flip|fold)$"
+    r"^(?:\d+[a-z]*|[a-z]\d+[a-z]*|pro|max|plus|ultra|air|mini|fe|se|lite|slim|book|gen\d?|note|flip|fold)$"
 )
 _REFERENCE_RE = re.compile(rf"\b({_SERIES})((?:\s+[a-z0-9]+){{1,3}})", re.IGNORECASE)
 
