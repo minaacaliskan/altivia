@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     cache_max_items: int = 1000
     # Toplam 10 sn sınırının içinde kalmak için LLM'e verilen süre (iki deneme dahil).
     llm_budget_seconds: float = 8.0
-    catalog_timeout_seconds: float = 1.5
+    # Supabase'e (katalog) her istek için bekleme süresi. 1,5 sn mobil internette (telefonun erişim noktası)
+    # yetmiyordu → ReadTimeout. 4 sn, "öneri < 6 sn" hedefinin içinde kalır. .env'de CATALOG_TIMEOUT_SECONDS ile değişir.
+    catalog_timeout_seconds: float = 4.0
     # Faz 8: izinli canlı veri kaynaklarının yapılandırması (repoya girmez; örnek: sources.example.json)
     sources_file: str = "sources.json"
     # Faz 9: Expo Push erişim belirteci (isteğe bağlı; Expo hesabında "push güvenliği" açıksa gerekir)

@@ -269,3 +269,10 @@ def test_demo_brand_is_reference(text, reference, category):
 )
 def test_ordinary_words_are_not_reference(text):
     assert analyze_rules(text).reference_product is None
+
+
+def test_catalog_timeout_allows_slow_mobile_network():
+    # 1,5 sn telefonun erişim noktasında ReadTimeout veriyordu (Faz 9 denemesi).
+    from app.config import Settings
+
+    assert Settings().catalog_timeout_seconds >= 3
