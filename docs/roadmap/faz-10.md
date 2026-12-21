@@ -1,7 +1,7 @@
 # Faz 10 – Test, Hata Düzeltme, Raporlama ve Sunum Hazırlığı
 
 **Amaç:** Uygulamayı 4 ilkeye göre denetlemek, hataları düzeltmek, teknik raporu ve final sunumunu hazırlamak.
-**Süre:** 1.5 hafta · **Durum:** 🟡 Sürüyor (21 Aralık 2026) · kod, testler, raporlar ve sunum hazır; telefon, kullanıcı testi, APK ve video bekliyor
+**Süre:** 1.5 hafta · **Durum:** 🟡 Sürüyor (21 Aralık 2026) · kod, testler, raporlar ve sunum hazır, telefonda denendi; süre ölçümü, kullanıcı testi, APK ve video bekliyor
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/` içindeki 4 ilke dosyası
 
 ## TODO – Test
@@ -42,4 +42,4 @@
 - **Bulunan ve düzeltilen 8 hata:** `docs/test/test-raporu.md` §3.
 - **Yeni kütüphaneler (yalnızca geliştirme, uygulama paketine girmez):** `jest` 30.5.2, `jest-expo` 58.0.17, `@react-native/jest-preset` 0.88.2,
   `react-test-renderer` 19.3.0 ve tip paketleri. İlk ikisi planda vardı; diğerleri bileşen testlerinin çalışması için gerekli.
-- Bu dal henüz **telefonda denenmedi**. Birleştirmeden önce Expo Go'da ana sayfa, asistan, karşılaştırma ve profil ekranlarına bak.
+- **21 Aralık – telefonda deneme (Expo Go):** asistan önerisi, ana sayfa ile rapordaki tasarrufun aynı olması, karşılaştırmada "TL" ve koyu temada "Hesabımı sil" yazısı kullanıcı tarafından denendi, dördü de doğru.

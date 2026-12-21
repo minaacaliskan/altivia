@@ -66,7 +66,7 @@ Her işlemi 5 kez kronometreyle ölç, ortancayı yaz.
 | Asistana istek → öneri kartı | | | | | | | < 6 sn |
 
 ## 6. Yapılmayan testler
-- Gerçek Android ve iOS cihazda bu dalın denenmesi. Ekran görüntüleri (`ekranlar/koyu-tema.png`, `acik-tema.png`) uygulamanın **web derlemesinden**, demo modda alındı: 10 ekran × 2 tema, 360×640 ve 430×932 boyutlarında yatay taşma ve JavaScript hatası çıkmadı.
+- Hem Android hem iOS'ta, küçük ve büyük ekranda tam deneme. 21 Aralık'ta tek telefonda (Expo Go) dört düzeltme denendi ve doğru çalıştı: asistan önerisi, tasarruf tutarı, karşılaştırma tablosu, koyu temada "Hesabımı sil". Ekran görüntüleri (`ekranlar/koyu-tema.png`, `acik-tema.png`) uygulamanın **web derlemesinden**, demo modda alındı: 10 ekran × 2 tema, 360×640 ve 430×932 boyutlarında yatay taşma ve JavaScript hatası çıkmadı.
 - TalkBack / VoiceOver ile elle gezinme (etiketler yalnızca otomatik testle kontrol edildi).
 - 5 kişilik kullanıcı testi → `kullanici-testi.md`.
 - Gerçek push bildirimi, gerçek Claude API çağrısı, EAS derlemesi.
