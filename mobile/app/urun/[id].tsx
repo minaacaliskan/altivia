@@ -8,7 +8,9 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { FavoriteButton } from '@/components/FavoriteButton';
+import { PriceHistoryChart } from '@/components/PriceHistoryChart';
 import { PriceRow } from '@/components/PriceRow';
+import { useAlarmNotice } from '@/components/PushPermissionSheet';
 import { ScoreBar } from '@/components/ScoreBar';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -22,8 +24,9 @@ import { spacing } from '@/theme/theme';
 export default function ProductDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alarms, setAlarm, compareIds, toggleCompare } = useAppState();
+  const { alarms, setAlarm, compareIds, toggleCompare, isFavorite, toggleFavorite } = useAppState();
   const { showToast } = useToast();
+  const { afterAlarmSaved, sheet } = useAlarmNotice();
   const [alarmOpen, setAlarmOpen] = useState(false);
 
   const product = id ? getProduct(id) : undefined;
@@ -137,6 +140,17 @@ export default function ProductDetailScreen() {
 
       <Card>
         <Text variant="title" accessibilityRole="header">
+          Yorum analizi
+        </Text>
+        {/* Yalnızca kullanım izni olan yorumlar analiz edilir; şu an izinli bir yorum kaynağı yok (Faz 8 raporu). */}
+        <Text variant="bodySmall" color="textMuted">
+          Bu ürün için yorum analizi mevcut değil. Yorumları yalnızca kullanım izni olan
+          kaynaklardan alıyoruz; şu an böyle bir kaynak bağlı değil.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text variant="title" accessibilityRole="header">
           Satıcı fiyatları
         </Text>
         {product.variant ? (
@@ -170,6 +184,8 @@ export default function ProductDetailScreen() {
         </Text>
       </Card>
 
+      <PriceHistoryChart productId={product.id} target={alarms[product.id]} />
+
       <Button
         label={
           alarms[product.id] ? `Alarm: ${formatPrice(alarms[product.id])} altı` : 'Fiyat alarmı kur'
@@ -192,11 +208,14 @@ export default function ProductDetailScreen() {
         currentTarget={alarms[product.id]}
         onClose={() => setAlarmOpen(false)}
         onSave={(target) => {
+          // Alarm kurulan ürün favorilere de eklenir: takip ettiğin her şey Favoriler ekranında görünür.
+          if (target !== null && !isFavorite(product.id)) toggleFavorite(product.id);
           setAlarm(product.id, target);
           setAlarmOpen(false);
-          showToast(target ? `Alarm kuruldu: ${formatPrice(target)} altı` : 'Alarm kaldırıldı');
+          void afterAlarmSaved(target);
         }}
       />
+      {sheet}
     </Screen>
   );
 }

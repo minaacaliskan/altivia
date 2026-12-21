@@ -33,7 +33,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 | 6 | [faz-6.md](roadmap/faz-6.md) | Yapay zekâ destekli ihtiyaç analizi | ⬜ Yapılacak |
 | 7 | [faz-7.md](roadmap/faz-7.md) | Alternatif ürün ve fiyat/performans önerileri | ⬜ Yapılacak |
 | 8 | [faz-8.md](roadmap/faz-8.md) | İzinli canlı ürün/fiyat veri kaynaklarının entegrasyonu | ⬜ Yapılacak |
-| 9 | [faz-9.md](roadmap/faz-9.md) | Favoriler, fiyat takibi ve tasarruf raporu | ⬜ Yapılacak |
+| 9 | [faz-9.md](roadmap/faz-9.md) | Favoriler, fiyat takibi ve tasarruf raporu | ✅ Tamamlandı |
 | 10 | [faz-10.md](roadmap/faz-10.md) | Test, hata düzeltme, raporlama ve sunum hazırlığı | ⬜ Yapılacak |
 
 ## Genel TODO özeti
@@ -45,7 +45,7 @@ alternatifleri gerekçeleriyle** öneren, Android ve iOS hedefli yapay zekâ des
 - [ ] **Faz 6** – Doğal dil isteğinden kategori/bütçe/amaç çıkarımı (LLM + doğrulama)
 - [ ] **Faz 7** – Açıklanabilir fiyat/performans puanı, pgvector ile benzer ürün, gerekçeli öneri
 - [ ] **Faz 8** – İzinli veri kaynakları, fiyat kaydı (kaynak + zaman), demo/canlı ayrımı
-- [ ] **Faz 9** – Favoriler, fiyat alarmı bildirimi, tasarruf raporu
+- [x] **Faz 9** – Favoriler, fiyat alarmı bildirimi, tasarruf raporu (gerçek push denemesi geliştirme derlemesinde)
 - [ ] **Faz 10** – Testler, hata düzeltme, teknik rapor, demo videosu, final sunumu
 
 ## Öncelikli 4 ilke (tüm fazlarda geçerli)
