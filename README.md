@@ -3,7 +3,7 @@
 **Proje:** ALTIVIA – Yapay Zekâ Destekli Akıllı Alışveriş ve Ürün Alternatifi Öneri Uygulaması
 **Proje türü:** Üniversite dönem sonu / final projesi
 **Platform:** Mobil uygulama (Android ve iOS hedefli)
-**Öğrenci:** _Ad Soyad_ – _Öğrenci No_
+**Öğrenci:** Mina Çalışkan – 26019921010
 **Bölüm / Program:** Bartın Üniversitesi – Yapay Zekâ Operatörlüğü
 **Slogan:** Daha Akıllı Alışveriş, Daha Uygun Fiyat.
 **Temel yaklaşım:** "Sadece daha ucuzunu değil, senin için daha mantıklısını bul."

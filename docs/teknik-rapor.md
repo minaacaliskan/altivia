@@ -1,7 +1,7 @@
 # ALTIVIA – Teknik Rapor
 
 **Proje:** Yapay Zekâ Destekli Akıllı Alışveriş ve Ürün Alternatifi Öneri Uygulaması
-**Öğrenci:** _Ad Soyad_ – _Öğrenci No_ · **Bölüm:** Bartın Üniversitesi, Yapay Zekâ Operatörlüğü
+**Öğrenci:** Mina Çalışkan – 26019921010 · **Bölüm:** Bartın Üniversitesi, Yapay Zekâ Operatörlüğü
 **Tarih:** 21 Aralık 2026 · **Repo:** https://github.com/minaacaliskan/altivia
 
 ## 1. Özet
@@ -91,7 +91,8 @@ Kurallı öneri yerelde ortanca 3,4 ms, 10.054 ürünlük arama sorgusu 86–108
 4. **Push bildirimi telefonda denenmedi.** Android'de Expo Go desteklemediği için geliştirme derlemesi gerekir.
 5. **Yorum analizi yok.** İzinli yorum kaynağı bulunamadı; ekranda "mevcut değil" yazar.
 6. **Hız sınırı ve önbellek tek sunucu içindir.** Birden çok sunucuda ortak depo gerekir.
-7. **Kullanıcı testi sınırlı.** Prototip 3 kişiyle denendi; 5 kişilik test henüz yapılmadı.
+7. **Android APK üretilmedi.** Android cihaz olmadığı için uygulama Expo Go ile gösteriliyor.
+8. **Kullanıcı testi sınırlı.** Prototip 3 kişiyle denendi ve bulunan sorunlar düzeltildi. Son sürümle planlanan 5 kişilik test, yeterli katılımcı bulunamadığı için yapılmadı.
 
 ## 11. Gelecek çalışmalar
 Öncelik izinli bir ürün akışı bağlamaktır; kod hazır olduğu için bu, yapılandırma ve GTIN'li ürün eklemeyle başlar. Ardından Claude ile doğruluk ve süre ölçümü, embedding üretimi ve daha geniş kullanıcı testi gelir.

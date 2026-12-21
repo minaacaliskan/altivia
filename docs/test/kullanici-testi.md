@@ -1,6 +1,6 @@
 # ALTIVIA – Kullanıcı Testi (5 kişi)
 
-**Durum:** ⬜ Yapılacak · Kişi başı 10–15 dakika. Sonuçlar gerçek kişilerle doldurulmalı; tahminle doldurulmaz.
+**Durum:** Yapılmadı (yeterli katılımcı bulunamadı); form ileride kullanılabilir · Kişi başı 10–15 dakika. Sonuçlar gerçek kişilerle doldurulmalı; tahminle doldurulmaz.
 
 ## Hazırlık
 - Kendi telefonunda bu dalı aç, giriş yapılmış bir test hesabı kullan. Her kişiden önce favorileri temizle.
