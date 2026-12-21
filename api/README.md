@@ -30,7 +30,9 @@ fastapi dev app/main.py            # http://localhost:8000  ·  belgeler: http:/
 Telefondan (Expo Go) bağlanmak için: `fastapi dev app/main.py --host 0.0.0.0`, sonra `mobile/.env` içine
 `EXPO_PUBLIC_API_URL=http://BILGISAYARIN-IP:8000` (IP: Windows'ta `ipconfig` → IPv4 Address). Telefon ve bilgisayar aynı ağda olmalı.
 
-`ANTHROPIC_API_KEY` boşsa servis LLM'siz, **kurallı analizle** çalışır (cevapta `"source": "rules"`).
+Yapay zekâ için `api/.env` içinde bir anahtar gerekir: `ANTHROPIC_API_KEY` (Claude, ücretli) ya da `GEMINI_API_KEY` (Google Gemini,
+ücretsiz katmanı var). İkisi de doluysa Claude kullanılır. İkisi de boşsa servis **kurallı analizle** çalışır (cevapta `"source": "rules"`).
+Anahtarı denemek için: `python -m scripts.check_llm`
 
 ## Embedding üretimi (arka plan işi, Faz 7)
 Benzer ürün araması için ürün metinlerini vektöre çevirir ve `products.embedding`'e yazar. Kullanıcı isteğinde çalışmaz.

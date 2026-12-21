@@ -15,12 +15,13 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from typing import Any
 
-import anthropic
 from pydantic import BaseModel, Field, ValidationError
 
 from app.analyze.text import fold, money, tr_lower
 from app.config import Settings
+from app.llm_client import LLM_ERRORS, llm_model, llm_provider, make_client
 from app.recommend.features import FeatureValue
 from app.recommend.scoring import Scored
 
@@ -255,15 +256,13 @@ def parse_explanations(raw: str) -> dict[str, str] | None:
 
 
 class LlmExplainer:
-    def __init__(self, settings: Settings, client: anthropic.AsyncAnthropic | None = None):
+    def __init__(self, settings: Settings, client: Any | None = None):
         self._settings = settings
-        self._client = client or anthropic.AsyncAnthropic(
-            api_key=settings.anthropic_api_key, max_retries=0, timeout=settings.llm_budget_seconds
-        )
+        self._client = client or make_client(settings)
 
     @property
     def enabled(self) -> bool:
-        return bool(self._settings.anthropic_api_key)
+        return llm_provider(self._settings) is not None
 
     async def explain(self, reasons: list[StructuredReason], timeout: float) -> dict[str, str] | None:
         """product_id → cümle; LLM yoksa / hata / zaman aşımı → None (şablon kullanılır)."""
@@ -272,7 +271,7 @@ class LlmExplainer:
         try:
             async with asyncio.timeout(timeout):
                 response = await self._client.messages.create(
-                    model=self._settings.anthropic_model,
+                    model=llm_model(self._settings),
                     max_tokens=600,
                     system=SYSTEM_PROMPT,
                     messages=[{"role": "user", "content": build_llm_payload(reasons)}],
@@ -280,7 +279,7 @@ class LlmExplainer:
         except TimeoutError:
             log.warning("gerekçe LLM zaman aşımı → şablon")
             return None
-        except anthropic.APIError as exc:
+        except LLM_ERRORS as exc:
             log.warning("gerekçe LLM hatası (%s) → şablon", type(exc).__name__)
             return None
         raw = "".join(b.text for b in response.content if b.type == "text")
