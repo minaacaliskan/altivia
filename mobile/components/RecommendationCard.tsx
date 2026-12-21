@@ -88,7 +88,7 @@ export const RecommendationCard = memo(function RecommendationCard({
       <View style={styles.row}>
         <Badge
           label={`F/P ${fpText(scores.fp)}${scores.fpPartial ? ' · kısmi' : ''}`}
-          spokenLabel={`Fiyat performans puanı ${fpText(scores.fp)} üzerinden 10${
+          spokenLabel={`Fiyat performans puanı 10 üzerinden ${fpText(scores.fp)}${
             scores.fpPartial ? ', kısmi veriyle hesaplandı' : ''
           }`}
           tone="score"
@@ -137,10 +137,10 @@ export const RecommendationCard = memo(function RecommendationCard({
           pressed && { backgroundColor: withAlpha(colors.primary, 0.08) },
         ]}
       >
-        <Text variant="bodySmall" style={[styles.bold, { color: colors.primary }]}>
+        <Text variant="bodySmall" color="accent" style={styles.bold}>
           Neden bu ürün?
         </Text>
-        <Icon name={open ? 'up' : 'down'} size={16} color="primary" />
+        <Icon name={open ? 'up' : 'down'} size={16} color="accent" />
       </Pressable>
 
       {open ? (

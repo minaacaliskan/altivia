@@ -36,7 +36,7 @@ export function ScoreBar({ score, partial = false }: Props) {
     <View
       style={styles.wrap}
       accessible
-      accessibilityLabel={`Fiyat performans puanı: ${score.toFixed(1)} üzerinden 10${partial ? ', kısmi veriyle hesaplandı' : ''}`}
+      accessibilityLabel={`Fiyat performans puanı: 10 üzerinden ${score.toFixed(1)}${partial ? ', kısmi veriyle hesaplandı' : ''}`}
     >
       <View style={styles.labels}>
         <Text variant="bodySmall" color="textMuted">
