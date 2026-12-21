@@ -2,7 +2,7 @@
 
 **Amaç:** Kullanıcının ürünleri kaydetmesi, fiyat düşüşünde bildirim alması ve tasarrufunu görmesi
 (Özellikler 5.6, 5.7, 5.8).
-**Süre:** 1 hafta · **Durum:** 🟨 Kod tamam (19 Aralık 2026) · Supabase'e uygulama, telefonda deneme ve gerçek push bildirimi denemesi **kullanıcıda** (aşağıda "Kalan adımlar")
+**Süre:** 1 hafta · **Durum:** ✅ Tamamlandı (21 Aralık 2026) · Telefonda (Expo Go) denendi. Gerçek push bildirimi henüz denenmedi: Android'de Expo Go desteklemiyor, geliştirme derlemesi gerekir (aşağıda "Sonraki adım")
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/03-kullanici-deneyimi.mdc` + `04-tasarim-kalitesi.mdc`
 
 ## TODO – Favoriler
@@ -26,7 +26,7 @@
 - [x] Yorum verisi yoksa "Bu ürün için yorum analizi mevcut değil" yazılır — ürün detayında "Yorum analizi" kartı
 
 ## Teslim çıktısı
-- Favori → hedef fiyat → bildirim akışı ve tasarruf raporu çalışıyor — kod ve testler hazır; uçtan uca push denemesi geliştirme derlemesi gerektiriyor (aşağıda)
+- Favori → hedef fiyat → bildirim akışı ve tasarruf raporu çalışıyor — telefonda denendi (21 Aralık): favori, fiyat geçmişi kartı, asistanda "Mira Ultra yerine daha ucuz ne alabilirim?" → "Bunu seç" → Profil'de tasarruf tutarı ve rapor, Favoriler'de "Mira Ultra yerine seçtin". Push bildiriminin telefona gelmesi geliştirme derlemesinde denenecek
 
 ## 4 İlke Kontrolü
 - [x] **Güvenlik:** Push token ve alarmlar kullanıcıya özel (RLS); bildirim izni kullanıcıdan isteniyor — sunucuya kullanıcı tablolarında okuma izni **verilmedi**; yalnızca 3 dar `security definer` fonksiyon (alarm sahiplen / geri al / geçersiz token sil), istemci rolleri çalıştıramaz. Favori fiyatlarını veritabanı yazar. Token biçim kontrolü; kayıtlarda token maskelenir; bildirim verisindeki ürün kimliği UUID değilse yok sayılır; hesap silinince cihazdaki önbellek de silinir
@@ -35,16 +35,20 @@
 - [x] **Tasarım:** Grafik ve rozetler marka renkleriyle (tasarruf = yeşil) tutarlı — grafik ve tasarruf `saving`, artış `danger`, hedef çizgisi `accent`; ok + metin (yalnızca renk değil); tümü `theme.ts` belirteçleriyle. **Telefonda ekran görüntüsüyle kontrol edilmedi**
 
 ## Ölçümler ve notlar (gerçek değerler)
-- **Test:** `api/` → `python -m pytest -q` → **250 test geçti** (236 eski + 14 yeni `tests/test_alerts.py`; Python 3.13). Mobil: `tsc --noEmit` ve `expo lint` hatasız; `expo export --platform android` paketi derleniyor.
+- **Test:** `api/` → `python -m pytest -q` → **260 test geçti** (236 eski + 14 `tests/test_alerts.py` + 10 `tests/test_categories.py`; Python 3.13). Mobil: `tsc --noEmit` ve `expo lint` hatasız; `expo export --platform android` paketi derleniyor.
 - **Veritabanı:** `20261221100000_faz9_favoriler_alarmlar.sql` yerel PostgreSQL 16'da (pgvector'süz) iki kez üst üste uygulandı (tekrar çalıştırılabilir). `supabase/tests/faz9_testleri.sql` → **16/16 GEÇTİ** (istemci uydurma fiyat yazamaz, eklenme fiyatı değişmez, ürün kendinin alternatifi olamaz, geçmiş günlük en düşük, hatalı token reddi, kullanıcı bildirim işini çalıştıramaz, B A'nın alarmını görmez, yalnızca hedefin altındaki güncel fiyat bildirilir, 24 saat sınırı, geri alma, sunucu tabloyu doğrudan okuyamaz, geçersiz token temizliği).
 - **Yeni kütüphaneler (kullanıcı onayıyla):** `expo-notifications` ~58.1.11, `@react-native-async-storage/async-storage` 2.2.0 (SDK 58 ile uyumlu sürümler).
+- **Telefon denemesinde bulunup düzeltilenler (21 Aralık):**
+  - Asistan "X yerine ne alabilirim?" cümlesinde yalnızca gerçek markaları (iPhone, Galaxy…) incelenen ürün sayıyordu; demo katalog markaları (Mira, Lima, Tuna, Bora, Sade, Ege, Vexa, Lumen, Kora, Nova, Orion, Vista) eklendi. "Oyun X", "Mini 32" gibi sıradan kelimeler bilerek eklenmedi.
+  - Sunucunun Supabase'i bekleme süresi 1,5 sn idi; telefonun erişim noktasında `ReadTimeout` → incelenen ürün ve öneriler boş dönüyordu. 4 sn yapıldı, `.env`'de `CATALOG_TIMEOUT_SECONDS` ile ayarlanır.
+  - Ders: bir faz dalını denemeden önce `git branch` ile doğru dalda olunduğu kontrol edilmeli (ilk deneme yanlışlıkla `main` üzerinde yapıldı).
 - **Bilinen sınırlar:**
   - Android'de **Expo Go uzaktan bildirimi desteklemiyor** (SDK 53'ten beri). Uygulama Expo Go'da bildirim modülünü hiç yüklemez, alarm yine kaydedilir ve açıklama gösterilir. Gerçek bildirim için geliştirme derlemesi (`npx expo run:android` ya da EAS Build) + `EXPO_PUBLIC_EAS_PROJECT_ID` gerekir.
   - Expo "push receipt" (teslim makbuzu) kontrolü yok; yalnızca gönderim biletine bakılıyor (DeviceNotRegistered → token silinir).
   - Değişim oku son 24 saate değil, favoriye eklendiği ana göredir (bilerek: kullanıcı için daha anlamlı).
   - Misafirin cihazdaki favorileri, giriş yapınca hesaba taşınmaz (ayrı tutulur).
 
-## Kalan adımlar (kullanıcı yapacak)
+## Sonraki adım (isteğe bağlı) ve kurulum notları
 1. Supabase → SQL Editor: `supabase/migrations/20261221100000_faz9_favoriler_alarmlar.sql` dosyasını yapıştırıp çalıştır (tekrar çalıştırılabilir).
 2. `mobile/` içinde `npm install` (yeni iki kütüphane), sonra Expo Go'da: favori ekle/çıkar, uçak modunda favori ekle → internet gelince kaydediliyor mu, ürün detayında fiyat grafiği, asistanda "iPhone 15 yerine ne alabilirim?" → "Bunu seç" → Profil'de tasarruf.
 3. Bildirimi denemek istersen: `npx eas init` → proje kimliğini `mobile/.env`'e `EXPO_PUBLIC_EAS_PROJECT_ID` olarak yaz → geliştirme derlemesi kur → alarm kur → `api/` içinde `python -m scripts.check_alerts`.
