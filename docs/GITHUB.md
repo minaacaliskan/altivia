@@ -76,4 +76,5 @@ Thumbs.db
 | 13.12.2026 | Faz 1 | Depo oluşturuldu, yol haritası yüklendi |
 | 15.12.2026 | Faz 1 | Klasör yapısı, kullanıcı hikâyeleri, gereksinimler, mimari, veri modeli, API sözleşmesi, faz raporu (PR #1) |
 | 19.12.2026 | Faz 8 | Veri kaynağı araştırması, `api/sources/` adaptörleri, fiyat güncelleme işi, kaynak durumu, fiyat durum rozetleri, Veri kaynakları ekranı |
+| 21.12.2026 | Faz 10 | Mobil testler, ek RLS testleri, 8 hata düzeltmesi, test raporu, teknik rapor, sunum |
 | … | … | … |
