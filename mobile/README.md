@@ -14,6 +14,7 @@ npx expo start        # çıkan QR kodu telefondaki Expo Go ile okut
 | Komut | Ne yapar |
 |---|---|
 | `npm run typecheck` | TypeScript kontrolü (`tsc --noEmit`) |
+| `npm test` | Birim testleri (Jest) |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier ile biçimlendirme |
 

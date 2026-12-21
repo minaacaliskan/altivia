@@ -28,7 +28,8 @@ export function Button({
 
   const bg =
     variant === 'primary' ? colors.primary : variant === 'danger' ? colors.danger : 'transparent';
-  const textColor = variant === 'ghost' ? 'text' : 'onPrimary';
+  // Kırmızı düğmede yazı zemin rengindedir: koyu temada beyaz yazı okunmuyordu (2,77:1 → 6,84:1).
+  const textColor = variant === 'ghost' ? 'text' : variant === 'danger' ? 'bg' : 'onPrimary';
   const borderColor = variant === 'ghost' ? colors.border : 'transparent';
 
   return (

@@ -54,8 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { setMode } = useTheme();
   const [ready, setReady] = useState(!isSupabaseConfigured);
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loaded, setLoaded] = useState<{ userId: string; profile: Profile } | null>(null);
   const userId = session?.user.id ?? null;
+  // Profil yalnızca ait olduğu kullanıcı oturumdayken görünür; çıkışta kendiliğinden boşalır.
+  const profile = loaded && loaded.userId === userId ? loaded.profile : null;
 
   // Açılışta kayıtlı oturumu oku (otomatik giriş) ve değişiklikleri dinle.
   useEffect(() => {
@@ -68,12 +70,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // Giriş yapılınca profili yükle ve kayıtlı temayı uygula; çıkışta temizle.
+  // Giriş yapılınca profili yükle ve kayıtlı temayı uygula.
   useEffect(() => {
-    if (!supabase || !userId) {
-      setProfile(null);
-      return;
-    }
+    if (!supabase || !userId) return;
     let cancelled = false;
     supabase
       .from('profiles')
@@ -82,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle()
       .then(({ data }) => {
         if (cancelled || !data) return;
-        setProfile(data as Profile);
+        setLoaded({ userId, profile: data as Profile });
         setMode((data as Profile).theme);
       });
     return () => {
@@ -192,7 +191,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase || !userId) return NOT_CONFIGURED;
       const { error } = await supabase.from('profiles').update(patch).eq('id', userId);
       if (error) return { ok: false, error: 'Kaydedilemedi. Tekrar dene.' };
-      setProfile((prev) => (prev ? { ...prev, ...patch } : prev));
+      setLoaded((prev) =>
+        prev && prev.userId === userId ? { userId, profile: { ...prev.profile, ...patch } } : prev,
+      );
       return { ok: true };
     },
     [userId],

@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DemoBadge } from '@/components/Badge';
@@ -8,8 +9,10 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { useAppState } from '@/lib/AppState';
 import { formatPrice } from '@/lib/format';
 import { getCategories } from '@/lib/products';
+import { computePriceDrops, computeSavings } from '@/lib/savings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing } from '@/theme/theme';
 
@@ -32,16 +35,15 @@ const examples = [
   },
 ];
 
-// Demo: gerçek fiyat düşüşleri Faz 9'da fiyat takibinden gelecek.
-const priceDrops = [
-  { name: 'Lumen Air 14', amount: 1200 },
-  { name: 'Kora Slim 15', amount: 650 },
-];
-
 export default function HomeScreen() {
   const categories = getCategories();
   const router = useRouter();
   const { colors } = useTheme();
+  const { favorites } = useAppState();
+  // Rapor ve Profil ekranıyla aynı hesap: ana sayfada farklı bir tutar görünmemeli.
+  const savings = useMemo(() => computeSavings(favorites), [favorites]);
+  const priceDrops = useMemo(() => computePriceDrops(favorites).slice(0, 3), [favorites]);
+  const hasSavings = savings.entries.length > 0;
 
   return (
     <Screen title="Merhaba! Ne arıyorsun?" hasTabBar>
@@ -69,18 +71,28 @@ export default function HomeScreen() {
 
       <Card
         onPress={() => router.push('/rapor')}
-        accessibilityLabel="Bu ay tasarrufun 1.800 TL. Tasarruf raporunu aç"
+        accessibilityLabel={
+          hasSavings
+            ? `Olası tasarrufun ${formatPrice(savings.total)}. Tasarruf raporunu aç`
+            : 'Tasarruf raporunu aç'
+        }
       >
         <View style={styles.between}>
           <Text variant="bodySmall" color="textMuted">
-            Bu ay tasarrufun
+            Olası tasarrufun
           </Text>
-          <DemoBadge />
+          {savings.anyDemo ? <DemoBadge /> : null}
         </View>
         <View style={styles.between}>
-          <Text variant="display" color="saving">
-            {formatPrice(1800)}
-          </Text>
+          {hasSavings ? (
+            <Text variant="display" color="saving">
+              {formatPrice(savings.total)}
+            </Text>
+          ) : (
+            <Text style={styles.flex}>
+              Asistanın önerdiği bir alternatifi seçince burada görünür.
+            </Text>
+          )}
           <Text variant="bodySmall" color="textMuted">
             Raporu gör <Icon name="chevron" size={16} color="textMuted" />
           </Text>
@@ -122,27 +134,27 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <Card>
-        <View style={styles.between}>
+      {priceDrops.length ? (
+        <Card>
           <Text variant="title" accessibilityRole="header">
-            Bu hafta fiyatı düşenler
+            Favorilerinde fiyatı düşenler
           </Text>
-          <DemoBadge />
-        </View>
-        {priceDrops.map((d) => (
-          <View
-            key={d.name}
-            style={styles.between}
-            accessible
-            accessibilityLabel={`${d.name}, ${formatPrice(d.amount)} düştü`}
-          >
-            <Text>{d.name}</Text>
-            <Text color="saving" style={{ fontWeight: '700' }}>
-              <Icon name="down" size={16} color="saving" /> {formatPrice(d.amount)}
-            </Text>
-          </View>
-        ))}
-      </Card>
+          {priceDrops.map((d) => (
+            <View
+              key={d.id}
+              style={styles.between}
+              accessible
+              accessibilityLabel={`${d.name}, eklediğinden beri ${formatPrice(d.amount)} düştü${d.isDemo ? ', demo veri' : ''}`}
+            >
+              <Text style={styles.flex}>{d.name}</Text>
+              {d.isDemo ? <DemoBadge /> : null}
+              <Text color="saving" style={{ fontWeight: '700' }}>
+                <Icon name="down" size={16} color="saving" /> {formatPrice(d.amount)}
+              </Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
     </Screen>
   );
 }
@@ -163,6 +175,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  flex: { flex: 1 },
   section: { gap: spacing.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

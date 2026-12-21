@@ -73,6 +73,20 @@ select testyardim.hata_bekle($q$insert into public.searches (user_id, query_text
 select testyardim.sayi_bekle($q$with u as (update public.favorites set created_at = now() returning 1) select count(*) from u$q$, 0, 'B, A''nın favorisini güncelleyemez');
 select testyardim.sayi_bekle($q$with d as (delete from public.favorites returning 1) select count(*) from d$q$, 0, 'B, A''nın favorisini silemez');
 
+-- Faz 10 · Başka kullanıcının verisine yazma denemeleri --------------------------------
+select testyardim.hata_bekle($q$insert into public.price_alerts (user_id, product_id, target_price)
+  select 'aaaaaaaa-0000-4000-8000-000000000001', id, 1 from testyardim._p limit 1$q$, '42501', 'B, A adına alarm kuramaz');
+select testyardim.sayi_bekle($q$with u as (update public.price_alerts set target_price = 1 returning 1) select count(*) from u$q$, 0, 'B, A''nın alarmını değiştiremez');
+select testyardim.sayi_bekle($q$with u as (update public.profiles set theme = 'dark'
+  where id = 'aaaaaaaa-0000-4000-8000-000000000001' returning 1) select count(*) from u$q$, 0, 'B, A''nın profilini değiştiremez');
+select testyardim.hata_bekle($q$insert into public.searches (user_id, query_text)
+  values ('aaaaaaaa-0000-4000-8000-000000000001', 'x')$q$, '42501', 'B, A adına arama kaydedemez');
+insert into public.favorites (user_id, product_id)
+  select 'bbbbbbbb-0000-4000-8000-000000000002', id from testyardim._p limit 1;
+select testyardim.hata_bekle($q$update public.favorites set user_id = 'aaaaaaaa-0000-4000-8000-000000000001'$q$,
+  '42501', 'B, kendi favorisini A''nın üzerine geçiremez');
+delete from public.favorites;
+
 -- Katalog: yazma yok -------------------------------------------------------------------
 select testyardim.hata_bekle($q$insert into public.products (category_id, brand, model_name) values ('telefon','X','Y')$q$, '42501', 'Giriş yapmış kullanıcı ürün ekleyemez');
 select testyardim.hata_bekle($q$update public.offers set price = 1$q$, '42501', 'Giriş yapmış kullanıcı fiyat değiştiremez');

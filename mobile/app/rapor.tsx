@@ -27,7 +27,7 @@ export default function SavingsReportScreen() {
         <EmptyState
           icon="chart"
           title="Henüz tasarruf hesabı yok"
-          message="Asistana incelediğin bir ürünü sor (ör. “iPhone 15 yerine ne alabilirim?”). Önerilerden birinde “Bunu seç”e dokununca aradaki fark burada görünür."
+          message="Asistana incelediğin bir ürünü sor (ör. “Mira Ultra yerine daha ucuz ne alabilirim?”). Önerilerden birinde “Bunu seç”e dokununca aradaki fark burada görünür."
           actionLabel="Asistana sor"
           onAction={() => router.push('/asistan')}
         />
