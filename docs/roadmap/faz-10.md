@@ -1,7 +1,7 @@
 # Faz 10 – Test, Hata Düzeltme, Raporlama ve Sunum Hazırlığı
 
 **Amaç:** Uygulamayı 4 ilkeye göre denetlemek, hataları düzeltmek, teknik raporu ve final sunumunu hazırlamak.
-**Süre:** 1.5 hafta · **Durum:** 🟡 Sürüyor (21 Aralık 2026) · kod, testler, raporlar ve sunum hazır, telefonda denendi; süre ölçümü, kullanıcı testi, APK ve video bekliyor
+**Süre:** 1.5 hafta · **Durum:** ✅ Tamamlandı (21 Aralık 2026) · APK ve 5 kişilik kullanıcı testi yapılmadı (nedenleri aşağıda) · yedek video ve `v1.0.0` etiketi sunum provasından sonra
 **Bağlama eklenecek dosyalar:** bu dosya + `.cursor/rules/` içindeki 4 ilke dosyası
 
 ## TODO – Test
@@ -9,7 +9,7 @@
 - [x] Servis testleri (pytest): `/analyze` 30 cümle seti, `/recommend` senaryoları, LLM hata/yedek durumu — 260 test geçti
 - [x] RLS testleri: başka kullanıcının verisine erişim denemesi — 5 yeni deneme eklendi, 30/30 (yerel PostgreSQL 16)
 - [ ] Gerçek cihaz testleri: 1 Android + 1 iOS (veya simülatör), küçük ve büyük ekran
-- [ ] 5 kişilik kullanıcı testi: görevler (telefon bul, karşılaştır, alarm kur), süre ve takılma noktaları — form hazır: `docs/test/kullanici-testi.md`
+- [ ] 5 kişilik kullanıcı testi: görevler (telefon bul, karşılaştır, alarm kur), süre ve takılma noktaları — **yapılmadı:** yeterli katılımcı bulunamadı; prototip 3 kişiyle denenmişti. Form hazır: `docs/test/kullanici-testi.md`
 
 ## TODO – 4 ilke denetimi
 - [x] **Güvenlik:** repoda anahtar taraması, bağımlılık güvenlik uyarıları — anahtar yok; npm'de Expo'dan gelen 3 orta düzey uyarı (GitHub'da secret scanning ve Dependabot'un açık olduğunu ayrıca kontrol et)
@@ -19,11 +19,11 @@
 
 ## TODO – Hata düzeltme ve yayın
 - [ ] GitHub Issues'taki hataları önceliklendir ve kapat
-- [ ] EAS Build ile Android APK üret (sunumda telefona kurulu)
+- [ ] EAS Build ile Android APK üret (sunumda telefona kurulu) — **yapılmadı:** Android cihaz yok; sunumda Expo Go kullanılacak
 - [ ] Sürüm etiketi: `v1.0.0`
 
 ## TODO – Raporlama ve sunum
-- [x] Teknik rapor (`docs/teknik-rapor.md`; ad ve öğrenci no doldurulacak): mimari, veri modeli, yapay zekâ akışı, puanlama formülü, veri kaynakları, sınırlılıklar
+- [x] Teknik rapor (`docs/teknik-rapor.md`): mimari, veri modeli, yapay zekâ akışı, puanlama formülü, veri kaynakları, sınırlılıklar
 - [x] Sunum (7–10 dk; 10 slayt, konuşma notlu): problem → çözüm → canlı demo → yapay zekâ nasıl çalışıyor → sınırlılıklar → gelecek
 - [x] Canlı demo senaryoları: "20.000 TL altı üniversite telefonu", "Mira Ultra yerine daha ucuz ne alabilirim?", fiyat alarmı — `docs/sunum/demo-ve-sorular.md` (iPhone 15 demo katalogda olmadığı için değişti)
 - [ ] İnternet kesintisine karşı demo videosu (yedek)
