@@ -60,6 +60,7 @@ describe('karşılaştırma', () => {
       ['RAM', 'Ağırlık'],
       formatPrice,
     );
+    expect(rows[0].cells).toEqual(['20.000 TL', '25.000 TL']);
     const best = Object.fromEntries(rows.map((r) => [r.key, r.best]));
     expect(best).toEqual({ price: [0], RAM: [1], Ağırlık: [0], score: [] });
     expect(prosAndCons(rows, 2)).toEqual([

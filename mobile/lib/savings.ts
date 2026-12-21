@@ -78,6 +78,20 @@ export function computeSavings(favorites: Record<string, FavoriteMeta>): Savings
   };
 }
 
+export type PriceDrop = { id: string; name: string; amount: number; isDemo: boolean };
+
+/** Favoriye eklendiğinden beri fiyatı düşen ürünler (en çok düşen önce). Eski fiyatla "düştü" denmez. */
+export function computePriceDrops(favorites: Record<string, FavoriteMeta>): PriceDrop[] {
+  return Object.entries(favorites)
+    .flatMap(([id, meta]) => {
+      const now = current(id);
+      if (!now || now.isStale || meta.priceAtSave === undefined) return [];
+      const amount = Math.round(meta.priceAtSave - now.price);
+      return amount >= 1 ? [{ id, name: now.name, amount, isDemo: now.isDemo }] : [];
+    })
+    .sort((a, b) => b.amount - a.amount);
+}
+
 export const SAVINGS_ASSUMPTION =
   'Olası tasarruf, incelediğin ürün ile yerine seçtiğin alternatif arasındaki fiyat farkıdır. ' +
   'Ürünler benzer ihtiyacı karşılıyorsa ve fiyatlar güncelse geçerlidir; satın alma yapıldığı anlamına gelmez.';

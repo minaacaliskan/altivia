@@ -69,7 +69,8 @@ export function buildRows(
     key: 'price',
     label: 'Fiyat',
     kind: 'price',
-    cells: prices.map(formatPrice),
+    // map(formatPrice) yazılmaz: map ikinci değer olarak sırayı verir, o da para birimi sanılır ("11.499 0").
+    cells: prices.map((price) => formatPrice(price)),
     ...rank(prices, false),
   });
 

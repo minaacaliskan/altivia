@@ -1,4 +1,4 @@
-import { computeSavings } from '@/lib/savings';
+import { computePriceDrops, computeSavings } from '@/lib/savings';
 import { setCatalog } from '@/lib/products';
 import type { Offer, Product } from '@/mocks/products';
 
@@ -72,4 +72,18 @@ test('demo ve eski fiyat işaretleri rapora taşınır', () => {
   expect(computeSavings({ ucuz: { referenceId: 'pahali', savedAt } }).anyDemo).toBe(true);
   const live = computeSavings({ 'canli-b': { referenceId: 'canli-a', savedAt } });
   expect(live).toMatchObject({ total: 2000, anyDemo: false, anyStale: true });
+});
+
+test('fiyatı düşenler: yalnızca gerçekten düşen ve fiyatı güncel ürünler, en çok düşen önce', () => {
+  const drops = computePriceDrops({
+    ucuz: { priceAtSave: 20000, savedAt }, // 18.000 → 2.000 düştü
+    pahali: { priceAtSave: 35000, savedAt }, // 30.000 → 5.000 düştü
+    orta: { priceAtSave: 24000, savedAt }, // 25.000 → arttı
+    'canli-a': { savedAt }, // eklenme fiyatı bilinmiyor
+    'canli-b': { priceAtSave: 9000, savedAt }, // fiyat eski
+  });
+  expect(drops.map((d) => [d.id, d.amount])).toEqual([
+    ['pahali', 5000],
+    ['ucuz', 2000],
+  ]);
 });
