@@ -32,7 +32,8 @@ alwaysApply: true
 - LLM'e kişisel veri (e-posta, ad) gönderilmez.
 
 ## Veri kaynakları ve yasal uyum
-- Ürün/fiyat verisi yalnızca resmî API, satış ortaklığı programı veya izinli veri akışıyla alınır.
+- Ürün/fiyat verisi yalnızca resmî API, satış ortaklığı programı veya izinli veri akışıyla otomatik alınır.
+- İstisna (Faz 10): bir kişi fiyatı mağazanın kendi sayfasında görüp elle yazabilir (`source = 'manual'`, link ve kontrol tarihi zorunlu). Program sayfayı okumaz.
 - Kullanım şartlarını ihlal eden kazıma (scraping) kodu yazılmaz.
 - KVKK: yalnızca gerekli kişisel veri; hesap silindiğinde kullanıcıya ait tüm kayıtlar silinir.
 

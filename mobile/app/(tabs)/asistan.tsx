@@ -25,6 +25,7 @@ import { formatPrice } from '@/lib/format';
 import { filterProducts, getProduct } from '@/lib/products';
 import { recommendParsed, recommendText, type RecommendResult } from '@/lib/recommend';
 import { greetingFor } from '@/lib/suggestions';
+import type { CategoryId } from '@/mocks/products';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing, withAlpha } from '@/theme/theme';
 
@@ -45,10 +46,11 @@ type Message =
 /** "daha ucuz olsun" gibi kısa devam mesajları önceki ölçütlerle birlikte çözümlenir. */
 const FOLLOW_UP = /^\s*(daha|biraz|bütçeyi|bütçe)\b/i;
 
-const examples = [
-  'Ders ve yazılım için 25.000 TL altı laptop',
-  'Koşu için 3.000 TL altı kablosuz kulaklık',
-  'Annem için basit ve ucuz bir telefon',
+const examples: { category: CategoryId; text: string }[] = [
+  { category: 'laptop', text: 'Ders ve yazılım için 55.000 TL altı laptop' },
+  { category: 'kulaklik', text: 'Koşu için 3.000 TL altı kablosuz kulaklık' },
+  { category: 'telefon', text: 'Üniversite için 25.000 TL altı telefon' },
+  { category: 'telefon', text: 'iPhone 16 yerine daha ucuz ne alabilirim?' },
 ];
 
 export default function AssistantScreen() {
@@ -266,9 +268,11 @@ export default function AssistantScreen() {
                 <Text variant="bodySmall" color="textMuted">
                   Başlamak için birine dokun:
                 </Text>
-                {examples.map((e) => (
-                  <Chip key={e} label={e} onPress={() => void send(e)} />
-                ))}
+                {examples
+                  .filter((e) => filterProducts({ categoryId: e.category }).length > 0)
+                  .map((e) => (
+                    <Chip key={e.text} label={e.text} onPress={() => void send(e.text)} />
+                  ))}
               </View>
             ) : undefined
           }

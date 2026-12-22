@@ -123,8 +123,8 @@ export default function DataSourcesScreen() {
     <Screen title="Veri kaynakları" showBack>
       <Card>
         <Text variant="bodySmall">
-          ALTIVIA fiyatları yalnızca izinli kaynaklardan alır (resmî API, satış ortaklığı ya da
-          izinli ürün akışı). Mağaza sitelerinden izinsiz veri toplanmaz.
+          ALTIVIA fiyatları izinli kaynaklardan (resmî API, satış ortaklığı, izinli ürün akışı) alır
+          ya da bir kişi mağazanın sayfasında görüp elle yazar. Sitelerden otomatik veri toplanmaz.
         </Text>
         <View style={styles.legend}>
           <Badge label="Güncel" tone="live" />
@@ -132,8 +132,8 @@ export default function DataSourcesScreen() {
           <DemoBadge />
         </View>
         <Text variant="caption" color="textMuted">
-          Güncel: izinli kaynaktan, yakın zamanda kontrol edildi · Eski: kaynak bir süredir
-          güncellenemedi · Demo: uydurma, gerçek fiyat değil.
+          Güncel: yakın zamanda kontrol edildi · Eski: bir süredir kontrol edilmedi · Demo: uydurma,
+          gerçek fiyat değil.
         </Text>
       </Card>
 
@@ -162,7 +162,7 @@ export default function DataSourcesScreen() {
       {state.kind === 'ready' ? (
         <>
           <Text variant="title" accessibilityRole="header">
-            Canlı kaynaklar
+            Mağazalar
           </Text>
           {live.length === 0 ? (
             <Card>

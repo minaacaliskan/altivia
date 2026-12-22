@@ -146,24 +146,27 @@ def _norm(text: str) -> str:
 # İşlemci kademeleri: üstten alta ilk eşleşen kullanılır (özelden genele sıralı).
 _CPU_TIERS: list[tuple[str, int]] = [
     # telefon
-    (r"snapdragon 8 gen 3|snapdragon 8 elite|a18|a17", 95),
+    (r"snapdragon 8 gen 3|snapdragon 8 elite|\ba1[789]\b", 95),
     (r"snapdragon 8|dimensity 9\d{3}|a16", 90),
     (r"a15|tensor", 85),
+    (r"exynos 2[45]\d\d", 88),
     (r"dimensity 8\d{3}", 78),
     (r"snapdragon 7 gen 3", 70),
     (r"snapdragon 7", 65),
+    (r"exynos 16\d\d", 65),
     (r"dimensity 7\d{3}", 62),
+    (r"exynos 1[45]\d\d", 55),
     (r"snapdragon 6", 52),
-    (r"dimensity 6\d{3}|helio g9\d", 38),
+    (r"dimensity 6\d{3}|helio g9\d|helio g[12]\d\d|exynos 13\d\d", 38),
     (r"unisoc|helio", 18),
     # laptop
     (r"core ultra 9|core i9|ryzen 9|apple m\d (pro|max)", 95),
     (r"apple m\d|\bm[1-4]\b", 88),
     (r"core ultra 7", 86),
-    (r"ryzen 7|core i7", 80),
+    (r"ryzen (ai )?7|core i7", 80),
     (r"core ultra 5", 70),
-    (r"ryzen 5", 62),
-    (r"core i5", 60),
+    (r"ryzen (ai )?5", 62),
+    (r"core i5|core 5\b", 60),
     (r"core i3|ryzen 3", 38),
     (r"intel n\d+|\bn\d{3}\b|celeron|pentium", 20),
 ]

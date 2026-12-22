@@ -6,11 +6,11 @@
 - [ ] Yedek videoyu bilgisayara indir (internetten açılmasın).
 
 ## Canlı demo (yaklaşık 3 dakika)
-**1. İhtiyaçtan öneriye:** Asistana yaz: `20.000 TL altı üniversite telefonu`
-Göster: "Şunu anladım" kartı → "En mantıklı seçim" → "Neden bu ürün?". Yerel denemede ilk üç: Lima X5 (12.750 TL), Bora Max (14.990 TL), Lima X5 Lite (8.999 TL). Demo fiyatlar yenilendiyse sıra değişebilir; sunumdan önce bir kez bak.
+**1. İhtiyaçtan öneriye:** Asistana yaz: `30.000 TL altı telefon, kamera benim için önemli, oyun oynamıyorum`
+Göster: "Şunu anladım" kartı → "✦ Yapay zekâ ile anlaşıldı" → "En mantıklı seçim" → "Neden bu ürün?". Beklenen ilk sıra: REDMI Note 15 Pro 5G (25.696 TL).
 
-**2. Alternatif ve tasarruf:** `Mira Ultra yerine daha ucuz ne alabilirim?` → "Bunu seç" → Ana sayfada olası tasarruf.
-> Plandaki "iPhone 15 alternatifi" cümlesini **kullanma**: demo katalogda iPhone yok, bu yüzden benzerlik ve tasarruf gösterilemez.
+**2. Alternatif ve tasarruf:** `iPhone 16 yerine daha ucuz ne alabilirim?` → "Bunu seç" → Ana sayfada olası tasarruf. Beklenen ilk sıra: POCO X8 Pro (44.350 TL fark).
+> "%81 benzer" sayısı özelliklerden hesaplanır; iki telefonun aynı deneyimi vereceği anlamına gelmez.
 
 **3. Fiyat alarmı:** Ürün detayı → hedef fiyat → Favoriler.
 > Bildirimin telefona gelişini yalnızca geliştirme derlemesinde önceden denediysen göster.
@@ -19,7 +19,7 @@ Göster: "Şunu anladım" kartı → "En mantıklı seçim" → "Neden bu ürün
 Telefonun ekran kaydıyla yukarıdaki üç adımı sırayla çek. Her adımda 2–3 saniye bekle; sesi canlı anlatırsın.
 
 ## Olası sorular
-**Fiyatlar gerçek mi?** Hayır, hepsi demo ve her yerde etiketli. Altı mağazayı inceledim; hemen kullanabileceğim izinli bir veri akışı yoktu. İzinsiz toplamak yerine altyapıyı hazırladım.
+**Fiyatlar gerçek mi?** Evet. 22 Aralık'ta MediaMarkt, Vatan ve Teknosa sayfalarından kendim baktım; her fiyatta mağaza ve kontrol zamanı yazıyor. Otomatik güncellenmiyor, çünkü izinli bir veri akışı bulamadım ve sitelerden izinsiz veri çekmek istemedim. 3 gün geçince uygulama "Eski fiyat" diyor.
 
 **Yapay zekâ uydurursa?** Puanı ve fiyatı model üretmiyor. Modelin cümlesindeki her sayı ürün verisiyle karşılaştırılıyor; uymayan cümle atılıp şablon cümle gösteriliyor.
 
@@ -27,7 +27,7 @@ Telefonun ekran kaydıyla yukarıdaki üç adımı sırayla çek. Her adımda 2�
 
 **O zaman bunun neresi yapay zekâ?** Doğal dil anlama ve gerekçe yazma için tasarlandı; puanlamayı bilerek formülde bıraktım, çünkü açıklanabilir olması gerekiyordu.
 
-**Hangi veri kaynakları?** Şu an demo katalog. En yakın aday Amazon Creators API ve satış ortaklığı ağlarının ürün akışları.
+**Hangi veri kaynakları?** Mağaza sayfalarından elle kontrol. Otomatik için en yakın adaylar Amazon Creators API ve satış ortaklığı ağlarının ürün akışları.
 
 **Akakçe ya da Cimri'den farkı ne?** Onlar seçtiğin ürünün en ucuz yerini bulur; ALTIVIA hangi ürünün ihtiyacına uyduğunu gerekçesiyle söyler.
 

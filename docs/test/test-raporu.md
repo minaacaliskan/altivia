@@ -7,8 +7,8 @@ Bu rapordaki her sayı gerçekten çalıştırılmış bir komuttan gelir. Yapı
 
 | Test | Sonuç | Komut |
 |---|---|---|
-| Mobil birim testleri (Jest) | **54 / 54** (22 Aralık) | `cd mobile && npm test` |
-| Servis testleri (pytest, Python 3.13) | **272 / 272** (22 Aralık, Gemini testleriyle) | `cd api && python -m pytest -q` |
+| Mobil birim testleri (Jest) | **55 / 55** (22 Aralık) | `cd mobile && npm test` |
+| Servis testleri (pytest, Python 3.13) | **290 / 290** (22 Aralık, Gemini ve elle fiyat testleriyle) | `cd api && python -m pytest -q` |
 | RLS ve veri bütünlüğü (SQL) | **30 / 30** (25 eski + 5 yeni) | `psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_testleri.sql` |
 | Favori, alarm, bildirim (SQL) | **16 / 16** | `psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/faz9_testleri.sql` |
 | TypeScript, ESLint | hatasız | `npm run typecheck`, `npm run lint` |
@@ -33,6 +33,8 @@ SQL testleri yerel PostgreSQL 16 + pgvector üzerinde, bütün migration dosyala
 | 6 | Koyu temada "Neden bu ürün?" kontrastı düşüktü (3,55:1) | Orta | Marka rehberinin yasakladığı renk kullanılmış | `accent` (9,54:1) |
 | 7 | ESLint hatası: profil, efekt içinde sıfırlanıyordu | Düşük | `lib/auth.tsx` | Profil, oturumdaki kullanıcıya göre hesaplanıyor |
 | 8 | Rapor ekranı katalogda olmayan "iPhone 15"i örnek veriyordu | Düşük | Demo katalogda iPhone yok | Örnek "Mira Ultra" oldu |
+| 9 | Ürün sayfası ve karşılaştırma özeti gerçek üründe de "Demo veri" yazıyordu | Orta | Rozet koşulsuz yazılmıştı | Yalnızca demo üründe görünüyor |
+| 10 | Gemini "kamera" yazınca kameraya ek ağırlık verilmiyordu; ayrıca etiket iki kez çıkıp uyarı veriyordu | Orta | Puanlama yalnızca "fotoğraf" kelimesini tanıyordu | Modelin kelimeleri ortak kelimelere çevriliyor |
 
 1, 4, 5 ve 6 için testler eski kodla da çalıştırıldı ve kaldığı görüldü; yani testler bu hataları gerçekten yakalıyor.
 

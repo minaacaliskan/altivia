@@ -45,3 +45,5 @@
 - **21 Aralık – telefonda deneme (Expo Go):** asistan önerisi, ana sayfa ile rapordaki tasarrufun aynı olması, karşılaştırmada "TL" ve koyu temada "Hesabımı sil" yazısı kullanıcı tarafından denendi, dördü de doğru.
 - **22 Aralık – yapay zekâ:** ücretsiz seçenek olarak Google Gemini eklendi (`api/app/llm_client.py`). Gerçek anahtarla `check_llm` 4/4 doğru.
 - **22 Aralık – yapay zekâ etiketi:** "Yapay zekâ ile anlaşıldı" rozeti yalnızca cevabı dil modeli verdiyse görünür. Çalışan sunucuda `/v1/analyze` cevabı `source: llm` olarak doğrulandı.
+- **22 Aralık – gerçek fiyatlar:** 10 telefon ve 3 laptopun fiyatı mağaza sayfalarından elle yazıldı (`api/data/gercek_fiyatlar.csv`), demo ürünler gizlendi. Yenilemek için: CSV'yi güncelle → `python -m scripts.manual_prices` → SQL'i çalıştır → `python -m scripts.score_products`.
+- **22 Aralık – telefonda deneme:** gerçek fiyatlar ve Gemini ile iki demo cümlesi telefonda (Expo Go) denendi, beklenen ürünler çıktı.

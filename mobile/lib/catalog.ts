@@ -123,5 +123,7 @@ export async function loadCatalog(): Promise<{ categories: Category[]; products:
     }));
 
   if (products.length === 0) throw new Error('Katalog boş');
-  return { categories, products };
+  // Ürünü olmayan kategori listelenmez (ör. demo ürünler gizlenince boş kalanlar).
+  const used = new Set(products.map((p) => p.categoryId));
+  return { categories: categories.filter((c) => used.has(c.id)), products };
 }

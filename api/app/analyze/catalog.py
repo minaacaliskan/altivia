@@ -40,15 +40,28 @@ class SupabaseCatalog:
         if not self.enabled:
             return None
         # PostgREST filtresini bozacak karakterleri at; boşlukları joker yap.
-        words = _SAFE.sub(" ", name).split()[:4]
+        words = _SAFE.sub(" ", name).split()[:5]
         if not words:
             return None
+        found = await self._search(words, category)
+        if found is None and len(words) > 1:
+            # Gerçek ürünlerde marka ayrı sütundadır: "Samsung Galaxy A57" → "Galaxy A57"
+            found = await self._search(words[1:], category, brand=words[0])
+        return found
+
+    async def _search(
+        self, words: list[str], category: str | None, brand: str | None = None
+    ) -> ReferenceProduct | None:
         pattern = "*" + "*".join(words) + "*"
         params = {
             "select": "id,brand,model_name,variant",
             "model_name": f"ilike.{pattern}",
+            # En kısa eşleşme: "iPhone 16" sorulunca "iPhone 16 Pro" gelmesin.
+            "order": "model_name.asc",
             "limit": "1",
         }
+        if brand:
+            params["brand"] = f"ilike.{brand}"
         if category:
             params["category_id"] = f"eq.{category}"
         key = self._settings.supabase_service_role_key or ""

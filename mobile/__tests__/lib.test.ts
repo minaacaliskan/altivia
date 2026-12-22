@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { buildChipLabels } from '@/lib/analyze';
 import { buildRows, parseSpec, prosAndCons } from '@/lib/compare';
 import { formatPrice } from '@/lib/format';
 import { isSafeStoreUrl } from '@/lib/links';
@@ -104,4 +105,18 @@ describe('çevrimdışı kuyruk ve önbellek', () => {
     await AsyncStorage.setItem('altivia.v1.userdata.bozuk', '{yarım');
     expect(await loadSnapshot('bozuk')).toEqual(EMPTY_SNAPSHOT);
   });
+});
+
+test('aynı kelime hem amaç hem özellikse etiket bir kez gösterilir', () => {
+  const labels = buildChipLabels({
+    category: 'telefon',
+    budget_min: null,
+    budget_max: 30000,
+    purposes: ['kamera'],
+    must_have: ['kamera', '5G'],
+    exclude: ['oyun'],
+    currency: 'TRY',
+    reference_product: null,
+  }).map((l) => l.text);
+  expect(labels.slice(1)).toEqual(['≤ 30.000 TL', 'kamera', '5G', 'oyun yok']);
 });

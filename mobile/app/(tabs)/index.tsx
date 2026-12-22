@@ -12,24 +12,34 @@ import { Text } from '@/components/Text';
 import { useAppState } from '@/lib/AppState';
 import { formatPrice } from '@/lib/format';
 import { getCategories } from '@/lib/products';
+import type { CategoryId } from '@/mocks/products';
 import { computePriceDrops, computeSavings } from '@/lib/savings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing } from '@/theme/theme';
 
-const examples = [
+const examples: { category: CategoryId; text: string; note: string }[] = [
   {
-    text: 'Ders ve yazılım için 25.000 TL altı laptop',
+    category: 'laptop',
+    text: 'Ders ve yazılım için 55.000 TL altı laptop',
     note: 'Asistan bütçeni ve kullanım amacını anlar',
   },
   {
+    category: 'kulaklik',
     text: 'Koşu için 3.000 TL altı kablosuz kulaklık',
     note: 'İhtiyacına uygun ürünleri fiyatla karşılaştırır',
   },
   {
+    category: 'cilt-bakimi',
     text: 'Yağlı cildim için 600 TL’ye kadar SPF 50 güneş kremi',
     note: 'Cilt tipini ve istediğin özellikleri dikkate alır',
   },
   {
+    category: 'telefon',
+    text: 'Üniversite için 25.000 TL altı telefon',
+    note: 'Her önerinin nedenini açıklar',
+  },
+  {
+    category: 'ayakkabi',
     text: '42 numara koşu ayakkabısı, 3.500 TL altı',
     note: 'Numarana uygun olmayan ürünü önermez',
   },
@@ -59,7 +69,7 @@ export default function HomeScreen() {
         ]}
       >
         <Icon name="search" size={22} color="textMuted" />
-        <Text color="textMuted">Örn. 25.000 TL altı laptop</Text>
+        <Text color="textMuted">Örn. 25.000 TL altı telefon</Text>
       </Pressable>
       <Button
         label="Ürün adına göre ara"
@@ -119,19 +129,22 @@ export default function HomeScreen() {
         <Text variant="title" accessibilityRole="header">
           Şunu dene
         </Text>
-        {examples.map((e) => (
-          <Card
-            key={e.text}
-            onPress={() => router.push({ pathname: '/asistan', params: { ornek: e.text } })}
-            accessibilityLabel={e.text}
-            accessibilityHint="Asistan ekranında bu cümleyi açar"
-          >
-            <Text>“{e.text}”</Text>
-            <Text variant="bodySmall" color="textMuted">
-              {e.note}
-            </Text>
-          </Card>
-        ))}
+        {/* Kataloğunda ürün olmayan kategori için örnek gösterilmez. */}
+        {examples
+          .filter((e) => categories.some((c) => c.id === e.category))
+          .map((e) => (
+            <Card
+              key={e.text}
+              onPress={() => router.push({ pathname: '/asistan', params: { ornek: e.text } })}
+              accessibilityLabel={e.text}
+              accessibilityHint="Asistan ekranında bu cümleyi açar"
+            >
+              <Text>“{e.text}”</Text>
+              <Text variant="bodySmall" color="textMuted">
+                {e.note}
+              </Text>
+            </Card>
+          ))}
       </View>
 
       {priceDrops.length ? (

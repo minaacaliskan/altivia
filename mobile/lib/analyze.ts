@@ -93,10 +93,12 @@ export function buildChipLabels(p: Parsed): ChipLabel[] {
   if (p.budget_min != null) out.push(`≥ ${formatPrice(p.budget_min)}`);
   if (p.budget_max != null) out.push(`≤ ${formatPrice(p.budget_max)}`);
   if (p.purposes.length) out.push(p.purposes.join(', '));
-  if (p.must_have.length) out.push(p.must_have.join(', '));
+  // Yapay zekâ aynı kelimeyi hem amaç hem özellik sayabilir ("kamera"); etikette bir kez gösterilir.
+  const features = p.must_have.filter((x) => !p.purposes.includes(x));
+  if (features.length) out.push(features.join(', '));
   if (p.exclude.length) out.push(p.exclude.map((x) => `${x} yok`).join(', '));
   if (p.reference_product) out.push(`Benzer ürün: ${p.reference_product.label}`);
-  const rest = out.map((text) => ({ text, spoken: text }));
+  const rest = [...new Set(out)].map((text) => ({ text, spoken: text }));
   return category ? [category, ...rest] : rest;
 }
 

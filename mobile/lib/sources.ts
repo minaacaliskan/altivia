@@ -126,11 +126,17 @@ const TYPE_LABEL: Record<string, string> = {
   api: 'Resmî API',
   affiliate: 'Satış ortaklığı',
   feed: 'İzinli ürün akışı',
+  manual: 'Elle kontrol edilen fiyat',
   demo: 'Demo veri',
 };
 
 export function sourceTypeLabel(type: string): string {
   return TYPE_LABEL[type] ?? type;
+}
+
+/** Fiyatın kaynağı kullanıcıya Türkçe yazılır: "manual" → "elle kontrol edildi". */
+export function offerSourceLabel(source: string): string {
+  return source === 'manual' ? 'elle kontrol edildi' : source;
 }
 
 /** "19 Ara 14:30" biçiminde kısa tarih-saat. */

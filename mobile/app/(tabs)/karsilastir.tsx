@@ -165,7 +165,7 @@ export default function CompareScreen() {
           <Text variant="title" accessibilityRole="header">
             Özet
           </Text>
-          <DemoBadge />
+          {items.some((p) => p.isDemo) ? <DemoBadge /> : null}
         </View>
         {topScore ? (
           <Text>
