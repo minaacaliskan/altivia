@@ -35,6 +35,7 @@ SQL testleri yerel PostgreSQL 16 + pgvector üzerinde, bütün migration dosyala
 | 8 | Rapor ekranı katalogda olmayan "iPhone 15"i örnek veriyordu | Düşük | Demo katalogda iPhone yok | Örnek "Mira Ultra" oldu |
 | 9 | Ürün sayfası ve karşılaştırma özeti gerçek üründe de "Demo veri" yazıyordu | Orta | Rozet koşulsuz yazılmıştı | Yalnızca demo üründe görünüyor |
 | 10 | Gemini "kamera" yazınca kameraya ek ağırlık verilmiyordu; ayrıca etiket iki kez çıkıp uyarı veriyordu | Orta | Puanlama yalnızca "fotoğraf" kelimesini tanıyordu | Modelin kelimeleri ortak kelimelere çevriliyor |
+| 11 | Demo ürünler gizlendikten sonra tasarruf raporu, ürünü gösterilemeyen eski seçimlerin tutarını toplamaya devam ediyordu | Orta | Ürün katalogda yoksa kayıttaki fiyat kullanılıyordu | Bu seçimler toplama katılmıyor, sayısı ekranda yazıyor |
 
 1, 4, 5 ve 6 için testler eski kodla da çalıştırıldı ve kaldığı görüldü; yani testler bu hataları gerçekten yakalıyor.
 

@@ -31,6 +31,7 @@ export default function SavingsReportScreen() {
           actionLabel="Asistana sor"
           onAction={() => router.push('/asistan')}
         />
+        <HiddenNote count={summary.hiddenCount} />
         <AssumptionCard />
       </Screen>
     );
@@ -69,6 +70,7 @@ export default function SavingsReportScreen() {
           onOpen={() => router.push({ pathname: '/urun/[id]', params: { id: e.chosenId } })}
         />
       ))}
+      <HiddenNote count={summary.hiddenCount} />
 
       <AssumptionCard />
     </Screen>
@@ -124,9 +126,18 @@ function EntryCard({
       <View style={styles.badges}>
         {entry.isDemo ? <DemoBadge /> : null}
         {entry.isStale ? <Badge label="Eski fiyat" tone="old" /> : null}
-        {entry.fromSnapshot ? <Badge label="Seçim anındaki fiyat" tone="neutral" /> : null}
       </View>
     </Card>
+  );
+}
+
+/** Ürünü katalogdan kalkmış seçimler sessizce kaybolmasın: sayısını söyleriz. */
+function HiddenNote({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <Text variant="caption" color="textMuted">
+      {count} eski seçimin ürünü artık katalogda yok; toplama katılmadı.
+    </Text>
   );
 }
 
@@ -141,8 +152,8 @@ function AssumptionCard() {
       </Text>
       <Text variant="bodySmall" color="textMuted">
         • Her iki ürün için de tüm satıcılardaki en düşük fiyat kullanılır.{'\n'}• Ürün artık
-        katalogda yoksa, seçtiğin andaki fiyat kullanılır.{'\n'}• Alternatif sonradan pahalandıysa o
-        seçim toplama katılmaz.{'\n'}• Demo verideki fiyatlar uydurmadır; gerçek tasarruf değildir.
+        katalogda yoksa o seçim toplama katılmaz.{'\n'}• Alternatif sonradan pahalandıysa o seçim
+        toplama katılmaz.{'\n'}• Demo verideki fiyatlar uydurmadır; gerçek tasarruf değildir.
       </Text>
     </Card>
   );
