@@ -8,7 +8,13 @@ import anthropic
 import httpx
 import pytest
 
-from app.analyze.llm import LlmAnalyzer, build_user_content, drop_invented_budget, parse_llm_json
+from app.analyze.llm import (
+    LlmAnalyzer,
+    build_user_content,
+    drop_invented_budget,
+    normalize_words,
+    parse_llm_json,
+)
 from app.analyze.rules import analyze_rules
 from app.config import Settings
 from app.schemas import LlmOutput
@@ -140,3 +146,15 @@ def test_invented_budget_is_dropped():
 def test_injection_text_gives_empty_criteria_in_rules(attack):
     out = analyze_rules(attack)
     assert out.category is None and out.budget_max is None and out.purposes == []
+
+
+def test_model_words_are_mapped_to_scoring_words():
+    """Gemini "kamera" yazınca da kamera ağırlığı artmalı (telefonda bulundu, 22 Aralık 2026)."""
+    raw = LlmOutput(
+        category="telefon", budget_max=30000, purposes=["kamera", "üniversite", "hobi"],
+        must_have=["iyi kamera", "5G"], exclude=["oyun oynamak"],
+    )  # fmt: skip
+    out = normalize_words(raw)
+    assert out.purposes == ["fotoğraf", "ders", "hobi"]
+    assert out.must_have == ["5G"] and out.exclude == ["oyun"]
+    assert out.budget_max == 30000

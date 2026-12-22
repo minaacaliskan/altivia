@@ -12,7 +12,8 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.analyze.text import redact_personal
+from app.analyze.rules import PURPOSE_PATTERNS
+from app.analyze.text import redact_personal, tr_lower
 from app.categories import CATEGORIES
 from app.config import Settings
 from app.llm_client import LLM_ERRORS, llm_model, llm_provider, make_client
@@ -94,6 +95,28 @@ def drop_invented_budget(result: LlmOutput, text: str, context: ParsedRequest | 
     return result.model_copy(update={"budget_min": None, "budget_max": None})
 
 
+def _known_purpose(word: str) -> str:
+    """Modelin kelimesini puanlamanın tanıdığı kelimeye çevirir ("kamera" → "fotoğraf"); tanınmazsa aynen kalır."""
+    text = tr_lower(word)
+    return next((name for name, pattern in PURPOSE_PATTERNS if re.search(pattern, text)), word)
+
+
+def normalize_words(result: LlmOutput) -> LlmOutput:
+    """Model aynı isteği farklı kelimelerle yazabilir; puanlama değişmesin diye ortak kelimelere çevrilir.
+
+    "Kamera önemli" bir özellik değil önceliktir: özelliklerden çıkarılıp amaçlara eklenir (ağırlığı artırır).
+    """
+    camera = [m for m in result.must_have if _known_purpose(m) == "fotoğraf"]
+    purposes = dict.fromkeys(_known_purpose(p) for p in [*result.purposes, *camera])
+    return result.model_copy(
+        update={
+            "purposes": list(purposes),
+            "must_have": [m for m in dict.fromkeys(result.must_have) if m not in camera],
+            "exclude": list(dict.fromkeys(_known_purpose(x) for x in result.exclude)),
+        }
+    )
+
+
 class LlmAnalyzer:
     def __init__(self, settings: Settings, client: Any | None = None):
         self._settings = settings
@@ -121,7 +144,7 @@ class LlmAnalyzer:
                 for attempt in (1, 2):  # geçersiz şemada 1 kez tekrar dene
                     parsed = parse_llm_json(await self._ask(text, context))
                     if parsed is not None:
-                        return drop_invented_budget(parsed, text, context)
+                        return normalize_words(drop_invented_budget(parsed, text, context))
                     log.info("LLM cevabı şemaya uymadı (deneme %d)", attempt)
         except TimeoutError:
             log.warning("LLM zaman aşımı → kurallı yedek")
