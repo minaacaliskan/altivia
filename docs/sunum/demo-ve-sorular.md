@@ -23,7 +23,7 @@ Telefonun ekran kaydıyla yukarıdaki üç adımı sırayla çek. Her adımda 2�
 
 **Yapay zekâ uydurursa?** Puanı ve fiyatı model üretmiyor. Modelin cümlesindeki her sayı ürün verisiyle karşılaştırılıyor; uymayan cümle atılıp şablon cümle gösteriliyor.
 
-**Şu an Claude çalışıyor mu?** Bağlantı kodu ve sahte cevaplarla testleri hazır, gerçek anahtarla henüz denemedim. Şu an kurallı analiz çalışıyor. _(Anahtarla denersen bu cevabı güncelle.)_
+**Hangi yapay zekâyı kullanıyorsun?** Google Gemini'nin ücretsiz katmanını. İsteği anlıyor ve gerekçeyi cümleye çeviriyor; fiyatı ve puanı üretmiyor. Gerçek anahtarla 4 cümle denedim, 4'ü doğru çıktı; geniş bir ölçüm yapmadım. İnternet ya da kullanım sınırı sorun olursa uygulama kurallı analize döner.
 
 **O zaman bunun neresi yapay zekâ?** Doğal dil anlama ve gerekçe yazma için tasarlandı; puanlamayı bilerek formülde bıraktım, çünkü açıklanabilir olması gerekiyordu.
 
