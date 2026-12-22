@@ -7,7 +7,7 @@
 ## 1. Özet
 ALTIVIA, kullanıcının günlük dille yazdığı alışveriş isteğini ("ders ve yazılım için 25.000 TL altı laptop") anlayan, bütçeye uyan ürünleri açıklanabilir bir fiyat/performans puanıyla sıralayan ve her önerinin nedenini gösteren bir mobil uygulamadır.
 
-Uygulama uçtan uca çalışıyor: istek analizi, öneri, arama, karşılaştırma, favori, fiyat alarmı ve tasarruf raporu. İki önemli sınırı var: fiyatlar **demo veridir**, çünkü kullanılabilir izinli bir canlı kaynak bulunamadı; Claude API bağlantısı yazıldı ama **gerçek anahtarla denenmedi**, uygulama şu an kurallı analizle çalışıyor.
+Uygulama uçtan uca çalışıyor: istek analizi, öneri, arama, karşılaştırma, favori, fiyat alarmı ve tasarruf raporu. İki önemli sınırı var: fiyatlar **demo veridir**, çünkü kullanılabilir izinli bir canlı kaynak bulunamadı; yapay zekâ analizi (Google Gemini) gerçek anahtarla **yalnızca 4 cümleyle denendi**. Yapay zekâya ulaşılamazsa uygulama kurallı analizle çalışır.
 
 ## 2. Problem ve yaklaşım
 Fiyat karşılaştırma siteleri "bu ürün en ucuz nerede?" sorusunu yanıtlar. ALTIVIA bir önceki soruyu hedefler: "Benim ihtiyacım için hangisi mantıklı?" Bunun için üç kural benimsendi:
@@ -22,7 +22,7 @@ Fiyat karşılaştırma siteleri "bu ürün en ucuz nerede?" sorusunu yanıtlar.
 | Mobil uygulama | Expo SDK 58, React Native 0.88, TypeScript 6.0 | Ekranlar, çevrimdışı önbellek |
 | Analiz servisi | Python, FastAPI 0.168 | İstek analizi, puanlama, gerekçe |
 | Veritabanı ve giriş | Supabase (PostgreSQL 17, pgvector) | Katalog, fiyatlar, kullanıcı verisi, RLS |
-| Dil modeli (isteğe bağlı) | Claude API | İsteği yapılandırma, gerekçeyi cümleye çevirme |
+| Dil modeli (isteğe bağlı) | Google Gemini API (`gemini-3.5-flash-lite`, ücretsiz katman) ya da Claude API | İsteği yapılandırma, gerekçeyi cümleye çevirme |
 
 Arama, ürün detayı ve favoriler telefondan doğrudan Supabase'e gider; ara sunucuya uğramadığı için hızlıdır. Yalnızca `/v1/analyze` ve `/v1/recommend` analiz servisini kullanır. Fiyat güncelleme ve alarm kontrolü, kullanıcıyı bekletmeyen ayrı işlerdir. Şema: `analiz/03-mimari.md`.
 
@@ -39,11 +39,11 @@ Dokuz tablo vardır:
 - Profilde ad tutulmaz. Hesap silinince kullanıcının bütün kayıtları silinir (KVKK).
 
 ## 5. Yapay zekâ akışı
-1. **Anlama:** Metinden kategori, bütçe, amaçlar, istenmeyenler ve varsa incelenen ürün çıkarılır. API anahtarı varsa Claude, yoksa ya da cevap geçersizse kurallı çözümleyici çalışır.
+1. **Anlama:** Metinden kategori, bütçe, amaçlar, istenmeyenler ve varsa incelenen ürün çıkarılır. API anahtarı varsa dil modeli (Gemini ya da Claude), yoksa ya da cevap geçersizse kurallı çözümleyici çalışır.
 2. **Gösterme:** Sonuç "Şunu anladım" kartında gösterilir; kullanıcı düzeltebilir.
 3. **Aday bulma:** Kategori ve bütçeye uyan ürünler veritabanından gelir, zorunlu özellikler süzülür.
 4. **Puanlama:** Formülle sıralanır (§6).
-5. **Gerekçe:** Bütçeden kalan, öne çıkan iki özellik, zayıf yön ve tasarruf veriden kurulur. Claude yalnızca bunu cümleye çevirir.
+5. **Gerekçe:** Bütçeden kalan, öne çıkan iki özellik, zayıf yön ve tasarruf veriden kurulur. Dil modeli yalnızca bunu cümleye çevirir.
 
 **Uydurmaya karşı önlem:** Modelin cümlesi şemaya uymalı, içindeki her sayı o ürünün verisinde geçmeli ve başka ürün adı içermemelidir. Uymayan cümle atılır, yerine şablon cümle gelir. Kullanıcı metni sistem talimatından ayrı gönderilir; modelin veritabanına erişimi ve aracı yoktur. Bu kontroller sahte model cevaplarıyla test edildi.
 
@@ -80,13 +80,13 @@ Amazon Türkiye, Trendyol, Hepsiburada, n11, MediaMarkt ve Teknosa incelendi (19
 - Satıcı bağlantısı yalnızca `https` ise ve mağazanın kayıtlı alan adındaysa kabul edilir.
 
 ## 9. Test ve performans
-51 mobil, 260 servis ve 46 veritabanı testi geçti. Test aşamasında 8 hata bulunup düzeltildi; en önemlisi, karşılaştırma tablosunda "TL" yerine sütun numarası yazılmasıydı.
+54 mobil, 272 servis ve 46 veritabanı testi geçti. Test aşamasında 8 hata bulunup düzeltildi; en önemlisi, karşılaştırma tablosunda "TL" yerine sütun numarası yazılmasıydı.
 
-Kurallı öneri yerelde ortanca 3,4 ms, 10.054 ürünlük arama sorgusu 86–108 ms sürdü. Bunlara internet gecikmesi dâhil değildir. Açılış süresi ve Claude'lu yol ölçülmedi. Ayrıntı: `test/test-raporu.md`.
+Kurallı öneri yerelde ortanca 3,4 ms, 10.054 ürünlük arama sorgusu 86–108 ms sürdü. Bunlara internet gecikmesi dâhil değildir. Açılış süresi ölçülmedi, yapay zekâlı yolun süresi rapora kaydedilmedi. Ayrıntı: `test/test-raporu.md`.
 
 ## 10. Sınırlılıklar
 1. **Fiyatlar gerçek değil.** Katalog 54 demo üründen oluşur.
-2. **Claude ile denenmedi.** Kurallı analiz 30 cümlelik sette 30/30 doğru, ama set küçük ve geliştirme sırasında yazıldı; gerçek kullanıcılarda oran düşebilir.
+2. **Yapay zekâ az örnekle denendi.** Gemini, 22 Aralık 2026'da gerçek anahtarla 4 cümlede 4 doğru sonuç verdi; bu sayı genel başarıyı göstermeye yetmez. Claude seçeneği gerçek anahtarla denenmedi. Kurallı analiz 30 cümlelik sette 30/30 doğru, ama set küçük ve geliştirme sırasında yazıldı; gerçek kullanıcılarda oran düşebilir.
 3. **Vektör benzerliği kullanılmıyor.** Altyapı hazır, embedding'ler üretilemedi (`onnxruntime`, Python 3.14'ü desteklemiyordu). Benzerlik özellik ve fiyattan hesaplanıyor.
 4. **Push bildirimi telefonda denenmedi.** Android'de Expo Go desteklemediği için geliştirme derlemesi gerekir.
 5. **Yorum analizi yok.** İzinli yorum kaynağı bulunamadı; ekranda "mevcut değil" yazar.
@@ -95,4 +95,4 @@ Kurallı öneri yerelde ortanca 3,4 ms, 10.054 ürünlük arama sorgusu 86–108
 8. **Kullanıcı testi sınırlı.** Prototip 3 kişiyle denendi ve bulunan sorunlar düzeltildi. Son sürümle planlanan 5 kişilik test, yeterli katılımcı bulunamadığı için yapılmadı.
 
 ## 11. Gelecek çalışmalar
-Öncelik izinli bir ürün akışı bağlamaktır; kod hazır olduğu için bu, yapılandırma ve GTIN'li ürün eklemeyle başlar. Ardından Claude ile doğruluk ve süre ölçümü, embedding üretimi ve daha geniş kullanıcı testi gelir.
+Öncelik izinli bir ürün akışı bağlamaktır; kod hazır olduğu için bu, yapılandırma ve GTIN'li ürün eklemeyle başlar. Ardından yapay zekâ ile daha geniş doğruluk ve süre ölçümü, embedding üretimi ve daha geniş kullanıcı testi gelir.

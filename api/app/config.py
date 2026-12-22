@@ -13,6 +13,9 @@ class Settings(BaseSettings):
 
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-sonnet-5-5"
+    # Ücretsiz seçenek: Google Gemini. Yalnızca anthropic_api_key boşsa kullanılır (app/llm_client.py).
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
     supabase_url: str | None = None
     supabase_service_role_key: str | None = None
     supabase_jwt_secret: str | None = None

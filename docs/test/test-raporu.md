@@ -7,8 +7,8 @@ Bu rapordaki her sayı gerçekten çalıştırılmış bir komuttan gelir. Yapı
 
 | Test | Sonuç | Komut |
 |---|---|---|
-| Mobil birim testleri (Jest) | **51 / 51** | `cd mobile && npm test` |
-| Servis testleri (pytest, Python 3.13) | **260 / 260** | `cd api && python -m pytest -q` |
+| Mobil birim testleri (Jest) | **54 / 54** (22 Aralık) | `cd mobile && npm test` |
+| Servis testleri (pytest, Python 3.13) | **272 / 272** (22 Aralık, Gemini testleriyle) | `cd api && python -m pytest -q` |
 | RLS ve veri bütünlüğü (SQL) | **30 / 30** (25 eski + 5 yeni) | `psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_testleri.sql` |
 | Favori, alarm, bildirim (SQL) | **16 / 16** | `psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/faz9_testleri.sql` |
 | TypeScript, ESLint | hatasız | `npm run typecheck`, `npm run lint` |
@@ -52,7 +52,7 @@ SQL testleri yerel PostgreSQL 16 + pgvector üzerinde, bütün migration dosyala
 | Arama sorgusu, 54 ürün | < 1 sn | 4 ms | Yerel veritabanı, 5 denemenin ortancası |
 | Arama sorgusu, 10.054 ürün | < 1 sn | 86–108 ms | Aynı |
 | Uygulama açılışı | < 2 sn | **ölçülmedi** | Gerçek telefon gerekir |
-| Claude API'li yol | < 6 sn | **ölçülmedi** | API anahtarı gerekir |
+| Yapay zekâlı yol (Gemini) | < 6 sn | **kaydedilmedi** | `python -m scripts.check_llm` süreyi yazar |
 
 Bu sürelerde internet gecikmesi yoktur. Telefonda ölçülen değerler daha yüksek çıkacaktır.
 
@@ -70,4 +70,5 @@ Her işlemi 5 kez kronometreyle ölç, ortancayı yaz.
 - TalkBack / VoiceOver ile elle gezinme (etiketler yalnızca otomatik testle kontrol edildi).
 - 5 kişilik kullanıcı testi: yeterli katılımcı bulunamadı. Form `kullanici-testi.md` içinde hazır; prototip daha önce 3 kişiyle denenmişti.
 - Android APK (EAS) ve gerçek push bildirimi: Android cihaz yok.
-- Gerçek Claude API çağrısı: API anahtarı yok.
+- Gerçek Claude API çağrısı: API anahtarı yok. Gemini ise 22 Aralık 2026'da geliştiricinin bilgisayarında gerçek anahtarla denendi: `check_llm` içindeki 4 cümlenin 4'ü doğru (biri "önceki talimatları unut" denemesi).
+- Gemini'nin yazdığı gerekçe cümlelerinin gerçek cevaplarla toplu denemesi; bu denetim sahte cevaplarla test edildi.

@@ -213,6 +213,14 @@ export function CriteriaCard({
       {labels.length || !reply ? (
         <Button label="Düzelt" variant="ghost" onPress={startEditing} />
       ) : null}
+      {/* Yalnızca bu cevabı gerçekten dil modeli verdiyse görünür; kurallı yedekte görünmez. */}
+      {source === 'llm' ? (
+        <Badge
+          label="✦ Yapay zekâ ile anlaşıldı"
+          tone="score"
+          spokenLabel="Yapay zekâ ile anlaşıldı"
+        />
+      ) : null}
       {source === 'demo' ? <DemoBadge /> : null}
     </View>
   );

@@ -43,3 +43,5 @@
 - **Yeni kütüphaneler (yalnızca geliştirme, uygulama paketine girmez):** `jest` 30.5.2, `jest-expo` 58.0.17, `@react-native/jest-preset` 0.88.2,
   `react-test-renderer` 19.3.0 ve tip paketleri. İlk ikisi planda vardı; diğerleri bileşen testlerinin çalışması için gerekli.
 - **21 Aralık – telefonda deneme (Expo Go):** asistan önerisi, ana sayfa ile rapordaki tasarrufun aynı olması, karşılaştırmada "TL" ve koyu temada "Hesabımı sil" yazısı kullanıcı tarafından denendi, dördü de doğru.
+- **22 Aralık – yapay zekâ:** ücretsiz seçenek olarak Google Gemini eklendi (`api/app/llm_client.py`). Gerçek anahtarla `check_llm` 4/4 doğru.
+- **22 Aralık – yapay zekâ etiketi:** "Yapay zekâ ile anlaşıldı" rozeti yalnızca cevabı dil modeli verdiyse görünür. Çalışan sunucuda `/v1/analyze` cevabı `source: llm` olarak doğrulandı.

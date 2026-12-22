@@ -1,4 +1,4 @@
-"""Claude ile istek analizi. LLM çıktısı güvenilmez veridir: şemayla doğrulanır.
+"""Dil modeli (Claude ya da Gemini) ile istek analizi. LLM çıktısı güvenilmez veridir: şemayla doğrulanır.
 
 Güvenlik: kullanıcı metni sistem talimatından AYRI mesaj alanında gider; model araç çağıramaz,
 veritabanına erişemez; yalnızca JSON üretir. Kişisel veri (e-posta, telefon) gönderilmez.
@@ -8,13 +8,14 @@ import asyncio
 import json
 import logging
 import re
+from typing import Any
 
-import anthropic
 from pydantic import ValidationError
 
 from app.analyze.text import redact_personal
 from app.categories import CATEGORIES
 from app.config import Settings
+from app.llm_client import LLM_ERRORS, llm_model, llm_provider, make_client
 from app.schemas import LlmOutput, ParsedRequest
 
 log = logging.getLogger("altivia.api")
@@ -94,19 +95,17 @@ def drop_invented_budget(result: LlmOutput, text: str, context: ParsedRequest | 
 
 
 class LlmAnalyzer:
-    def __init__(self, settings: Settings, client: anthropic.AsyncAnthropic | None = None):
+    def __init__(self, settings: Settings, client: Any | None = None):
         self._settings = settings
-        self._client = client or anthropic.AsyncAnthropic(
-            api_key=settings.anthropic_api_key, max_retries=0, timeout=settings.llm_budget_seconds
-        )
+        self._client = client or make_client(settings)
 
     @property
     def enabled(self) -> bool:
-        return bool(self._settings.anthropic_api_key)
+        return llm_provider(self._settings) is not None
 
     async def _ask(self, text: str, context: ParsedRequest | None) -> str:
         response = await self._client.messages.create(
-            model=self._settings.anthropic_model,
+            model=llm_model(self._settings),
             max_tokens=400,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": build_user_content(text, context)}],
@@ -126,6 +125,6 @@ class LlmAnalyzer:
                     log.info("LLM cevabı şemaya uymadı (deneme %d)", attempt)
         except TimeoutError:
             log.warning("LLM zaman aşımı → kurallı yedek")
-        except anthropic.APIError as exc:
+        except LLM_ERRORS as exc:
             log.warning("LLM hatası (%s) → kurallı yedek", type(exc).__name__)
         return None

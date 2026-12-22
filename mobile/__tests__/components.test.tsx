@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import renderer, { act, type ReactTestRenderer } from 'react-test-renderer';
 
 import { Button } from '@/components/Button';
+import { CriteriaCard } from '@/components/CriteriaCard';
 import { PriceChange } from '@/components/PriceChange';
 import { PriceRow } from '@/components/PriceRow';
 import { RecommendationCard } from '@/components/RecommendationCard';
@@ -185,3 +186,34 @@ describe('RecommendationCard', () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+test.each([
+  ['llm', true],
+  ['rules', false],
+  ['demo', false],
+] as const)(
+  '"Yapay zekâ ile anlaşıldı" yalnızca dil modeli cevap verdiyse görünür (%s)',
+  (source, shown) => {
+    const tree = render(
+      <CriteriaCard
+        parsed={{
+          category: 'laptop',
+          budget_min: null,
+          budget_max: 25000,
+          purposes: ['ders'],
+          must_have: [],
+          exclude: [],
+          currency: 'TRY',
+          reference_product: null,
+        }}
+        clarification={null}
+        source={source}
+        matchCount={1}
+        onEdit={() => {}}
+        onAnswer={() => {}}
+        onShowResults={() => {}}
+      />,
+    );
+    expect(textOf(tree).includes('Yapay zekâ ile anlaşıldı')).toBe(shown);
+  },
+);
