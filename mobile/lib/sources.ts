@@ -126,6 +126,7 @@ const TYPE_LABEL: Record<string, string> = {
   api: 'Resmî API',
   affiliate: 'Satış ortaklığı',
   feed: 'İzinli ürün akışı',
+  manual: 'Elle kontrol edilen fiyat',
   demo: 'Demo veri',
 };
 

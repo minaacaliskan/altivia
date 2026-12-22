@@ -109,3 +109,10 @@ Ek kaynaklar:
 - [Watsons satış ortaklığı programları (Cuelinks)](https://www.cuelinks.com/campaigns/watsons-affiliate-program)
 
 > Not: şartlar değişebilir. Bir kaynağı açmadan önce o günkü kullanım şartlarını tekrar oku ve tarihini `api/sources.json`'a yaz.
+
+## 6. Ek (22 Aralık 2026): elle kontrol edilen gerçek fiyatlar
+Otomatik ve izinli kaynak bulunamadığı için 10 telefon ve 10 laptopun fiyatı mağaza sayfalarından **bir kişi tarafından** bakılıp yazılır.
+Program sayfayı okumaz. Her fiyatta mağaza, link ve kontrol tarihi zorunludur; 3 günden eski fiyat "Eski fiyat" görünür.
+- Ürünler ve özellik kaynakları: `api/data/gercek_urunler.json` (bulunamayan özellik yazılmadı)
+- Fiyatlar: `api/data/gercek_fiyatlar.csv` → `python -m scripts.manual_prices` → SQL
+- Yeni işlemcilerin (Exynos, Helio G100/G200, Ryzen AI, Core 5) puan kademeleri `features.py` içinde; bunlar geliştiricinin yaklaşık sıralamasıdır.
