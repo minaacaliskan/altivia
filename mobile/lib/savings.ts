@@ -5,7 +5,8 @@ import { getProduct, lowestOffer } from '@/lib/products';
 // Tasarruf raporu (Faz 9).
 // Olası tasarruf = incelediğin ürünün en düşük fiyatı − yerine seçtiğin alternatifin en düşük fiyatı.
 // Varsayım: ürünler benzer ihtiyacı karşılıyor ve fiyatlar güncel. Bu "kesin kazanç" değil, olası farktır.
-// Mümkünse GÜNCEL fiyatlar kullanılır; ürün katalogda yoksa seçim anındaki fiyatlar (veritabanının yazdığı).
+// Ürünlerden biri katalogda yoksa (ör. gizlenen demo ürün) seçim toplama katılmaz: kullanıcıya hangi ürün
+// olduğunu gösteremediğimiz bir tutarı da göstermeyiz. Kaç seçimin atlandığı `hiddenCount` ile söylenir.
 
 export type SavingEntry = {
   chosenId: string;
@@ -16,8 +17,6 @@ export type SavingEntry = {
   referencePrice: number;
   /** referencePrice − chosenPrice (negatifse alternatif artık daha pahalı) */
   saving: number;
-  /** Güncel fiyat yerine seçim anındaki fiyat kullanıldı */
-  fromSnapshot: boolean;
   /** Fiyatlardan biri demo (uydurma) */
   isDemo: boolean;
   /** Fiyatlardan biri eski ("güncel olmayabilir") */
@@ -31,6 +30,8 @@ export type SavingsSummary = {
   total: number;
   anyDemo: boolean;
   anyStale: boolean;
+  /** Ürünü artık katalogda olmadığı için hesaba katılmayan seçim sayısı */
+  hiddenCount: number;
 };
 
 function current(id: string) {
@@ -47,25 +48,25 @@ function current(id: string) {
 
 export function computeSavings(favorites: Record<string, FavoriteMeta>): SavingsSummary {
   const entries: SavingEntry[] = [];
+  let hiddenCount = 0;
   for (const [chosenId, meta] of Object.entries(favorites)) {
     if (!meta.referenceId) continue;
     const chosen = current(chosenId);
     const reference = current(meta.referenceId);
-    const chosenPrice = chosen?.price ?? meta.priceAtSave;
-    const referencePrice = reference?.price ?? meta.referencePriceAtSave;
-    if (chosenPrice === undefined || referencePrice === undefined) continue; // fiyat yoksa hesap yapılmaz
+    if (!chosen || !reference) {
+      hiddenCount += 1;
+      continue;
+    }
     entries.push({
       chosenId,
-      chosenName: chosen?.name ?? 'Katalogda olmayan ürün',
+      chosenName: chosen.name,
       referenceId: meta.referenceId,
-      referenceName: reference?.name ?? 'Katalogda olmayan ürün',
-      chosenPrice,
-      referencePrice,
-      saving: referencePrice - chosenPrice,
-      fromSnapshot: !chosen || !reference,
-      // Bilgi yoksa demo say: güncel fiyat izlenimi vermemek için
-      isDemo: (chosen?.isDemo ?? true) || (reference?.isDemo ?? true),
-      isStale: Boolean(chosen?.isStale || reference?.isStale),
+      referenceName: reference.name,
+      chosenPrice: chosen.price,
+      referencePrice: reference.price,
+      saving: reference.price - chosen.price,
+      isDemo: chosen.isDemo || reference.isDemo,
+      isStale: chosen.isStale || reference.isStale,
       savedAt: meta.savedAt,
     });
   }
@@ -75,6 +76,7 @@ export function computeSavings(favorites: Record<string, FavoriteMeta>): Savings
     total: entries.reduce((sum, e) => sum + Math.max(0, e.saving), 0),
     anyDemo: entries.some((e) => e.isDemo),
     anyStale: entries.some((e) => e.isStale),
+    hiddenCount,
   };
 }
 

@@ -39,7 +39,6 @@ test('tasarruf, iki ürünün en düşük fiyatları arasındaki farktır', () =
     referencePrice: 30000,
     chosenPrice: 18000,
     saving: 12000,
-    fromSnapshot: false,
   });
   expect(r.total).toBe(12000);
 });
@@ -57,15 +56,20 @@ test('artık daha pahalı olan alternatif toplamı azaltmaz', () => {
   expect(r.total).toBe(7000);
 });
 
-test('katalogda olmayan ürün için seçim anındaki fiyat kullanılır', () => {
+test('seçilen ürün katalogda yoksa toplama katılmaz, sayısı bildirilir', () => {
   const r = computeSavings({
-    silinmis: { referenceId: 'pahali', priceAtSave: 21000, savedAt },
+    silinmis: { referenceId: 'pahali', priceAtSave: 21000, referencePriceAtSave: 30000, savedAt },
+    ucuz: { referenceId: 'pahali', savedAt },
   });
-  expect(r.entries[0]).toMatchObject({ saving: 9000, fromSnapshot: true, isDemo: true });
+  expect(r.entries.map((e) => e.chosenId)).toEqual(['ucuz']);
+  expect(r).toMatchObject({ total: 12000, hiddenCount: 1 });
 });
 
-test('fiyat hiç bilinmiyorsa tutar uydurulmaz', () => {
-  expect(computeSavings({ silinmis: { referenceId: 'pahali', savedAt } }).entries).toEqual([]);
+test('incelenen ürün katalogda yoksa da toplama katılmaz', () => {
+  const r = computeSavings({
+    orta: { referenceId: 'silinmis', priceAtSave: 25000, referencePriceAtSave: 40000, savedAt },
+  });
+  expect(r).toMatchObject({ entries: [], total: 0, hiddenCount: 1 });
 });
 
 test('demo ve eski fiyat işaretleri rapora taşınır', () => {

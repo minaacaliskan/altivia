@@ -17,7 +17,7 @@
 - [x] Bildirim sıklığı sınırı (aynı ürün için günde en fazla 1) — `claim_due_price_alerts()` 24 saat içinde bildirilmiş alarmı seçmez; iki iş aynı anda çalışsa da bir alarm bir kez sahiplenilir
 
 ## TODO – Tasarruf raporu
-- [x] İncelenen ürün ile seçilen alternatif arasındaki fark → "olası tasarruf" — asistanda incelenen ürün varken öneri kartında **"Bunu seç"**; seçilen ürün favorilere "X yerine" bilgisiyle girer. Hesap güncel en düşük fiyatlarla (`lib/savings.ts`); ürün katalogda yoksa seçim anındaki (veritabanının yazdığı) fiyat
+- [x] İncelenen ürün ile seçilen alternatif arasındaki fark → "olası tasarruf" — asistanda incelenen ürün varken öneri kartında **"Bunu seç"**; seçilen ürün favorilere "X yerine" bilgisiyle girer. Hesap güncel en düşük fiyatlarla (`lib/savings.ts`); ürün katalogda yoksa seçim toplama katılmaz, sayısı yazılır (Faz 10'da değişti)
 - [x] Varsayımlar açıkça yazılır: "ürünler benzer ihtiyacı karşılıyorsa ve fiyatlar güncelse" — rapor ekranında "Nasıl hesaplandı?" + profil kartında
 - [x] Toplam olası tasarruf özeti (profil ekranı) — Profil → Tasarruf raporu kartı; rapordaki eski demo aylık grafik kaldırıldı
 
