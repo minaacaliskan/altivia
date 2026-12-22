@@ -80,7 +80,7 @@ Amazon Türkiye, Trendyol, Hepsiburada, n11, MediaMarkt ve Teknosa incelendi (19
 - Satıcı bağlantısı yalnızca `https` ise ve mağazanın kayıtlı alan adındaysa kabul edilir.
 
 ## 9. Test ve performans
-51 mobil, 272 servis ve 46 veritabanı testi geçti. Test aşamasında 8 hata bulunup düzeltildi; en önemlisi, karşılaştırma tablosunda "TL" yerine sütun numarası yazılmasıydı.
+54 mobil, 272 servis ve 46 veritabanı testi geçti. Test aşamasında 8 hata bulunup düzeltildi; en önemlisi, karşılaştırma tablosunda "TL" yerine sütun numarası yazılmasıydı.
 
 Kurallı öneri yerelde ortanca 3,4 ms, 10.054 ürünlük arama sorgusu 86–108 ms sürdü. Bunlara internet gecikmesi dâhil değildir. Açılış süresi ölçülmedi, yapay zekâlı yolun süresi rapora kaydedilmedi. Ayrıntı: `test/test-raporu.md`.
 

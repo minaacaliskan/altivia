@@ -7,7 +7,7 @@ Bu rapordaki her sayı gerçekten çalıştırılmış bir komuttan gelir. Yapı
 
 | Test | Sonuç | Komut |
 |---|---|---|
-| Mobil birim testleri (Jest) | **51 / 51** | `cd mobile && npm test` |
+| Mobil birim testleri (Jest) | **54 / 54** (22 Aralık) | `cd mobile && npm test` |
 | Servis testleri (pytest, Python 3.13) | **272 / 272** (22 Aralık, Gemini testleriyle) | `cd api && python -m pytest -q` |
 | RLS ve veri bütünlüğü (SQL) | **30 / 30** (25 eski + 5 yeni) | `psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_testleri.sql` |
 | Favori, alarm, bildirim (SQL) | **16 / 16** | `psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/faz9_testleri.sql` |
