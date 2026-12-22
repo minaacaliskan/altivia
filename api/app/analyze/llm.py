@@ -13,7 +13,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.analyze.rules import PURPOSE_PATTERNS
-from app.analyze.text import redact_personal, tr_lower
+from app.analyze.text import fold, redact_personal, tr_lower
 from app.categories import CATEGORIES
 from app.config import Settings
 from app.llm_client import LLM_ERRORS, llm_model, llm_provider, make_client
@@ -97,7 +97,7 @@ def drop_invented_budget(result: LlmOutput, text: str, context: ParsedRequest | 
 
 def _known_purpose(word: str) -> str:
     """Modelin kelimesini puanlamanın tanıdığı kelimeye çevirir ("kamera" → "fotoğraf"); tanınmazsa aynen kalır."""
-    text = tr_lower(word)
+    text = fold(tr_lower(word))  # kurallar Türkçe harfsiz yazılışla eşleşir
     return next((name for name, pattern in PURPOSE_PATTERNS if re.search(pattern, text)), word)
 
 
