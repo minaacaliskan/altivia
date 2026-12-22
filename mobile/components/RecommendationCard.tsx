@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { Text } from './Text';
 import { formatAge, formatPrice, isStale } from '@/lib/format';
 import { hoursSince, type Recommendation } from '@/lib/recommend';
+import { offerSourceLabel } from '@/lib/sources';
 import { useTheme } from '@/theme/ThemeProvider';
 import { minTouch, radius, spacing, withAlpha } from '@/theme/theme';
 
@@ -181,7 +182,7 @@ export const RecommendationCard = memo(function RecommendationCard({
           </Text>
           <Text variant="caption" color="textMuted">
             Fiyat kaynağı: {offer.storeName}
-            {offer.source ? ` (${offer.source})` : ''}
+            {offer.source ? ` (${offerSourceLabel(offer.source)})` : ''}
           </Text>
         </View>
       ) : null}

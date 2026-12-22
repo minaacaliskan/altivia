@@ -20,7 +20,7 @@ import { minTouch, radius, spacing } from '@/theme/theme';
 const examples: { category: CategoryId; text: string; note: string }[] = [
   {
     category: 'laptop',
-    text: 'Ders ve yazılım için 25.000 TL altı laptop',
+    text: 'Ders ve yazılım için 55.000 TL altı laptop',
     note: 'Asistan bütçeni ve kullanım amacını anlar',
   },
   {
@@ -35,7 +35,7 @@ const examples: { category: CategoryId; text: string; note: string }[] = [
   },
   {
     category: 'telefon',
-    text: 'Üniversite için 20.000 TL altı telefon',
+    text: 'Üniversite için 25.000 TL altı telefon',
     note: 'Her önerinin nedenini açıklar',
   },
   {
@@ -69,7 +69,7 @@ export default function HomeScreen() {
         ]}
       >
         <Icon name="search" size={22} color="textMuted" />
-        <Text color="textMuted">Örn. 25.000 TL altı laptop</Text>
+        <Text color="textMuted">Örn. 25.000 TL altı telefon</Text>
       </Pressable>
       <Button
         label="Ürün adına göre ara"

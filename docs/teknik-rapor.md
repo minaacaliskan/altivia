@@ -7,7 +7,7 @@
 ## 1. Özet
 ALTIVIA, kullanıcının günlük dille yazdığı alışveriş isteğini ("ders ve yazılım için 25.000 TL altı laptop") anlayan, bütçeye uyan ürünleri açıklanabilir bir fiyat/performans puanıyla sıralayan ve her önerinin nedenini gösteren bir mobil uygulamadır.
 
-Uygulama uçtan uca çalışıyor: istek analizi, öneri, arama, karşılaştırma, favori, fiyat alarmı ve tasarruf raporu. İki önemli sınırı var: fiyatlar **demo veridir**, çünkü kullanılabilir izinli bir canlı kaynak bulunamadı; yapay zekâ analizi (Google Gemini) gerçek anahtarla **yalnızca 4 cümleyle denendi**. Yapay zekâya ulaşılamazsa uygulama kurallı analizle çalışır.
+Uygulama uçtan uca çalışıyor: istek analizi, öneri, arama, karşılaştırma, favori, fiyat alarmı ve tasarruf raporu. Katalogda 10 telefon ve 3 laptop var; fiyatları 22 Aralık 2026'da mağaza sayfalarından **elle** kontrol edildi. İki önemli sınırı var: fiyatlar **otomatik güncellenmez**, çünkü kullanılabilir izinli bir canlı kaynak bulunamadı; yapay zekâ analizi (Google Gemini) gerçek anahtarla **yalnızca 4 cümleyle denendi**. Yapay zekâya ulaşılamazsa uygulama kurallı analizle çalışır.
 
 ## 2. Problem ve yaklaşım
 Fiyat karşılaştırma siteleri "bu ürün en ucuz nerede?" sorusunu yanıtlar. ALTIVIA bir önceki soruyu hedefler: "Benim ihtiyacım için hangisi mantıklı?" Bunun için üç kural benimsendi:
@@ -58,15 +58,15 @@ F/P                   = 0,75 × U + 0,25 × E
 - İncelenen bir ürün varsa yalnızca ondan ucuz, aynı kategorideki ürünler aday olur; sıralama `0,6 × benzerlik + 0,4 × F/P` ile yapılır.
 - %75 / %25 oranı denemeyle seçildi: %70'te "kamera önemli" diyen kullanıcıya zayıf kameralı ucuz telefon birinci çıkıyordu.
 
-**Örnek** ("Öğrenciyim, ders ve yazılım için 25.000 TL'ye kadar laptop, oyun oynamıyorum"):
+**Örnek** ("30.000 TL altı telefon, kamera benim için önemli, oyun oynamıyorum", 22 Aralık 2026 fiyatları):
 
-| Sıra | Ürün | Fiyat (demo) | F/P (10 üzerinden) |
+| Sıra | Ürün | Fiyat | F/P (10 üzerinden) |
 |---|---|---|---|
-| 1 | Lumen Air 14 | 22.900 TL | 6,5 (kısmi) |
-| 2 | Vexa Pro 15 | 24.750 TL | 6,4 |
-| 3 | Kora Slim 15 | 21.999 TL | 6,1 |
+| 1 | REDMI Note 15 Pro 5G | 25.696 TL | 8,5 |
+| 2 | REDMI Note 15 Pro | 25.999 TL | 8,2 |
+| 3 | REDMI Note 15 | 23.299 TL | 7,0 |
 
-Birinci ürün ikinciden daha düşük donanımlı ama daha ucuzdur; aradaki puan farkı küçüktür. Ayrıntı: `analiz/07-oneri-puani.md`.
+Kamera istendiği için en ucuz telefonlar değil, 200 MP kameralı modeller öne çıkar. Ayrıntı: `analiz/07-oneri-puani.md`.
 
 ## 7. Veri kaynakları
 Amazon Türkiye, Trendyol, Hepsiburada, n11, MediaMarkt ve Teknosa incelendi (19 Aralık 2026). Mağaza API'leri satıcıların kendi ürünleri içindir; ortaklık programları çoğunlukla bağlantı verir, veri vermez. En yakın aday Amazon Creators API'dir, ancak satış yapmış ve kabul edilmiş ortaklık hesabı ister.
@@ -80,12 +80,12 @@ Amazon Türkiye, Trendyol, Hepsiburada, n11, MediaMarkt ve Teknosa incelendi (19
 - Satıcı bağlantısı yalnızca `https` ise ve mağazanın kayıtlı alan adındaysa kabul edilir.
 
 ## 9. Test ve performans
-54 mobil, 272 servis ve 46 veritabanı testi geçti. Test aşamasında 8 hata bulunup düzeltildi; en önemlisi, karşılaştırma tablosunda "TL" yerine sütun numarası yazılmasıydı.
+54 mobil, 289 servis ve 46 veritabanı testi geçti. Test aşamasında 8 hata bulunup düzeltildi; en önemlisi, karşılaştırma tablosunda "TL" yerine sütun numarası yazılmasıydı.
 
 Kurallı öneri yerelde ortanca 3,4 ms, 10.054 ürünlük arama sorgusu 86–108 ms sürdü. Bunlara internet gecikmesi dâhil değildir. Açılış süresi ölçülmedi, yapay zekâlı yolun süresi rapora kaydedilmedi. Ayrıntı: `test/test-raporu.md`.
 
 ## 10. Sınırlılıklar
-1. **Fiyatlar gerçek değil.** Katalog 54 demo üründen oluşur.
+1. **Fiyatlar otomatik güncellenmez.** 13 gerçek ürünün fiyatı elle yazıldı ve 3 gün sonra "Eski fiyat" görünür. Ürün sayısı azdır, laptop yalnızca 3 tanedir. Demo ürünler gizlendi.
 2. **Yapay zekâ az örnekle denendi.** Gemini, 22 Aralık 2026'da gerçek anahtarla 4 cümlede 4 doğru sonuç verdi; bu sayı genel başarıyı göstermeye yetmez. Claude seçeneği gerçek anahtarla denenmedi. Kurallı analiz 30 cümlelik sette 30/30 doğru, ama set küçük ve geliştirme sırasında yazıldı; gerçek kullanıcılarda oran düşebilir.
 3. **Vektör benzerliği kullanılmıyor.** Altyapı hazır, embedding'ler üretilemedi (`onnxruntime`, Python 3.14'ü desteklemiyordu). Benzerlik özellik ve fiyattan hesaplanıyor.
 4. **Push bildirimi telefonda denenmedi.** Android'de Expo Go desteklemediği için geliştirme derlemesi gerekir.

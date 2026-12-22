@@ -47,9 +47,10 @@ type Message =
 const FOLLOW_UP = /^\s*(daha|biraz|bütçeyi|bütçe)\b/i;
 
 const examples: { category: CategoryId; text: string }[] = [
-  { category: 'laptop', text: 'Ders ve yazılım için 25.000 TL altı laptop' },
+  { category: 'laptop', text: 'Ders ve yazılım için 55.000 TL altı laptop' },
   { category: 'kulaklik', text: 'Koşu için 3.000 TL altı kablosuz kulaklık' },
-  { category: 'telefon', text: 'Annem için basit ve ucuz bir telefon' },
+  { category: 'telefon', text: 'Üniversite için 25.000 TL altı telefon' },
+  { category: 'telefon', text: 'iPhone 16 yerine daha ucuz ne alabilirim?' },
 ];
 
 export default function AssistantScreen() {

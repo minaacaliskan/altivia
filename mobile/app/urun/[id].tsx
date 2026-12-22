@@ -17,6 +17,7 @@ import { Text } from '@/components/Text';
 import { useToast } from '@/components/Toast';
 import { MAX_COMPARE, useAppState } from '@/lib/AppState';
 import { openStoreLink } from '@/lib/links';
+import { offerSourceLabel } from '@/lib/sources';
 import { formatPrice, offerIsStale } from '@/lib/format';
 import { filterProducts, getCategory, getProduct, lowestOffer } from '@/lib/products';
 import { spacing } from '@/theme/theme';
@@ -87,7 +88,7 @@ export default function ProductDetailScreen() {
       headerRight={<FavoriteButton productId={product.id} productName={product.name} />}
     >
       <View style={styles.badges}>
-        <DemoBadge />
+        {product.isDemo ? <DemoBadge /> : null}
         {category ? <Badge label={category.name} tone="neutral" /> : null}
       </View>
 
@@ -180,7 +181,7 @@ export default function ProductDetailScreen() {
         <Text variant="caption" color="textMuted">
           {product.isDemo
             ? 'Satıcılar ve fiyatlar uydurmadır (demo veri); gerçek bir alışveriş fiyatı değildir.'
-            : `Kaynak: ${[...new Set(offers.map((o) => o.source).filter(Boolean))].join(', ') || 'belirtilmemiş'}. Fiyat satıcıda değişmiş olabilir; satın almadan önce satıcı sayfasından doğrula.`}
+            : `Kaynak: ${[...new Set(offers.flatMap((o) => (o.source ? [offerSourceLabel(o.source)] : [])))].join(', ') || 'belirtilmemiş'}. Fiyat satıcıda değişmiş olabilir; satın almadan önce satıcı sayfasından doğrula.`}
         </Text>
       </Card>
 
