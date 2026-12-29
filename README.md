@@ -11,7 +11,7 @@
 Bu klasör yalnızca C bölümünde istenen maddeleri içerir. Fazlar, proje önerisindeki
 **"11. Geliştirme Takvimi"** ile birebir aynı 10 aşamadır.
 
-**Uygulama nasıl kullanılır?** → [Kullanım Kılavuzu](docs/KULLANIM_KILAVUZU.md)
+**Uygulama nasıl kullanılır?** → [Kullanım Kılavuzu](docs/KULLANIM_KILAVUZU.md) · [PDF](KULLANIM_KILAVUZU.pdf)
 
 ## C maddeleri ve karşılık gelen dosyalar
 
